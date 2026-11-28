@@ -153,6 +153,16 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const readItems = isLater
     ? [...laterPool].sort((a, b) => a.day.localeCompare(b.day) || byStart(a, b))
     : pool.filter(i => upcoming(i, nowMin)).sort(byStart)
+  /**
+   * The context cards, as "In focus": the reading view's notes; when it has none (late in the day, or a day
+   * without notes), the next day after it that has some, from its upcoming performances. `cardsNext`: they are from that day.
+   */
+  const noted = (i: Item) => !!programme.contexts?.[i.ev.productionId]?.[lang]
+  const nextNoted = !now || readItems.some(noted) ? [] : [...byDay.keys()].filter(d => d > (isLater ? laterTo : day)).sort()
+    .map(d => (byDay.get(d) ?? []).filter(i => shown(i) && noted(i) && upcoming(i, d === now.day ? now.min : null)).sort(byStart))
+    .find(its => its.length) ?? []
+  const cardsNext = nextNoted.length > 0
+  const cardItems = cardsNext ? nextNoted : readItems
   const suggestion = ahead.filter(i => i.s >= EVENING[0]).sort((a, b) => a.s - b.s)[0] ?? ahead[0]
 
   /** Adds or removes a performance on its own day (not the selected one). */
@@ -215,7 +225,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
               )}
             </div>
             {/* the context notes of the selected day as small cards, above the day strip (the reading view shows them in full) */}
-            {view !== 'context' && <ContextCards items={readItems} contexts={programme.contexts ?? {}} onOpen={it => setDetail(it, 'context')} />}
+            {view !== 'context' && <ContextCards items={cardItems} day={day} next={cardsNext} contexts={programme.contexts ?? {}} onOpen={it => setDetail(it, 'context')} />}
             <DayStrip days={days} selected={day} win={win} onSelect={setDay} countOf={countOf} itemsOf={d => (byDay.get(d) ?? []).filter(shown)}
               later={{ key: LATER, until: laterTo, count: laterPool.length, weekly: laterWeekly }} />
             <span className="x-colorbar" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
