@@ -81,6 +81,7 @@ CREATE TABLE productions (  -- one per title per source (Source.name)
     imported_at timestamptz NOT NULL DEFAULT now(),  -- first save; never updated (order: id)
     note_de     text,          -- context note (enricher); NULL with enriched_at set: nothing found
     note_en     text,
+    score       smallint,      -- 0–100, how unique and important (enricher); not a quality grade
     enriched_at timestamptz,   -- NULL: not looked up yet
     UNIQUE (source, title)
 );
@@ -223,7 +224,8 @@ one request through OpenRouter with its server tools (`TOOLS`: search via Parall
 Parallel's extract API; budget `MAX_SEARCHES`, `MAX_FETCHES`, also told to the model in `SYSTEM`; model
 `ENRICH_MODEL`, default `deepseek/deepseek-v4.1-flash`). The request holds the venue page as text
 (`venue_text()`, downloaded by the enricher: some venues block OpenRouter's fetch). The answer is
-`<de>…</de><en>…</en>` (text outside is dropped) or `NICHTS`. The prompt (`SYSTEM`) holds the Souffleur's voice and rules. Once: put an
+`<de>…</de><en>…</en>` (text outside is dropped) or `NICHTS`, and always `<score>0–100</score>`
+(anchors in `SYSTEM`; a missing score fails the answer). The prompt (`SYSTEM`) holds the Souffleur's voice and rules. Once: put an
 OpenRouter key into `/etc/kulturprogramm/openrouter_api_key`. Try it: `docker compose run --rm
 --build enricher python main.py --dry-run --limit 5`. Run: `docker compose up -d --build enricher`
 (30 every 6 hours, sent at once; `ENRICH_PARALLEL`). Look up again: `UPDATE productions SET enriched_at = NULL WHERE …`.
