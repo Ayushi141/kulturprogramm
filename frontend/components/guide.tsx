@@ -69,7 +69,16 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   /* clock, initial day and view, saved plans */
   useEffect(() => {
     const n = cultureDay(new Date())
-    setNow(n); setDay(n.day)
+    // the saved cities first: the start day depends on them
+    let startCities = new Set(allCities)
+    try {
+      // keep only cities that still have events; if none is left, show all
+      const saved = (JSON.parse(localStorage.getItem(CITY_STORE) ?? 'null') as string[] | null)?.filter(c => allCities.includes(c))
+      if (saved?.length) { startCities = new Set(saved); setCities(startCities) }
+    } catch { /* storage unavailable or broken: all cities */ }
+    // the page opens on today; with nothing left today in those cities (late evening), on tomorrow
+    const left = (byDay.get(n.day) ?? []).some(i => startCities.has(i.venue.city) && upcoming(i, n.min))
+    setNow(n); setDay(left ? n.day : shiftDate(n.day, 1))
     // a shared link: its day (a past one shows today; its card offers the next dates), then its card
     const shared = sharedId ? itemById.get(sharedId) : undefined
     if (shared) {
@@ -80,11 +89,6 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, string[]>
       setPlans(Object.fromEntries(Object.entries(saved).filter(([d]) => d >= n.day)))
     } catch { /* storage unavailable: start empty */ }
-    try {
-      // keep only cities that still have events; if none is left, show all
-      const saved = (JSON.parse(localStorage.getItem(CITY_STORE) ?? 'null') as string[] | null)?.filter(c => allCities.includes(c))
-      if (saved?.length) setCities(new Set(saved))
-    } catch { /* storage unavailable or broken: all cities */ }
     loaded.current = true
     const fromHash = () => { const v = location.hash.slice(1); if (v === 'poster' || v === 'timeline' || v === 'context') setViewState(v) }
     fromHash()
