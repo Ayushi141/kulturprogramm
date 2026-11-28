@@ -20,8 +20,12 @@ const MIN_TEASER = 70
 const MAX_TEASER = 110
 
 type Props = {
-  /** The performances to show, in order (the same list as the reading view, see `guide.tsx`). */
+  /** The performances to show, in order: the reading view's list, or the next day with notes (see `guide.tsx`). */
   items: Item[]
+  /** The selected day (or the "later" range); a card on another day shows its date. */
+  day: string
+  /** The cards are from the next day with notes, because the selected one has none (left). */
+  next: boolean
   contexts: Record<string, Context>
   /** Opens the event card of a performance with its context drawer open. */
   onOpen: (it: Item) => void
@@ -30,8 +34,8 @@ type Props = {
 /**
  * The context cards: a row of small cards above the day strip, one per production with a note (title
  * with its narrator, and the note's first sentences). A tap opens the event card with the full note.
- * The kicker shows the date only when the cards span several days ("later"): the day strip below
- * already says which day it is.
+ * The kicker shows the date only for a card on another day than the selected one ("later", or the
+ * next day with notes): the day strip below already says which day it is.
  * The order takes turns between the categories (`alternate`), so the first cards show different ones.
  *
  * The row is a normal horizontal scroll area with scroll snap: swipe, trackpad and the arrow
@@ -39,7 +43,7 @@ type Props = {
  * it goes back to the first. It does not move while the mouse or the keyboard focus is on it,
  * after the pause button, with "reduced motion", or when all cards fit.
  */
-export function ContextCards({ items, contexts, onOpen }: Props) {
+export function ContextCards({ items, day, next, contexts, onOpen }: Props) {
   const t = useT(), lang = useLang()
   const rail = useRef<HTMLDivElement>(null)
   const [paused, setPaused] = useState(false) // the pause button
@@ -67,7 +71,6 @@ export function ContextCards({ items, contexts, onOpen }: Props) {
   }
   const entries = alternate([...firsts].map(([id, it]) => ({ id, it, text: teaser(contexts[id][lang]!, lang) })))
   const key = entries.map(e => e.id).join(' ')
-  const oneDay = entries.every(e => e.it.day === entries[0].it.day)
 
   useEffect(() => {
     const m = matchMedia('(prefers-reduced-motion: reduce)')
@@ -140,7 +143,7 @@ export function ContextCards({ items, contexts, onOpen }: Props) {
       onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false) }}>
       <div className="x-ctxhead">
         <b>{t.contextHead}</b>
-        <p>{t.readAi}</p>
+        <p>{next ? `${t.cardsAhead} ${t.readAi}` : t.readAi}</p>
         {overflow && (
           <div className="x-ctxnav">
             <button onClick={() => { step(-1); touch() }} aria-label={t.cardsPrev}><ChevronLeft size={16} /></button>
@@ -159,7 +162,7 @@ export function ContextCards({ items, contexts, onOpen }: Props) {
         {entries.map(({ id, it, text }) => (
           <button key={id} className="x-ctxcard" style={{ '--cat': CAT[it.category].color } as React.CSSProperties}
             onClick={() => { track('kontext-card', it); onOpen(it) }}>
-            <small>{t.cat[it.category].tag} · {!oneDay && `${t.wd[weekday(it.day)]} ${dayLabel(it.day)} `}{fmt(it.s)}</small>
+            <small>{t.cat[it.category].tag} · {it.day !== day && `${t.wd[weekday(it.day)]} ${dayLabel(it.day)} `}{fmt(it.s)}</small>
             {/* the narrator right after the title: no column of its own, so the note gets the full width */}
             <span className="x-ctxtitle"><span>{it.ev.title}</span><Narrator category={it.category} width={30} tight /></span>
             <span className="x-ctxnote">{text}</span>
