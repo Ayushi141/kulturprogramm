@@ -5,12 +5,14 @@ import type { Item } from './plan'
  * (`#timeline`, `#poster`, `#context`) need no event: Umami counts them as page views.
  * - `bar-open`: a bar in the timeline or a mark in the season timeline opens the event card (`from`).
  * - `card-*`: a button on the event card.
+ * - `hint-*`: the one-time tap hint on touch screens (`tap-hint.tsx`); `hint-dismiss` with `via`.
  * - `kontext-card`: a context card above the day strip opens the event card (`context-cards.tsx`).
  */
 export type TrackEvent =
   | 'bar-open'
   | 'card-preview' | 'card-dates' | 'card-kontext'
   | 'card-add' | 'card-remove' | 'card-tickets' | 'card-share' | 'card-close'
+  | 'hint-shown' | 'hint-dismiss'
   | 'kontext-card'
 
 declare global {

@@ -136,6 +136,17 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-chart{touch-action:pan-y}.x-chart.x-overflow{touch-action:auto}
 .x-chart svg{display:block;user-select:none;-webkit-user-select:none;font-family:Arial,Helvetica,sans-serif;fill:var(--ink)}
 .x-tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--paper);padding:11px 13px;max-width:330px;box-shadow:4px 4px var(--red)}
+/* Timeline bars: a small ink shadow, as under the site's buttons, so a bar looks pressable; it grows under the mouse.
+   CSS px in an SVG transform are user units. A pick has its red shadow instead (timeline.tsx). */
+.x-barshadow{transform:translate(2px,2px);transition:transform .12s}
+@media (hover:hover){[data-bar]:hover .x-barshadow{transform:translate(3.5px,3.5px)}}
+@media (prefers-reduced-motion:reduce){.x-barshadow{transition:none}}
+/* The tap hint (tap-hint.tsx): a dashed ring around one bar and a yellow sticker below it, in the chart's scroll area */
+.x-hintring{position:absolute;z-index:2;pointer-events:none;box-sizing:border-box;border:2px dashed var(--red)}
+.x-taphint{position:absolute;z-index:3;box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 13px 13px;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);box-shadow:3px 3px var(--ink);transform:rotate(-1.5deg)}
+.x-taphint svg{position:absolute;top:-11px}.x-taphint path{fill:var(--yellow);stroke:var(--ink);stroke-width:1.5}
+.x-taphint p{margin:0}
+.x-taphint button{min-height:44px;padding:0 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper)}
 .x-tt{margin-bottom:5px}
 
 .x-hl{color:var(--yellow)}
@@ -412,16 +423,16 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   --fs-title-m:round(up,22 * var(--zs),1px);--fs-title-l:round(up,32 * var(--zs),1px)}}
 button,input{font:inherit;letter-spacing:inherit}
 
-small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-contact label
+small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-contact label,.x-taphint b
   {font:700 var(--fs-label)/1.3 var(--mono);letter-spacing:.08em}
 
-.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-readvenue,.x-cal>*,.x-daterow,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a
+.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-readvenue,.x-cal>*,.x-daterow,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a,.x-taphint p
   {font:400 var(--fs-text)/1.6 var(--mono);letter-spacing:0}
 
 .x-bubble p,.x-readnote,.x-legal section p,.x-contact input,.x-contact textarea
   {font:400 var(--fs-text)/1.6 'IBM Plex Mono',var(--mono);letter-spacing:0}
 
-.filters button,.x-citylist button,.visit,.x-readsave,.x-send,.x-planbtns button,.x-popbtns button,.x-popbtns a,.x-ticket
+.filters button,.x-citylist button,.visit,.x-readsave,.x-send,.x-planbtns button,.x-popbtns button,.x-popbtns a,.x-ticket,.x-taphint button
   {font:700 var(--fs-ui)/1.2 var(--sans);letter-spacing:0}
 
 .x-tt,.x-step h3,.x-readtitle h3,.x-legal h2,.cardtext h3,.featurecap strong,.x-leg b,.x-narrator b
