@@ -6,8 +6,11 @@ the web, reads the pages it finds and writes the note in German and English.
 OpenRouter runs the search and the page fetches itself (its server tools),
 so any model with tool calling works: change ENRICH_MODEL to switch.
 
-The enricher writes only the columns note_de, note_en and enriched_at of
-`productions`. The scraper writes the other columns.
+With the note, the model gives each production a score from 0 to 100: how
+unique and important it is, so productions can be ranked against each other.
+
+The enricher writes only the columns note_de, note_en, score and enriched_at
+of `productions`. The scraper writes the other columns.
 
 Usage:
     python main.py                 # loop: look up new productions every few hours
@@ -147,9 +150,27 @@ der Aufhänger.
 Produktion läuft. Keine Termine und keine Zahl der restlichen Vorstellungen.
 - Schreib in eigenen Worten, übernimm keine Sätze aus den Quellen.
 
+Die Bewertung: Gib jeder Produktion eine Zahl von 0 bis 100. Sie sagt, wie \
+einzigartig und wichtig dieser Abend im Kulturprogramm von NRW ist. Die Seite sortiert \
+damit die Produktionen gegeneinander, also vergib die Zahlen über alle Produktionen \
+gleich. Sie bewertet nicht die Qualität der Inszenierung oder des Films, sondern das, \
+was du gefunden hast. Bewerte auch, wenn du NICHTS antwortest. Anhaltspunkte:
+- 90 bis 100: ein Ereignis über NRW hinaus, zum Beispiel eine Einladung zum \
+Theatertreffen, ein Gastspiel einer Weltklasse-Compagnie oder eines Weltklasse-Orchesters, \
+eine Uraufführung einer international bekannten Regie.
+- 70 bis 89: etwas Besonderes, zum Beispiel eine Uraufführung, eine Regie oder Besetzung \
+mit einem wichtigen Preis, eine Koproduktion mit einem großen Festival, ein selten \
+gespieltes Werk.
+- 40 bis 69: eine solide Produktion eines bekannten Werks an einem großen Haus, ein \
+preisgekrönter Arthouse-Film.
+- 10 bis 39: Repertoire ohne Besonderheit, ein Film, der überall läuft.
+- 0 bis 9: Routine, zu der es nichts zu erzählen gibt.
+
 Antwortformat: der deutsche Text zwischen <de> und </de>, dann der englische Text \
 zwischen <en> und </en>, im selben Ton neu geschrieben, nicht wörtlich übersetzt. \
-Ohne Überschriften oder Quellen. Wenn du nichts gefunden hast: nur NICHTS.
+Ohne Überschriften oder Quellen. Wenn du nichts gefunden hast: nur NICHTS. Am Ende \
+jeder Antwort, auch nach NICHTS, die Bewertung als Zahl zwischen <score> und </score>, \
+zum Beispiel <score>45</score>.
 """
 
 CATEGORY_DE = {
@@ -409,49 +430,65 @@ def ask(production: tuple, key: str, batch: Batch) -> str:
     return (choice["message"].get("content") or "").strip()
 
 
-def parse(text: str) -> tuple[str | None, str | None]:
+@dataclass
+class Answer:
+    """What one answer of the model holds. No notes: nothing found."""
+
+    note_de: str | None
+    note_en: str | None
+    score: int  # 0 to 100: how unique and important the production is
+
+
+def parse(text: str) -> Answer:
     """
-    The German and English note from an answer: the text inside <de>…</de>
-    and <en>…</en>. Text outside the markers is dropped, such as a sentence
-    the model writes before it searches. NICHTS without markers gives two
-    Nones. Raises ValueError when the answer has neither.
+    The notes and the score from an answer: the text inside <de>…</de>,
+    <en>…</en> and <score>…</score>. Text outside the markers is dropped,
+    such as a sentence the model writes before it searches. NICHTS without
+    note markers gives no notes. Every answer must have a score from 0 to
+    100. Raises ValueError when the answer has no notes and no NICHTS, or
+    no valid score.
     """
+    found = re.findall(r"<score>\s*(\d{1,3})\s*</score>", text)
+    # the last one: the format puts the score at the end
+    if not found or int(found[-1]) > 100:
+        raise ValueError(f"answer has no <score> from 0 to 100: {text!r}")
+    score = int(found[-1])
     notes = [
         re.search(rf"<{lang}>(.*?)</{lang}>", text, flags=re.DOTALL)
         for lang in ("de", "en")
     ]
     if all(notes) and all(n.group(1).strip() for n in notes):
-        return notes[0].group(1).strip(), notes[1].group(1).strip()
+        return Answer(notes[0].group(1).strip(), notes[1].group(1).strip(), score)
     if re.search(rf"\b{NOTHING}\b", text):
-        return None, None
+        return Answer(None, None, score)
     raise ValueError(f"answer has no <de> and <en> note and no {NOTHING}: {text!r}")
 
 
-def save(production_id: int, note_de: str | None, note_en: str | None) -> None:
-    """Writes the notes. enriched_at marks the production as looked up."""
+def save(production_id: int, answer: Answer) -> None:
+    """Writes the notes and the score. enriched_at marks the production as looked up."""
     with connect() as conn:
         conn.execute(
             """
             UPDATE productions
-            SET note_de = %s, note_en = %s, enriched_at = now()
+            SET note_de = %s, note_en = %s, score = %s, enriched_at = now()
             WHERE id = %s
             """,
-            (note_de, note_en, production_id),
+            (answer.note_de, answer.note_en, answer.score, production_id),
         )
 
 
 def enrich(production: tuple, key: str, batch: Batch) -> str:
     """
-    Looks up one production and saves its notes. Returns "note", "nothing"
-    or "failed". A failed production stays not looked up, so the next batch
-    tries it again. Runs in a worker thread: it logs, but never raises.
+    Looks up one production and saves its notes and score. Returns "note",
+    "nothing" or "failed". A failed production stays not looked up, so the
+    next batch tries it again. Runs in a worker thread: it logs, but never raises.
     """
     label = production[1]
     log.info(f"{ctx(label)} looking up at {production[4]}, {production[5]} ({production[3]})")
     try:
-        note_de, note_en = parse(ask(production, key, batch))
+        answer = parse(ask(production, key, batch))
         if not batch.dry_run:
-            save(production[0], note_de, note_en)
+            save(production[0], answer)
     except ValueError as error:
         # an answer in the wrong format: no traceback, the answer says it all
         log.warning(f"{ctx(label)} tried again in the next batch: {error}")
@@ -460,14 +497,18 @@ def enrich(production: tuple, key: str, batch: Batch) -> str:
         # the traceback follows on the next lines
         log.exception(f"{ctx(label)} failed, tried again in the next batch")
         return "failed"
-    if not note_de:
-        log.info(f"{ctx(label)} nothing found")
+    if not answer.note_de:
+        log.info(f"{ctx(label)} nothing found, score {answer.score}")
         return "nothing"
     # each new note at once, the summary after the batch
     _, title, category, _, venues, city, _ = production
-    send_telegram(f"💬 {title}\n{CATEGORY_DE.get(category, category)} · {venues}, {city}\n\n{note_de}")
-    log.info(f"{ctx(label)} DE {note_de}")
-    log.info(f"{ctx(label)} EN {note_en}")
+    send_telegram(
+        f"💬 {title} · {answer.score}/100\n"
+        f"{CATEGORY_DE.get(category, category)} · {venues}, {city}\n\n{answer.note_de}"
+    )
+    log.info(f"{ctx(label)} score {answer.score}")
+    log.info(f"{ctx(label)} DE {answer.note_de}")
+    log.info(f"{ctx(label)} EN {answer.note_en}")
     return "note"
 
 

@@ -27,6 +27,11 @@ CREATE TABLE productions (
     -- enriched_at NULL: not looked up yet. Set with NULL notes: nothing found.
     note_de     text,
     note_en     text,
+    -- written by the enricher with the note: how unique and important the
+    -- production is, 0 to 100, to rank productions against each other. Not a
+    -- grade of quality. Set also when nothing was found; NULL: not looked up
+    -- yet, or looked up before the score existed.
+    score       smallint CHECK (score BETWEEN 0 AND 100),
     enriched_at timestamptz,
     UNIQUE (source, title)
 );
