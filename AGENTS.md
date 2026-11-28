@@ -129,7 +129,8 @@ timeline SVG uses them through `T` in `timeline.tsx`. Use one of these seven, no
 | title-m | Poster 22 | card, step and tooltip titles |
 | title-l | Poster 32 | section headings |
 
-- Sizes are `calc(N * var(--zs))`; `--zs` scales 1–1.5px with the page, like the timeline's zoom `Z`.
+- Sizes are `calc(N * var(--zs))`; `--zs` scales 1–1.15px with the page, like the timeline's zoom `Z` (`MAX_ZOOM`,
+  change both together). The base sizes are for phones; wide screens get at most 1.15×.
 - Secondary text is grey (`--grey`), never smaller or lighter. Colours: only in `lib/colors.ts`
   (palette, `CAT`, `CAT_DARK`); CSS reads them as `var(--ink)`, `var(--cat-opera)`, `var(--cat-dark-opera)`.
 - Fixed sizes: logo, hero headline, view toggle and category buttons (Poster 18px, upper case, 15px
