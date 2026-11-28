@@ -72,7 +72,11 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* one line, date first: a narrow card cuts the venue, never the date */
 .x-focus .featurecap small{font:700 11px var(--mono);letter-spacing:.08em;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
 .x-focus .featurecap strong{text-align:left;overflow-wrap:anywhere}
-@media(max-width:900px){.x-herorow{grid-template-columns:minmax(0,1fr);gap:0}.x-focus{transform:none;height:130px;margin:0 6px 18px 0}}
+/* with a note: two lines of its start under the title (Plex Mono, as the context cards); the gradient reaches higher */
+.x-focusnote{grid-column:span 2;margin-top:4px;font:400 12px/1.4 'IBM Plex Mono',var(--mono);color:#fffe;text-align:left;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.x-focus[data-note]:after{inset:20% 0 0;background:linear-gradient(transparent,#000d 55%)}
+@media(max-width:900px){.x-herorow{grid-template-columns:minmax(0,1fr);gap:0}.x-focus{transform:none;height:130px;margin:0 6px 18px 0}.x-focus[data-note]{height:160px}}
 
 /* sticky control bar (the old marquee band, now with a job) */
 .x-band{position:sticky;top:0;z-index:6;background:var(--blue);border-block:2px solid var(--ink)}

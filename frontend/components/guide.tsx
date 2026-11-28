@@ -16,7 +16,7 @@ import { PlanPanel } from './explorer/plan-panel'
 import { ReadView } from './explorer/read-view'
 import { SeasonTimeline } from './explorer/season-timeline'
 import { CardContext, EventCard, type CardData, type Drawer } from './explorer/event-card'
-import { ContextCards } from './explorer/context-cards'
+import { ContextCards, teaser } from './explorer/context-cards'
 import { HalftoneField } from './explorer/halftone-field'
 import { relation, Timeline } from './explorer/timeline'
 
@@ -153,6 +153,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const focusAll = featured.size && now ? [...byDay.keys()].filter(d => d >= now.day).sort().flatMap(d => (byDay.get(d) ?? [])
     .filter(i => featured.has(i.ev.productionId) && cities.has(i.venue.city) && upcoming(i, d === now?.day ? now.min : null)).sort(byStart)) : []
   const focus = focusAll.find(i => i.day === day) ?? focusAll[0]
+  const focusNote = focus && programme.contexts?.[focus.ev.productionId]?.[lang]
   /** The reading view follows the day strip: the selected day by start time, or the later range by date and time. */
   const readItems = isLater
     ? [...laterPool].sort((a, b) => a.day.localeCompare(b.day) || byStart(a, b))
@@ -217,13 +218,15 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
                 : <h1>{t.dateline(nowMin !== null ? t.today : t.wdl[weekday(day)].toUpperCase(), dayLabel(day))}<br />
                     <em>{ahead.length ? (nowMin !== null ? t.toCome : t.on)(ahead.length) : t.nothingOn}</em></h1>}
               {focus && (
-                <button className="feature x-focus" onClick={() => setDetail(focus)} aria-label={t.detailsFor(focus.ev.title)}>
+                <button className="feature x-focus" data-note={focusNote ? '' : undefined} onClick={() => setDetail(focus, focusNote ? 'context' : undefined)} aria-label={t.detailsFor(focus.ev.title)}>
                   <Picture image={focus.ev.image} category={focus.category} seed={focus.ev.title} key={focus.id} />
                   <span className="featuretop">{t.inFocus} / {t.cat[focus.category].tag}</span>
                   <span className="featurecap">
                     <small>{t.dateline(t.wdl[weekday(focus.day)].toUpperCase(), dayLabel(focus.day))}, {fmt(focus.s)} · {focus.venue.name}</small>
                     <strong>{focus.ev.title}</strong>
                     <ArrowUpRight size={22} />
+                    {/* the start of its context note, as on the context cards; the card opens with the full note */}
+                    {focusNote && <span className="x-focusnote">{teaser(focusNote, lang)}</span>}
                   </span>
                 </button>
               )}
