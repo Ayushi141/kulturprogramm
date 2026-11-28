@@ -7,7 +7,7 @@ import { useT } from '../i18n'
 import { CAT, PALETTE } from '@/lib/colors'
 import { EventCard } from './event-card'
 import { track } from '@/lib/track'
-import { fitText, T, TEXT_FONT, TITLE_FONT, TRACK, UI_FONT, width, wrapText } from './svg-text'
+import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
 import { BASE_W, MAX_ZOOM, MIN_W, NARROW } from './timeline'
 
 /* Geometry (logical px, scaled by Z like the day timeline) */
@@ -78,6 +78,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
   // desktop: zoomed like the day timeline; phones: no gutter, scrolls sideways at DAY_PX per day
   const L = narrow ? 12 : GUTTER
   const Z = narrow ? 1 : Math.min(MAX_ZOOM, Math.max(1, cw / BASE_W))
+  const { T, F } = typeAt(Z)
   const W = narrow ? Math.max(cw, L + nDays * DAY_PX + R) : cw / Z
   const k = (W - L - R) / nDays // px per day
   const xd = (day: string) => L + (daysBetween(p.from, day) + 0.5) * k
@@ -163,20 +164,20 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
           : r.kind === 'organizer' || r.kind === 'venue'
             // headings run across the gutter line: a card-coloured backing keeps them readable
             ? <g key={i}>
-                <rect x={8} y={r.y + 3} width={Math.min(width(r.label, r.kind === 'organizer' ? UI_FONT : TEXT_FONT), W - 24) + 8} height={r.h - 5} fill={CARD} />
+                <rect x={8} y={r.y + 3} width={Math.min(width(r.label, r.kind === 'organizer' ? F.ui : F.text), W - 24) + 8} height={r.h - 5} fill={CARD} />
                 {r.kind === 'organizer'
-                  ? <text x={12} y={r.y + 16} {...T.ui}>{fitText(r.label, W - 24, UI_FONT)}</text>
-                  : <text x={12} y={r.y + 13} {...T.text} fill={GREY}>{fitText(r.label, W - 24, TEXT_FONT)}</text>}
+                  ? <text x={12} y={r.y + 16} {...T.ui}>{fitText(r.label, W - 24, F.ui)}</text>
+                  : <text x={12} y={r.y + 13} {...T.text} fill={GREY}>{fitText(r.label, W - 24, F.text)}</text>}
               </g>
             : <g key={i}>
                 {r.alt && <rect x={0} y={r.y} width={W} height={r.h} fill={INK} opacity={0.035} />}
                 {narrow
-                  ? <text x={r.x} y={r.y + 13} {...T.title}>{fitText(r.label, W - R - r.x!, TITLE_FONT)}</text>
-                  : <text x={20} y={r.y + 17} {...T.title}>{fitText(r.label, L - 40, TITLE_FONT)}</text>}
+                  ? <text x={r.x} y={r.y + 13} {...T.title}>{fitText(r.label, W - R - r.x!, F.title)}</text>
+                  : <text x={20} y={r.y + 17} {...T.title}>{fitText(r.label, L - 40, F.title)}</text>}
               </g>)}
         {!layout.rows.length && (
           <text x={W / 2} y={TOP + 60} textAnchor="middle" {...T.text} fill={GREY}>
-            {wrapText(t.seasonEmpty, Math.min(W, cw) - 40, TEXT_FONT).map((line, i) => <tspan key={i} x={Math.min(W, cw) / 2} dy={i ? 19 : 0}>{line}</tspan>)}
+            {wrapText(t.seasonEmpty, Math.min(W, cw) - 40, F.text).map((line, i) => <tspan key={i} x={Math.min(W, cw) / 2} dy={i ? 19 : 0}>{line}</tspan>)}
           </text>
         )}
 

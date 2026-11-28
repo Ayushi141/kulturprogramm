@@ -117,7 +117,7 @@ Events that disappear from a program are not removed, so cancelled or expired ro
 ## Frontend typography
 
 All text styles are in the "Type system" block at the end of `frontend/app/explorer.css`; the
-timeline SVG uses them through `T` in `timeline.tsx`. Use one of these seven, no new sizes or weights:
+timeline SVGs use them through `typeAt(Z)` in `svg-text.ts`. Use one of these seven, no new sizes or weights:
 
 | Style | Font | Use |
 |---|---|---|
@@ -130,7 +130,8 @@ timeline SVG uses them through `T` in `timeline.tsx`. Use one of these seven, no
 | title-l | Poster 32 | section headings |
 
 - Sizes are `calc(N * var(--zs))`; `--zs` scales 1–1.15px with the page, like the timeline's zoom `Z` (`MAX_ZOOM`,
-  change both together). The base sizes are for phones; wide screens get at most 1.15×.
+  change both together). The base sizes are for phones; wide screens get at most 1.15×. Every size is
+  rounded up to a whole screen pixel (CSS `--fs-*` with `round()`, charts `typeAt(Z)`): fractional sizes render soft.
 - Secondary text is grey (`--grey`), never smaller or lighter. Colours: only in `lib/colors.ts`
   (palette, `CAT`, `CAT_DARK`); CSS reads them as `var(--ink)`, `var(--cat-opera)`, `var(--cat-dark-opera)`.
 - Fixed sizes: logo, hero headline, view toggle and category buttons (Poster 18px, upper case, 15px
