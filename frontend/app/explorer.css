@@ -395,26 +395,35 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
    "Stand" and zoom-hint lines around the chart (mono 12px).
    All sizes in this block scale with the page by --zs, exactly like the timeline's zoom Z
    (1× on phones, up to 1.15× on wide screens; MAX_ZOOM), so chart text and page
-   text always match. The base sizes are for phones; 1.5× made desktop text too big. The timeline uses the same styles (T in timeline.tsx). */
-:root{--zs:clamp(1px,.092vw,1.15px);--sans:Arial,Helvetica,sans-serif}
+   text always match. The base sizes are for phones; 1.5× made desktop text too big.
+   Each size is rounded up to a whole pixel (round()): a fractional size renders soft.
+   The charts round the same way (typeAt in svg-text.ts). The timeline uses the same styles (T in timeline.tsx). */
+:root{--zs:clamp(1px,.092vw,1.15px);--sans:Arial,Helvetica,sans-serif;
+  --fs-label:calc(11 * var(--zs));--fs-text:calc(12 * var(--zs));--fs-ui:calc(13 * var(--zs));
+  --fs-title-m:calc(22 * var(--zs));--fs-title-l:calc(32 * var(--zs))}
+/* rounded up to whole pixels where round() exists; an older browser keeps the sizes above
+   (with var() in it, an unknown function would drop the whole font declaration) */
+@supports (width:round(up,1.5px,1px)){:root{
+  --fs-label:round(up,11 * var(--zs),1px);--fs-text:round(up,12 * var(--zs),1px);--fs-ui:round(up,13 * var(--zs),1px);
+  --fs-title-m:round(up,22 * var(--zs),1px);--fs-title-l:round(up,32 * var(--zs),1px)}}
 button,input{font:inherit;letter-spacing:inherit}
 
 small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-contact label
-  {font:700 calc(11 * var(--zs))/1.3 var(--mono);letter-spacing:.08em}
+  {font:700 var(--fs-label)/1.3 var(--mono);letter-spacing:.08em}
 
 .x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-readvenue,.x-cal>*,.x-daterow,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a
-  {font:400 calc(12 * var(--zs))/1.6 var(--mono);letter-spacing:0}
+  {font:400 var(--fs-text)/1.6 var(--mono);letter-spacing:0}
 
 .x-bubble p,.x-readnote,.x-legal section p,.x-contact input,.x-contact textarea
-  {font:400 calc(12 * var(--zs))/1.6 'IBM Plex Mono',var(--mono);letter-spacing:0}
+  {font:400 var(--fs-text)/1.6 'IBM Plex Mono',var(--mono);letter-spacing:0}
 
 .filters button,.x-citylist button,.visit,.x-readsave,.x-send,.x-planbtns button,.x-popbtns button,.x-popbtns a,.x-ticket
-  {font:700 calc(13 * var(--zs))/1.2 var(--sans);letter-spacing:0}
+  {font:700 var(--fs-ui)/1.2 var(--sans);letter-spacing:0}
 
 .x-tt,.x-step h3,.x-readtitle h3,.x-legal h2,.cardtext h3,.featurecap strong,.x-leg b,.x-narrator b
-  {font:400 calc(22 * var(--zs))/1.05 var(--display);letter-spacing:0}
+  {font:400 var(--fs-title-m)/1.05 var(--display);letter-spacing:0}
 .x-gh,.x-plan h2,.dialogbody h2,.x-legal h1
-  {font:400 calc(32 * var(--zs))/1 var(--display);letter-spacing:-.02em}
+  {font:400 var(--fs-title-l)/1 var(--display);letter-spacing:-.02em}
 .x-hero h1{letter-spacing:-.03em}
 
 /* secondary text is grey, never smaller or lighter */

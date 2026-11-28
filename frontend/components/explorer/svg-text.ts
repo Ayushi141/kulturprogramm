@@ -8,21 +8,31 @@ export const SANS = 'Arial, Helvetica, sans-serif'
 export const DISPLAY = 'Poster, Impact, sans-serif'
 
 /**
- * Type styles: the same system as the page (see "Type system" in explorer.css).
- * Sizes are logical px; a chart scales them by its zoom Z, as the page scales by --zs.
+ * Type styles at the chart's zoom `Z`: the same system as the page (see "Type system" in explorer.css).
+ * The chart draws in logical px and scales everything by Z. Each size is rounded so that it is a
+ * whole number of screen pixels, as the page rounds `--zs` sizes up: a fractional size renders soft.
+ * `F`: the same sizes as canvas fonts, for text measurement (`width`, `fitText`, `wrapText`).
  */
-export const T = {
-  label: { fontFamily: MONO, fontSize: 11, fontWeight: 700 }, // labels, axis times, badges
-  mark: { fontFamily: MONO, fontSize: 11 }, // small marks: overview ticks, times in bars
-  text: { fontFamily: MONO, fontSize: 12 }, // sentences
-  ui: { fontFamily: SANS, fontSize: 13, fontWeight: 700 }, // venue names
-  title: { fontFamily: DISPLAY, fontSize: 15 }, // bar and production titles
-} as const
+export function typeAt(Z: number) {
+  /** Logical size for base size `n`: on screen, `n * Z` rounded up to a whole pixel. */
+  const px = (n: number) => Math.ceil(n * Z - 1e-6) / Z
+  const label = px(11), mark = px(11), text = px(12), ui = px(13), title = px(15)
+  return {
+    T: {
+      label: { fontFamily: MONO, fontSize: label, fontWeight: 700 }, // labels, axis times, badges
+      mark: { fontFamily: MONO, fontSize: mark }, // small marks: overview ticks, times in bars
+      text: { fontFamily: MONO, fontSize: text }, // sentences
+      ui: { fontFamily: SANS, fontSize: ui, fontWeight: 700 }, // venue names
+      title: { fontFamily: DISPLAY, fontSize: title }, // bar and production titles
+    },
+    F: {
+      label: `bold ${label}px ${MONO}`, mark: `${mark}px ${MONO}`, text: `${text}px ${MONO}`,
+      ui: `bold ${ui}px ${SANS}`, title: `${title}px ${DISPLAY}`,
+    },
+  } as const
+}
 /** Tracking for uppercase labels (.08em). */
 export const TRACK = 0.88
-/** The same styles as canvas fonts, for text measurement. */
-export const TITLE_FONT = `15px ${DISPLAY}`, MARK_FONT = `11px ${MONO}`, LABEL_FONT = `bold 11px ${MONO}`,
-  UI_FONT = `bold 13px ${SANS}`, TEXT_FONT = `12px ${MONO}`
 
 let ctx: CanvasRenderingContext2D | null = null
 /** Width of `s` in px when drawn in `font`. */

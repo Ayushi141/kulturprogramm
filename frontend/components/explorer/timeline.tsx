@@ -10,7 +10,7 @@ import { CAT, PALETTE } from '@/lib/colors'
 import { EventCard } from './event-card'
 import { track } from '@/lib/track'
 import { edgeDots, halftone, openOutline, splitPoint, wedge } from './open-end'
-import { fitText, LABEL_FONT, MARK_FONT, T, TEXT_FONT, TITLE_FONT, TRACK, UI_FONT, width, wrapText } from './svg-text'
+import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
 
 /* Geometry (px) */
 const GUTTER = 200, R = 20, OV_Y = 38, OV_H = 44, TOP = 134, LANE = 28, BAR = 24, AIR = 3  // AIR: space above the first and below the last bar in a venue row
@@ -127,6 +127,7 @@ export function Timeline(p: TimelineProps) {
   // On phones there is no gutter: venue names are headings above their lanes instead.
   const L = narrow ? 12 : GUTTER, head = narrow ? VENUE_HEAD : 0
   const Z = Math.min(MAX_ZOOM, Math.max(1, cw / BASE_W)), W = cw / Z // zoom and logical width
+  const { T, F } = typeAt(Z)
   const [A, B] = p.win
   const k = (W - L - R) / (B - A), ko = (W - L - R) / (DAY1 - DAY0)
   const x = (m: number) => L + (Math.max(A, Math.min(B, m)) - A) * k
@@ -183,7 +184,7 @@ export function Timeline(p: TimelineProps) {
     for (const it of layout.inWin) {
       const y = layout.ys.get(it.id)!, planned = p.planIds.has(it.id), sw = planned || popId === it.id ? 3 : 1.5
       const x0 = x(it.s) + 1, lpad = it.s < A ? 14 : 7, time = fmt(it.s)
-      const labelW = width(it.ev.title, TITLE_FONT) + 7 + width(time, MARK_FONT)
+      const labelW = width(it.ev.title, F.title) + 7 + width(time, F.mark)
       if (it.endKnown) {
         const w = Math.max(4, x(it.e) - 1 - x0)
         geo.set(it.id, { it, y, x0, w, sw, planned, lpad, time, labelW, avail: w - lpad - 8 })
@@ -327,7 +328,7 @@ export function Timeline(p: TimelineProps) {
   /* "now" badge on the main axis: sized to its text; hour labels under it are hidden */
   const nowOnAxis = p.nowMin !== null && p.nowMin > A && p.nowMin < B
   const nowText = p.nowMin !== null ? `${t.now} ${fmt(p.nowMin)}` : ''
-  const nowW = width(nowText, LABEL_FONT) + 12, nowX = nowOnAxis ? x(p.nowMin!) : 0
+  const nowW = width(nowText, F.label) + 12, nowX = nowOnAxis ? x(p.nowMin!) : 0
   // centred on the now line, but kept inside the chart area
   const nowLeft = Math.max(L, Math.min(W - R - nowW, nowX - nowW / 2))
   const AXIS_LABEL_W = 42 // "00:00" at 11.5px bold mono, plus a little air
@@ -399,7 +400,7 @@ export function Timeline(p: TimelineProps) {
             : r.kind === 'organizer' ? null
             : <g key={i}>
                 {r.alt && <rect x={0} y={r.y} width={W} height={r.h} fill={INK} opacity={0.035} />}
-                {!narrow && <GutterLabel label={r.label} y={r.y + AIR + BAR / 2} max={L - 30} />}
+                {!narrow && <GutterLabel label={r.label} y={r.y + AIR + BAR / 2} max={L - 30} type={{ T, F }} />}
               </g>)}
         </g>
 
@@ -453,7 +454,7 @@ export function Timeline(p: TimelineProps) {
                 {it.e > B && <text x={(open ? W - R : x0 + w) - 4} y={y + 17} textAnchor="end" {...T.label} fill={moreInk}>›</text>}
                 {avail > 16 && (
                   <text x={x0 + lpad} y={y + 17.5} {...T.title} fill={cat.ink}>
-                    {showTime ? it.ev.title : fitText(it.ev.title, avail, TITLE_FONT)}
+                    {showTime ? it.ev.title : fitText(it.ev.title, avail, F.title)}
                     {showTime && <tspan {...T.mark} dx={7} opacity={0.85}>{time}</tspan>}
                   </text>
                 )}
@@ -496,18 +497,18 @@ export function Timeline(p: TimelineProps) {
             ? <text key={i} x={12} y={r.y + 15} {...T.label} letterSpacing={TRACK}>{r.label.toUpperCase()}</text>
             : r.kind === 'organizer'
             ? <g key={i}>
-                <rect x={8} y={r.y + 2} width={Math.min(width(r.label, UI_FONT), W - 24) + 8} height={ORG_H - 4} fill={CARD} />
-                <text x={12} y={r.y + 15} {...T.ui}>{fitText(r.label, W - 24, UI_FONT)}</text>
+                <rect x={8} y={r.y + 2} width={Math.min(width(r.label, F.ui), W - 24) + 8} height={ORG_H - 4} fill={CARD} />
+                <text x={12} y={r.y + 15} {...T.ui}>{fitText(r.label, W - 24, F.ui)}</text>
               </g>
             : narrow && r.label
-            ? <text key={i} x={12} y={r.y + 13} {...T.text} fill={GREY}>{fitText(r.label, W - 24, TEXT_FONT)}</text>
+            ? <text key={i} x={12} y={r.y + 13} {...T.text} fill={GREY}>{fitText(r.label, W - 24, F.text)}</text>
             : null)}
         </g>
 
         {/* nothing in view: centred in the chart area, wrapped to fit, above the past-time overlay */}
         {!layout.rows.length && (
           <text x={L + (W - L - R) / 2} y={TOP + 60} textAnchor="middle" {...T.text} fill={GREY}>
-            {wrapText(t.nothingInView, W - L - R - 40, TEXT_FONT).map((line, i) => <tspan key={i} x={L + (W - L - R) / 2} dy={i ? 19 : 0}>{line}</tspan>)}
+            {wrapText(t.nothingInView, W - L - R - 40, F.text).map((line, i) => <tspan key={i} x={L + (W - L - R) / 2} dy={i ? 19 : 0}>{line}</tspan>)}
           </text>
         )}
 
@@ -532,12 +533,12 @@ export function Timeline(p: TimelineProps) {
 }
 
 /** A venue's name in the gutter: up to two lines, centred on the first lane. */
-function GutterLabel({ label, y, max }: { label: string; y: number; max: number }) {
-  const words = wrapText(label, max, TEXT_FONT)
-  const lines = words.length > 2 ? [words[0], fitText(words.slice(1).join(' '), max, TEXT_FONT)] : words
+function GutterLabel({ label, y, max, type: { T, F } }: { label: string; y: number; max: number; type: ReturnType<typeof typeAt> }) {
+  const words = wrapText(label, max, F.text)
+  const lines = words.length > 2 ? [words[0], fitText(words.slice(1).join(' '), max, F.text)] : words
   return (
     <text x={12} y={y + 4 - (lines.length - 1) * 6.5} {...T.text} fill={GREY}>
-      {lines.map((l, i) => <tspan key={i} x={12} dy={i ? 13 : 0}>{l.length && width(l, TEXT_FONT) > max ? fitText(l, max, TEXT_FONT) : l}</tspan>)}
+      {lines.map((l, i) => <tspan key={i} x={12} dy={i ? 13 : 0}>{l.length && width(l, F.text) > max ? fitText(l, max, F.text) : l}</tspan>)}
     </text>
   )
 }
