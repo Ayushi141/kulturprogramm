@@ -12,6 +12,8 @@ import { Narrator } from './mascots'
 
 /** Time in milliseconds until the row moves on by one card, counted from the last touch, click or scroll. */
 const INTERVAL = 6000
+/** A mouse that moves this many pixels with the button down drags the row instead of clicking a card. */
+const DRAG_START = 5
 /** A teaser has at least this many characters: it adds sentences until it is this long. */
 const MIN_TEASER = 70
 /** A teaser has at most this many characters; a longer sentence is cut at a word, with "…". */
@@ -33,7 +35,7 @@ type Props = {
  * The order takes turns between the categories (`alternate`), so the first cards show different ones.
  *
  * The row is a normal horizontal scroll area with scroll snap: swipe, trackpad and the arrow
- * buttons move it. Every `INTERVAL` without input it moves on by one card; after the last card
+ * buttons move it. A mouse can drag it too (`drag`): the browser does not do that for a scroll area. Every `INTERVAL` without input it moves on by one card; after the last card
  * it goes back to the first. It does not move while the mouse or the keyboard focus is on it,
  * after the pause button, with "reduced motion", or when all cards fit.
  */
@@ -47,6 +49,15 @@ export function ContextCards({ items, contexts, onOpen }: Props) {
   /** Changes with each input on the row; this restarts the countdown. */
   const [touched, setTouched] = useState(0)
   const touch = () => setTouched(n => n + 1)
+  /**
+   * A mouse drag: where it started. It counts as a drag only after `DRAG_START` pixels, so a plain
+   * click still opens a card. The pointer is captured only then, because a captured pointer sends
+   * its click to the row and not to the card.
+   */
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
+  /** True from the end of a drag until its click: that click must not open a card. */
+  const dragged = useRef(false)
+  const [dragging, setDragging] = useState(false)
 
   // the first performance per production with a note; a Map keeps the order of `items`
   const firsts = new Map<string, Item>()
@@ -86,6 +97,33 @@ export function ContextCards({ items, contexts, onOpen }: Props) {
     else r.scrollBy({ left: dir * width, behavior })
   }
 
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !overflow) return
+    drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false }
+  }
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = drag.current
+    if (!d) return
+    const dx = e.clientX - d.x
+    if (!d.moved) {
+      if (Math.abs(dx) < DRAG_START) return
+      d.moved = true
+      setDragging(true)
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    e.currentTarget.scrollLeft = d.left - dx
+  }
+  // the end of a drag: snap is on again, so the browser moves the row to the nearest card
+  const onPointerUp = () => {
+    const d = drag.current
+    drag.current = null
+    if (!d?.moved) return
+    setDragging(false)
+    dragged.current = true
+    setTimeout(() => { dragged.current = false }) // no click came (the pointer left the window)
+    touch()
+  }
+
   const moving = overflow && !paused && !held && !still
   useEffect(() => {
     if (!moving) return
@@ -115,7 +153,9 @@ export function ContextCards({ items, contexts, onOpen }: Props) {
           </div>
         )}
       </div>
-      <div className="x-ctxrail" ref={rail} onTouchStart={touch} onWheel={touch} onKeyDown={touch}>
+      <div className="x-ctxrail" ref={rail} data-drag={dragging || undefined} onTouchStart={touch} onWheel={touch} onKeyDown={touch}
+        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp}
+        onClickCapture={e => { if (dragged.current) { e.preventDefault(); e.stopPropagation(); dragged.current = false } }}>
         {entries.map(({ id, it, text }) => (
           <button key={id} className="x-ctxcard" style={{ '--cat': CAT[it.category].color } as React.CSSProperties}
             onClick={() => { track('kontext-card', it); onOpen(it) }}>
