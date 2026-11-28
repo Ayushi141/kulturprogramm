@@ -394,9 +394,9 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
    24px), the small day-card and "In focus" lines (mono 11px), and the hint,
    "Stand" and zoom-hint lines around the chart (mono 12px).
    All sizes in this block scale with the page by --zs, exactly like the timeline's zoom Z
-   (1× up to 1.5× once the chart is 1500px wide), so chart text and page
-   text always match. The timeline uses the same styles (T in timeline.tsx). */
-:root{--zs:clamp(1px,.092vw,1.5px);--sans:Arial,Helvetica,sans-serif}
+   (1× on phones, up to 1.15× on wide screens; MAX_ZOOM), so chart text and page
+   text always match. The base sizes are for phones; 1.5× made desktop text too big. The timeline uses the same styles (T in timeline.tsx). */
+:root{--zs:clamp(1px,.092vw,1.15px);--sans:Arial,Helvetica,sans-serif}
 button,input{font:inherit;letter-spacing:inherit}
 
 small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-contact label

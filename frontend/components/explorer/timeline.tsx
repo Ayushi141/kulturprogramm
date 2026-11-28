@@ -19,7 +19,8 @@ const GUTTER = 200, R = 20, OV_Y = 38, OV_H = 44, TOP = 134, LANE = 28, BAR = 24
  * available width, by at most MAX_ZOOM. Wide screens get bigger text and bars
  * instead of only more space between the hours. Below MIN_W it scrolls sideways.
  */
-export const BASE_W = 1000, MAX_ZOOM = 1.5, MIN_W = 960
+/** MAX_ZOOM is also the upper end of --zs in explorer.css: change both together. */
+export const BASE_W = 1000, MAX_ZOOM = 1.15, MIN_W = 960
 /** Up to this container width (phones) the chart fits the screen, without the label gutter. */
 export const NARROW = 700
 const VENUE_HEAD = 18, ORG_H = 22
