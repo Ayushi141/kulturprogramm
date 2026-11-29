@@ -41,10 +41,9 @@ type Props = {
 }
 
 /**
- * The overview ("Übersicht"): everything on the selection, in three sections. A day: one entry per
- * performance (a film four times today is four entries). Later: one entry per production (`productions()`),
- * opened at its next performance. Each production ranks once, with its earliest entry; the rest of its
- * performances are in the list.
+ * The overview ("Übersicht"): every production of the selection, in three sections. One entry per
+ * production (`productions()`), with its first performance in the selection only: its time, and a tap
+ * opens the card on it (the card's "+N" lists the others).
  *
  * - "Ganz oben": the `TOP` productions with the highest score (`Context.score`). The best one large on the
  *   left ("Der Abend", with "Tickets" and "Mein Abend"), the next two on the right.
@@ -68,15 +67,12 @@ type Props = {
 export function Overview(p: Props) {
   const t = useT(), lang = useLang()
   const phone = usePhone()
-  // a day: one entry per performance (a film four times today is four entries, each at its time);
-  // later: one per production, at its next date (the date strip shows the others)
-  const prods: Production[] = p.mode === 'day'
-    ? p.items.map(it => ({ key: it.id, title: it.ev.title, venue: it.venue, category: it.category, dates: [it] }))
-    : productions(p.items)
+  // one entry per production, at its first performance in the selection (the card has the others)
+  const prods = productions(p.items)
   const scoreOf = (pr: Production) => p.contexts[pr.dates[0].ev.productionId]?.score ?? null
   const byTime = (a: Production, b: Production) =>
     a.dates[0].day.localeCompare(b.dates[0].day) || a.dates[0].s - b.dates[0].s || a.title.localeCompare(b.title)
-  // one place per production, at its earliest entry: its other performances stay in the list
+  // one place per production: a production on two stages is two entries, only the first can rank
   const ranked: Production[] = [], seen = new Set<string>()
   for (const pr of prods.filter(pr => scoreOf(pr) !== null).sort((a, b) => scoreOf(b)! - scoreOf(a)! || byTime(a, b))) {
     if (ranked.length === TOP + (phone ? 0 : WORTH)) break
@@ -146,9 +142,9 @@ function useFacts(pr: Production, mode: 'day' | 'later') {
   // the place without repeats: a venue named like its city ("Schauspiel Köln") does not repeat the city
   const { name, city } = pr.venue
   const place = name.includes(city) ? name : `${name}, ${city}`
-  // every performance on the shown day as one field, start–end ("15:00–16:55"; only the start when the venue
-  // announced no end); cinemas play a film several times a day. Later dates are in the card.
-  const times = pr.dates.filter(d => d.day === it.day).map(d => d.endKnown ? `${fmt(d.s)}–${fmt(d.e)}` : fmt(d.s)).join(' · ')
+  // the first performance only, start–end as one field ("15:00–16:55"; only the start when the venue announced
+  // no end). Later screenings of the day and later dates are in the card.
+  const times = it.endKnown ? `${fmt(it.s)}–${fmt(it.e)}` : fmt(it.s)
   // later: the date first, the day strip does not say it
   const when = mode === 'later' ? `${t.wd[weekday(it.day)]} ${dayLabel(it.day)} · ${times}` : times
   return { it, place, times, when }
