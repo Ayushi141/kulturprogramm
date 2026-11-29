@@ -45,7 +45,8 @@ type Props = {
  * - "Ganz oben": the `TOP` productions with the highest score (`Context.score`). The best one large on the
  *   left ("Der Abend", with "Tickets" and "Mein Abend"), the next two on the right.
  * - "Lohnt sich": the next `WORTH` by score, as cards in a row.
- * - "Auch heute" (or "morgen", the weekday, "Auch noch" for later): all others in time order, as a list.
+ * - "Auch heute" (or "morgen", the weekday): all others in time order, as a list. Later: one such list per
+ *   month of the next performance, headed "Dezember 2026".
  *
  * Ties in the score go to the earlier one; productions without a score go to the list. The score itself is
  * not shown. The first two sections show the whole note; the list cuts it to two lines and ends on
@@ -74,8 +75,12 @@ export function Overview(p: Props) {
   const top = ranked.slice(0, TOP), worth = ranked.slice(TOP)
   const rest = prods.filter(pr => !ranked.includes(pr)).sort(byTime)
   const anyNote = prods.some(pr => p.contexts[pr.dates[0].ev.productionId]?.[lang])
-  const restHead = p.mode === 'later' ? t.ovRestLater
-    : p.day === p.today ? t.ovRestToday
+  const restGroups = new Map<string, Production[]>()
+  for (const pr of rest) {
+    const key = p.mode === 'day' ? 'day' : pr.dates[0].day.slice(0, 7)
+    restGroups.set(key, [...(restGroups.get(key) ?? []), pr])
+  }
+  const restHead = p.day === p.today ? t.ovRestToday
     : p.day === shiftDate(p.today, 1) ? t.ovRestTomorrow
     : t.ovRestOn(t.wdl[weekday(p.day)])
 
@@ -104,23 +109,24 @@ export function Overview(p: Props) {
           <div className="x-ovworth">{worth.map(pr => entry(pr, 'worth'))}</div>
         </section>
       )}
-      {rest.length > 0 && (
-        <section aria-labelledby="ov-rest">
-          <Head id="ov-rest" title={restHead} count={`${t.ovCount(rest.length)} · ${p.mode === 'day' ? t.ovByTime : t.ovByDate}`}
-            scale={p.mode === 'later' ? <Scale strip={strip} /> : undefined} />
-          <div className="x-ovrows">{rest.map(pr =>
+      {/* a day: one list; later: one list per month of the next performance, each under its own head */}
+      {[...restGroups].map(([key, ps]) => (
+        <section key={key} aria-labelledby={`ov-rest-${key}`}>
+          <Head id={`ov-rest-${key}`} title={p.mode === 'day' ? restHead : `${t.monthsLong[+key.slice(5, 7) - 1]} ${key.slice(0, 4)}`}
+            count={p.mode === 'day' ? `${t.ovCount(ps.length)} · ${t.ovByTime}` : t.ovCount(ps.length)} />
+          <div className="x-ovrows">{ps.map(pr =>
             <Row key={pr.key} pr={pr} mode={p.mode} strip={strip} note={p.contexts[pr.dates[0].ev.productionId]?.[lang] ?? null} onOpen={p.onOpen} />)}
           </div>
         </section>
-      )}
+      ))}
       {p.started > 0 && <p className="x-note">{t.startedToday(p.started)}<button onClick={p.onTimeline}>{t.seeOnTimeline}</button>.</p>}
     </div>
   )
 }
 
 /** A section head: the title with a red full stop, the count, a rule to the right edge. */
-function Head({ id, title, count, scale }: { id: string; title: string; count: string; scale?: React.ReactNode }) {
-  return <div className="x-ovhead"><h2 id={id}>{title}<span className="x-ovdot">.</span></h2><small>{count}</small>{scale}</div>
+function Head({ id, title, count }: { id: string; title: string; count: string }) {
+  return <div className="x-ovhead"><h2 id={id}>{title}<span className="x-ovdot">.</span></h2><small>{count}</small></div>
 }
 
 /** What every entry says about its time and place. */
@@ -277,30 +283,3 @@ function Band({ strip }: { strip: Strip }) {
   return <rect x={x0} y={0} width={Math.max(2, x1 - x0)} height={SPARK_H - 2.5} fill="var(--red)" opacity=".16" />
 }
 
-/**
- * The scale of the date strips, once per section instead of on every strip (Tufte: small multiples share
- * one axis): the same axis, band and month ticks, with the first letter of each month after its tick.
- * Only in "later", where months are what one thinks in.
- */
-function Scale({ strip }: { strip: Strip }) {
-  const t = useT(), x = sparkX(strip.from, strip.days)
-  const starts: { x: number; m: number }[] = []
-  for (let i = 1; i < strip.days; i++) {
-    const day = shiftDate(strip.from, i)
-    if (day.endsWith('-01')) starts.push({ x: x(day), m: +day.slice(5, 7) - 1 })
-  }
-  return (
-    <span className="x-ovscale" aria-hidden="true">
-      <svg className="x-ovspark" viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}>
-        <Band strip={strip} />
-        <path d={`M0 ${SPARK_H - 2.5}H${SPARK_W}`} stroke="var(--grey)" strokeWidth="1" />
-        <path d={strip.months} stroke="var(--grey)" strokeWidth="1" />
-      </svg>
-      {/* each month's initial in the middle of its span, so it names the stretch, not the tick */}
-      {starts.map((s, i) => {
-        const end = starts[i + 1]?.x ?? SPARK_W
-        return <i key={s.m} style={{ left: `${((s.x + end) / 2 / SPARK_W) * 100}%` }}>{t.monthsLong[s.m][0]}</i>
-      })}
-    </span>
-  )
-}

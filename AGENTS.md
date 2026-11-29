@@ -59,14 +59,14 @@ kulturprogramm/
 - "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
   entry per production (`productions()`), in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
   Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row),
-  "Auch heute" (or "morgen", the weekday, "Auch noch" in "later": the rest and the unscored, by time, a two-column
-  list). The first two show the whole note; the list cuts it to two lines plus "Weiterlesen", and opens the card on
+  "Auch heute" (or "morgen", the weekday; "later": one section per month, "Dezember 2026"): the rest and the unscored,
+  by time, a two-column list). The first two show the whole note; the list cuts it to two lines plus "Weiterlesen", and opens the card on
   "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab in each card's
   corner, an arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
   portrait DIN A 1 : √2 (`.x-ovposter`; most productions have film posters), others cut from the centre. NEU:
   `imported_at` under 7 days old. Umami event `overview-open`. Date strip on every entry (`Dates`): each upcoming
   performance as a tick on one axis for all entries (today to the horizon), one `<path>` per mark style; a faint red
-  band marks the selection, dates before it are grey; in "later" one month scale (`Scale`) in the list's head.
+  band marks the selection, dates before it are grey.
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site
