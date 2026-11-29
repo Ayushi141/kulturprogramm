@@ -32,7 +32,7 @@ kulturprogramm/
   organizer at one venue. A venue named like its organizer gets no line of its own. The day strip shows
   7 days plus a "later" button for days 8–183. The page opens on today; with nothing left today in the saved cities, on
   tomorrow (a shared link opens on its own day). "Later": one line per production with one square per performance
-  (`season-timeline.tsx`) or one card per production (`SeasonPoster`). The season timeline draws each production
+  (`season-timeline.tsx`) or the overview by month. The season timeline draws each production
   as one hit area (`data-lane`) and one `<path>` per mark style, never elements per performance (thousands made each
   click slow); `hitAt()` finds the performance from the pointer's x. The lists it gets are cached (`useMemo` in
   `guide.tsx`): a new array on each render makes it lay out again. Picks are saved under the day of
@@ -43,7 +43,7 @@ kulturprogramm/
 - Cities: a setting in the header (`city-picker.tsx`), which cities' events the page shows. It is saved in
   localStorage (`kulturprogramm.cities.v1`, a list; no entry: all cities, so new cities show up). One
   predicate, `shown` in `guide.tsx`, applies cities and categories everywhere; picks always stay visible.
-  "In focus": the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
+  "In focus" (timeline view only): the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
   earlier one; nothing scored left: no card. It ignores the categories but not the cities. With a note, it shows the note's start under the title
   (`teaser()`, two lines) and opens the event card with the context drawer open.
 - Event card: "+N" opens a drawer of the production's dates (`CardContext`, `guide.tsx`), a 14-day or 7-month grid, then rows; a tap switches the card in place.
@@ -51,13 +51,19 @@ kulturprogramm/
   speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Phones: both drawers are sheets at the bottom of the screen.
   "Teilen" shares `/e/<id>` (`components/share-page.tsx`) and warms its preview `/e/<id>/preview.jpg`
   (`lib/og-image.tsx`: JPEG, photos via sharp, last 300 kept in memory).
-- Context cards (`context-cards.tsx`): small cards above the day strip (not in the "Kontext" view), one card per
+- Context cards (`context-cards.tsx`): small cards above the day strip (timeline view only), one card per
   production of the reading view's list (title + the note's first sentences, `teaser()`), by score (`byScore()`: the best,
   then the best of another category, then the rest; no score: last; at most 20, `MAX_CARDS`; never the production "In focus", which is already on the page); when that list has no note (late in the day), the next day with notes, as "In focus" (`cardItems` in
   `guide.tsx`; dates in the kicker, a head line says so). A tap opens the event card with the context drawer open. A scroll-snap row: swipe, mouse drag or arrows; after 6 s without input it moves on by one card.
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
-- "Kontext" view (`read-view.tsx`, `#context`): follows the day strip; one entry per production with a note, at its
-  first performance (a day: by start time; "later": by date and time). NEU: `imported_at` under 7 days old.
+- "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
+  entry per production (`productions()`) with image, start times, place, date strip and note. Order: the 3 best by
+  `score` on top (1 large left, 2 and 3 right; the score is not shown), then the rest by time (a day: one grid;
+  "later": by month). The image box has a fixed height and the image's shape (`Event.imageRatio` from
+  `images.width`/`height`; not measured: `RATIO_GUESS`), so portrait posters and landscape photos show whole. Date
+  strip: every upcoming performance as a tick on one axis (today to the horizon) for all entries. A tap anywhere
+  opens the event card (place 1 shows the whole note; the others cut it and open the card on "Kontext").
+  NEU: `imported_at` under 7 days old. Umami event `overview-open`.
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site
@@ -76,8 +82,8 @@ kulturprogramm/
 The schema, in short (full: `backend/deploy/init.sql`):
 
 ```sql
--- images (key: first 32 hex digits of the bytes' sha256, source_url, content_type, data,
--- fetched_at), served at /img/<key>; messages (contact form)
+-- images (key: first 32 hex digits of the bytes' sha256, source_url, content_type, data, width and
+-- height as a browser shows it, fetched_at), served at /img/<key>; messages (contact form)
 CREATE TABLE productions (  -- one per title per source (Source.name)
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     source      text NOT NULL,  -- the website's key (Source.name)
@@ -289,8 +295,8 @@ These rules are for every task. Each chat starts without memory of earlier chats
 - `npx tsc` before the first `pnpm dev` fails with "Cannot find name 'RouteContext'": Next.js
   generates that type. Start `pnpm dev` once (or run `npx next typegen`), then run `tsc`.
 - Screenshot scripts: the demo programme uses real times, so late in the day "today" can be empty.
-  Select a later day (`.x-day` buttons) before you pick events. The poster bookmarks (`.bookmark`)
-  show only on hover: wait with `{ state: 'attached' }` and click with `el.evaluate(e => e.click())`.
+  Select a later day (`.x-day` buttons) before you pick events. Overview entries: click `.x-ovopen` (the card) or
+  `.x-ovsave` (the bookmark).
 
 ### After a merge
 

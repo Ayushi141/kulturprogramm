@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowUpRight, BookOpenText, ChartGantt, Clapperboard, Drama, Footprints, LayoutGrid, MicVocal, Music } from 'lucide-react'
+import { ArrowUpRight, ChartGantt, Clapperboard, Drama, Footprints, MicVocal, Music, Newspaper } from 'lucide-react'
 import { CATEGORIES, type Category, type Programme } from '@/lib/types'
 import { byStart, indexProgramme, productions, toggle, upcoming, type Item, type Window } from '@/lib/plan'
 import { cultureDay, dayLabel, fmt, shiftDate, stamp, weekday } from '@/lib/time'
@@ -11,17 +11,18 @@ import { SiteFooter } from './site-footer'
 import { Picture } from './picture'
 import { CAT } from '@/lib/colors'
 import { DayStrip } from './explorer/day-strip'
-import { PosterView, SeasonPoster } from './explorer/poster-view'
+import { Overview } from './explorer/overview'
 import { PlanPanel } from './explorer/plan-panel'
-import { ReadView } from './explorer/read-view'
 import { SeasonTimeline } from './explorer/season-timeline'
 import { CardContext, EventCard, type CardData, type Drawer } from './explorer/event-card'
 import { ContextCards, teaser } from './explorer/context-cards'
 import { HalftoneField } from './explorer/halftone-field'
 import { relation, Timeline } from './explorer/timeline'
 
-/** `read`: the context notes of all upcoming productions, whatever day is selected. */
-type View = 'timeline' | 'poster' | 'context'
+/** `overview`: every production of the selection with its poster, dates and context note (`overview.tsx`). */
+type View = 'timeline' | 'overview'
+/** Hashes of the two views that the overview replaced: old links and bookmarks open it. */
+const OLD_VIEWS = ['poster', 'context']
 type Now = { day: string; min: number }
 
 const ICONS: Record<Category, typeof Drama> = { theatre: Drama, opera: MicVocal, dance: Footprints, concerts: Music, movies: Clapperboard }
@@ -90,7 +91,11 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
       setPlans(Object.fromEntries(Object.entries(saved).filter(([d]) => d >= n.day)))
     } catch { /* storage unavailable: start empty */ }
     loaded.current = true
-    const fromHash = () => { const v = location.hash.slice(1); if (v === 'poster' || v === 'timeline' || v === 'context') setViewState(v) }
+    const fromHash = () => {
+      const v = location.hash.slice(1)
+      if (v === 'timeline' || v === 'overview') setViewState(v)
+      else if (OLD_VIEWS.includes(v)) setView('overview')
+    }
     fromHash()
     const t = setInterval(() => setNow(cultureDay(new Date())), 60000)
     addEventListener('hashchange', fromHash)
@@ -158,12 +163,12 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     .filter(i => scoreOf(i) !== null && cities.has(i.venue.city) && upcoming(i, i.day === now.day ? now.min : null))
     .sort((a, b) => scoreOf(b)! - scoreOf(a)! || a.day.localeCompare(b.day) || byStart(a, b))[0]
   const focusNote = focus && programme.contexts?.[focus.ev.productionId]?.[lang]
-  /** The reading view follows the day strip: the selected day by start time, or the later range by date and time. */
+  /** The upcoming performances of the selection in time order: the selected day, or the later range. The context cards show their notes. */
   const readItems = isLater
     ? [...laterPool].sort((a, b) => a.day.localeCompare(b.day) || byStart(a, b))
     : pool.filter(i => upcoming(i, nowMin)).sort(byStart)
   /**
-   * The context cards, as "In focus": the reading view's notes; when it has none (late in the day, or a day
+   * The context cards, as "In focus": the notes of `readItems`; when it has none (late in the day, or a day
    * without notes), the next day after it that has some, from its upcoming performances. `cardsNext`: they are from that day.
    * The production "In focus" shows no card: it is already on the page.
    */
@@ -188,8 +193,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   let hint: React.ReactNode = null
   if (now && day) {
     hint = isLater
-      ? <>{laterPicks.length > 0 && <><b>{t.saved(laterPicks.length)}</b> </>}{view === 'timeline' ? t.hintSeasonTimeline : t.hintSeasonPoster}</>
-      : <>{plan.length > 0 && <><b>{t.inEvening(plan.length)}</b> </>}{view === 'timeline' ? t.hintTimeline : t.hintPoster}</>
+      ? <>{laterPicks.length > 0 && <><b>{t.saved(laterPicks.length)}</b> </>}{view === 'timeline' ? t.hintSeasonTimeline : t.hintOverviewLater}</>
+      : <>{plan.length > 0 && <><b>{t.inEvening(plan.length)}</b> </>}{view === 'timeline' ? t.hintTimeline : t.hintOverview}</>
   }
   // the event card relates an event to the picks of its own day
   const relationOf = (it: Item) => {
@@ -225,7 +230,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
                 ? <h1>{t.laterHead(dayLabel(laterFrom), dayLabel(laterTo))}<br /><em>{laterPool.length ? t.showsAhead(laterPool.length) : t.nothingAnnounced}</em></h1>
                 : <h1>{t.dateline(nowMin !== null ? t.today : t.wdl[weekday(day)].toUpperCase(), dayLabel(day))}<br />
                     <em>{ahead.length ? (nowMin !== null ? t.toCome : t.on)(ahead.length) : t.nothingOn}</em></h1>}
-              {focus && (
+              {/* the overview ranks by score itself: its first place is "In focus" */}
+              {focus && view === 'timeline' && (
                 <button className="feature x-focus" data-note={focusNote ? '' : undefined} onClick={() => setDetail(focus, focusNote ? 'context' : undefined)} aria-label={t.detailsFor(focus.ev.title)}>
                   <Picture image={focus.ev.image} category={focus.category} seed={focus.ev.title} key={focus.id} />
                   <span className="featuretop">{t.inFocus} / {t.cat[focus.category].tag}</span>
@@ -239,8 +245,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
                 </button>
               )}
             </div>
-            {/* the context notes of the selected day as small cards, above the day strip (the reading view shows them in full) */}
-            {view !== 'context' && <ContextCards items={cardItems} day={day} next={cardsNext} contexts={programme.contexts ?? {}} onOpen={it => setDetail(it, 'context')} />}
+            {/* the context notes of the selected day as small cards, above the day strip (the overview shows them on the page) */}
+            {view === 'timeline' && <ContextCards items={cardItems} day={day} next={cardsNext} contexts={programme.contexts ?? {}} onOpen={it => setDetail(it, 'context')} />}
             <DayStrip days={days} selected={day} win={win} onSelect={setDay} countOf={countOf} itemsOf={d => (byDay.get(d) ?? []).filter(shown)}
               later={{ key: LATER, until: laterTo, count: laterPool.length, weekly: laterWeekly }} />
             <span className="x-colorbar" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
@@ -259,41 +265,37 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
             <i className="x-star" aria-hidden="true" />
             <div className="x-views" role="group" aria-label={t.viewGroup}>
               <button aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}><ChartGantt size={16} />{t.timeline}</button>
-              <button aria-pressed={view === 'poster'} onClick={() => setView('poster')}><LayoutGrid size={16} />{t.poster}</button>
-              <button aria-pressed={view === 'context'} onClick={() => setView('context')}><BookOpenText size={16} />{t.read}</button>
+              <button aria-pressed={view === 'overview'} onClick={() => setView('overview')}><Newspaper size={16} />{t.overview}</button>
             </div>
           </div>
         </div>
 
         <section className="directory" id="guide">
           {programme.demo && <p className="x-demo">{t.demo}</p>}
-          {/* the hint line: what to do here, or in the reading view what it shows and in which order */}
-          <p className="x-hint">{view === 'context' ? (isLater ? t.readSortLater : t.readSortDay) : hint}</p>
+          {/* the hint line: what to do here, and in the overview in which order it shows the productions */}
+          <p className="x-hint">{hint}</p>
           {programme.updatedAt && <p className="x-updated">{t.updated(stamp(new Date(programme.updatedAt)))}</p>}
 
-          {view === 'context' ? (
-            <ReadView items={readItems} contexts={programme.contexts ?? {}} planIds={new Set(Object.values(plans).flat())}
-              onToggle={onToggle} onOpen={setDetail} />
-          ) : isLater ? (view === 'timeline'
-            ? <SeasonTimeline venues={programme.venues} items={laterVisible} from={laterFrom} to={laterTo} planIds={laterIds} onToggle={onToggle} />
-            : <SeasonPoster items={laterVisible} planIds={laterIds} onToggle={onToggle} onOpen={setDetail} />
-          ) : view === 'timeline' ? <>
+          {view === 'overview' ? (
+            <Overview items={isLater ? laterVisible : ahead} mode={isLater ? 'later' : 'day'} from={now.day} days={HORIZON_DAYS}
+              contexts={programme.contexts ?? {}} planIds={isLater ? laterIds : planIds} started={isLater ? 0 : started}
+              emptyText={isLater ? t.seasonEmpty : t.overviewEmpty} onToggle={onToggle} onOpen={setDetail} onTimeline={() => setView('timeline')} />
+          ) : isLater ? (
+            <SeasonTimeline venues={programme.venues} items={laterVisible} from={laterFrom} to={laterTo} planIds={laterIds} onToggle={onToggle} />
+          ) : <>
             <Timeline venues={programme.venues} items={visible} overviewItems={pool} win={win} nowMin={nowMin}
               plan={plan} planIds={planIds} onToggle={onToggle} onWindow={setWin} />
             <div className="x-key">
               <span>{t.keyZoom}</span>
             </div>
-          </> : (
-            <PosterView items={ahead} started={started} plan={plan} planIds={planIds} onToggle={onToggle} onOpen={setDetail}
-              onTimeline={() => setView('timeline')} emptyText={t.posterEmpty} />
-          )}
+          </>}
 
-          {view !== 'context' && now && <PlanPanel picks={picks} today={now.day} suggestion={isLater ? undefined : suggestion} onToggle={onToggle} onOpen={setDetail} />}
+          {now && <PlanPanel picks={picks} today={now.day} suggestion={isLater ? undefined : suggestion} onToggle={onToggle} onOpen={setDetail} />}
         </section>
       </>}
       <SiteFooter lang={lang} />
 
-      {/* the event card of the poster view, the reading view, "In focus" and "Mein Abend"; the timelines show the same card in a popover */}
+      {/* the event card of the overview, "In focus", the context cards and "Mein Abend"; the timelines show the same card in a popover */}
       <dialog ref={dialog} className="x-carddialog" aria-label={detail?.it.ev.title || t.details} onCancel={() => setDetail(null)} onClick={e => { if (e.target === dialog.current) setDetail(null) }}>
         {detail && <EventCard key={detail.it.id} it={detail.it} open={detail.open} onToggle={id => { onToggle(id); setDetail(null) }} onClose={() => setDetail(null)} />}
       </dialog>

@@ -53,6 +53,12 @@ export type Event = {
   price?: string
   /** Image URL, absolute or a path on this site (`/img/<key>`, served from the database). If it is missing or fails, a typographic fallback shows. */
   image?: string
+  /**
+   * Width / height of the image as a browser shows it (`images.width`, `images.height`): below 1 a portrait
+   * (film posters), above 1 a landscape (stage photos). Missing when not measured; the overview then assumes
+   * `RATIO_GUESS` (overview.tsx).
+   */
+  imageRatio?: number
   /** Optional subtitle, for example the director or the cast. */
   note?: string
 }

@@ -5,6 +5,10 @@ CREATE TABLE images (
     source_url   text        NOT NULL,
     content_type text        NOT NULL,
     data         bytea       NOT NULL,
+    -- size as a browser shows it (EXIF rotation applied), in pixels; NULL: not measured yet
+    -- (rows saved before these columns existed: core.measure_stored() fills them)
+    width        integer,
+    height       integer,
     fetched_at   timestamptz NOT NULL DEFAULT now()
 );
 

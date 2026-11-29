@@ -35,6 +35,10 @@ const CLASSICS = ['Metropolis (Stummfilm + Live-Klavier)', 'Der Himmel über Ber
 /** Concert programmes change every week: week n plays CONCERTS[n % length]. */
 const CONCERTS = ['Sinfoniekonzert: Brahms 4', 'Mahler 5', 'Kammermusik am Abend', 'Beethoven: Klavierkonzerte', 'Jazz-Orchester: Big Band Night']
 const IMAGES: Partial<Record<Category, string>> = { theatre: '/images/theatre.webp', concerts: '/images/music.webp', movies: '/images/cinema.webp' }
+/** A portrait film poster, for the classics and every second film: the overview lays out both shapes. */
+const POSTER = '/images/film-poster.webp'
+/** Width / height of the demo images (`Event.imageRatio`). */
+const RATIOS: Record<string, number> = { '/images/theatre.webp': 632 / 424, '/images/music.webp': 632 / 424, '/images/cinema.webp': 632 / 424, [POSTER]: 600 / 848 }
 
 /** Run of each stage production in weeks from today [first, last]. Titles not listed run all season. */
 const RUNS: Record<string, [number, number]> = {
@@ -58,11 +62,13 @@ function dayProgramme(day: string, i: number): Event[] {
     const run = RUNS[title], week = Math.floor(i / 7)
     if (category === 'movies' ? i >= CINEMA_DAYS : run && (week < run[0] || week > run[1])) return
     const sm = tm(s), em = e === null ? null : typeof e === 'number' ? sm + e : tm(e)
+    const poster = category === 'movies' && (CLASSICS.includes(title) || FILMS.findIndex(f => f[0] === title) % 2 === 0)
+    const image = poster ? POSTER : category === 'theatre' && title !== 'Der Hobbit' ? undefined : IMAGES[category]
     out.push({
       id: `demo-${day}-${out.length}`, productionId: `${venueId}|${title}`, title, category, venueId, price,
       start: fromCultureDay(day, sm).toISOString(), end: em === null ? undefined : fromCultureDay(day, em).toISOString(),
       url: VENUES.find(v => v.id === venueId)!.url,
-      image: category === 'theatre' && title !== 'Der Hobbit' ? undefined : IMAGES[category],
+      image, imageRatio: image ? RATIOS[image] : undefined,
     })
   }
   // theatre — Düsseldorf
@@ -131,6 +137,28 @@ const DEMO_CONTEXTS: Record<string, Context> = {
     de: 'Tolkien hat den Hobbit 1937 veröffentlicht. Angefangen hat er als Geschichte, die er seinen Kindern vorgelesen hat.',
     en: 'Tolkien published The Hobbit in 1937. It began as a story he told his own children.',
   },
+  'oper|Don Giovanni': {
+    isNew: false, score: 78,
+    de: 'Prag, 1787: Mozart soll die Ouvertüre in der Nacht vor der Uraufführung geschrieben haben, die Tinte noch feucht, als das Orchester sie vom Blatt spielte. E. T. A. Hoffmann nannte das Stück „die Oper aller Opern".',
+    en: 'Prague, 1787: Mozart is said to have written the overture the night before the premiere, the ink still wet as the orchestra sight-read it. E. T. A. Hoffmann called it "the opera of all operas".',
+  },
+  'oper-k|Der Rosenkavalier': {
+    isNew: false, score: 74,
+    de: 'Strauss und Hofmannsthal wollten nach der „Elektra" eine Komödie im Stil Mozarts. Heraus kam ein Wiener Walzertraum über das Altern – mit drei Sopranen im Schlussterzett.',
+    en: 'After "Elektra", Strauss and Hofmannsthal wanted a comedy in the manner of Mozart. What came out is a Viennese waltz dream about growing old, ending on a trio for three sopranos.',
+  },
+  'schauspiel-k|Die Räuber': {
+    isNew: true, score: 68,
+    de: 'Schiller war 22, als das Stück 1782 in Mannheim herauskam. Zeitzeugen berichten von Ohnmachten im Parkett und fremden Menschen, die sich weinend in den Armen lagen.',
+    en: 'Schiller was 22 when the play opened in Mannheim in 1782. Witnesses reported fainting in the stalls and strangers falling sobbing into each other\'s arms.',
+  },
+  'blackbox|Der Himmel über Berlin': {
+    isNew: false, score: 86,
+    de: 'Wim Wenders, 1987, Regiepreis in Cannes. Peter Handke schrieb die Monologe der Engel oft erst am Abend vor dem Drehtag.',
+    en: 'Wim Wenders, 1987, best director at Cannes. Peter Handke often wrote the angels\' monologues the evening before each shooting day.',
+  },
+  'tanzhaus|Gravity Lines (Tanz)': { de: null, en: null, isNew: false, score: 48 },
+  'kom|Kabarett: Alles im Fluss': { de: null, en: null, isNew: false, score: 30 },
   'blackbox|Metropolis (Stummfilm + Live-Klavier)': {
     isNew: true, score: 90,
     de: 'Fritz Lang, 1927. Jahrzehntelang fehlte ein Viertel des Films, bis 2008 in Buenos Aires eine fast vollständige Kopie auftauchte.',
