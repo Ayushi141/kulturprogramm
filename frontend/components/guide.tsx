@@ -130,14 +130,17 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const planFor = (d: string) => (plans[d] ?? []).map(id => itemById.get(id)).filter((i): i is Item => !!i && i.day === d).sort(byStart)
   /* the "later" range: everything after the strip, up to the horizon */
   const laterItems = useMemo(() => [...byDay].filter(([d]) => d >= laterFrom && d <= laterTo).flatMap(([, its]) => its), [byDay, laterFrom, laterTo])
-  const laterPool = laterItems.filter(shown)
-  const laterPicks = Object.keys(plans).filter(d => d >= laterFrom).sort().flatMap(planFor)
-  const laterIds = new Set(laterPicks.map(i => i.id))
-  const laterVisible = [...laterPool, ...laterPicks.filter(i => !shown(i))]
-  const laterWeekly = laterFrom ? Array.from({ length: Math.ceil((HORIZON_DAYS - STRIP_DAYS) / 7) }, (_, w) => {
+  // Cached (useMemo): these lists hold months of performances, and the season views cache their layout by
+  // the list's identity. A new array on each render (the clock ticks every minute) made them lay out again.
+  // Each list names everything it reads in its dependency array; a missing one shows stale data.
+  const laterPool = useMemo(() => laterItems.filter(shown), [laterItems, cats, cities])
+  const laterPicks = useMemo(() => Object.keys(plans).filter(d => d >= laterFrom).sort().flatMap(planFor), [plans, laterFrom, itemById])
+  const laterIds = useMemo(() => new Set(laterPicks.map(i => i.id)), [laterPicks])
+  const laterVisible = useMemo(() => [...laterPool, ...laterPicks.filter(i => !shown(i))], [laterPool, laterPicks, cats, cities])
+  const laterWeekly = useMemo(() => laterFrom ? Array.from({ length: Math.ceil((HORIZON_DAYS - STRIP_DAYS) / 7) }, (_, w) => {
     const a = shiftDate(laterFrom, w * 7), b = shiftDate(laterFrom, w * 7 + 6)
     return laterPool.filter(i => i.day >= a && i.day <= b).length
-  }) : []
+  }) : [], [laterPool, laterFrom])
   const dayItems = byDay.get(day) ?? []
   const plan = isLater ? [] : planFor(day)
   const planIds = new Set(plan.map(i => i.id))
@@ -192,15 +195,18 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     const dayPlan = planFor(it.day)
     return relation(it, dayPlan, new Set(dayPlan.map(i => i.id)), it.day === now?.day ? now.min : null, t)
   }
-  /** What the event card needs about any performance; its dates are the upcoming performances of its production. */
-  const cardData: CardData = {
+  /**
+   * What the event card needs about any performance; its dates are the upcoming performances of its production.
+   * Cached: every event card reads it (`CardContext`), and a new object re-renders all of them.
+   */
+  const cardData: CardData = useMemo(() => ({
     dates: it => (datesById.get(it.id) ?? [it]).filter(d => d.id === it.id || !now || d.day > now.day || (d.day === now.day && d.s >= now.min)),
     relation: relationOf,
     picked: it => planFor(it.day).some(i => i.id === it.id),
     later: it => !!laterFrom && it.day >= laterFrom,
     over: it => !!now && it.day < now.day,
     context: it => programme.contexts?.[it.ev.productionId],
-  }
+  }), [datesById, now, plans, itemById, laterFrom, programme.contexts, t])
 
   return (
     <CardContext value={cardData}>
