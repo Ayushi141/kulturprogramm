@@ -40,7 +40,8 @@ kulturprogramm/
 - Cities: a setting in the header (`city-picker.tsx`), which cities' events the page shows. It is saved in
   localStorage (`kulturprogramm.cities.v1`, a list; no entry: all cities, so new cities show up). One
   predicate, `shown` in `guide.tsx`, applies cities and categories everywhere; picks always stay visible.
-  "In focus" ignores the categories but not the cities. With a note, it shows the note's start under the title
+  "In focus": the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
+  earlier one; nothing scored left: no card. It ignores the categories but not the cities. With a note, it shows the note's start under the title
   (`teaser()`, two lines) and opens the event card with the context drawer open.
 - Event card: "+N" opens a drawer of the production's dates (`CardContext`, `guide.tsx`), a 14-day or 7-month grid, then rows; a tap switches the card in place.
   "Kontext" (looked-up productions only) opens the note as a whispered speech bubble: its narrator
@@ -102,12 +103,6 @@ CREATE TABLE events (  -- one dated performance or screening
 );
 CREATE INDEX events_starts_at ON events (starts_at);  -- the frontend's window
 CREATE INDEX events_production_id ON events (production_id);
-
-CREATE TABLE featured (  -- productions shown in the "In focus" card
-    production_id bigint PRIMARY KEY REFERENCES productions (id) ON DELETE CASCADE,
-    until         date,  -- last day (inclusive); NULL = until deleted
-    added_at      timestamptz NOT NULL DEFAULT now()
-);
 ```
 
 `init.sql` runs when PostgreSQL initializes an empty data volume; changing it does not update an
@@ -208,15 +203,6 @@ times in Berlin time:
 SELECT p.title, e.starts_at AT TIME ZONE 'Europe/Berlin'
 FROM events e JOIN productions p ON p.id = e.production_id
 ORDER BY e.starts_at;
-```
-
-Feature a production in the "In focus" card (the card shows its next performance, from the
-selected day on):
-
-```sql
-INSERT INTO featured (production_id, until)
-SELECT id, '2026-11-30' FROM productions WHERE title = 'Der Hobbit';
-DELETE FROM featured USING productions p WHERE p.id = production_id AND p.title = 'Der Hobbit';
 ```
 
 `docker compose down -v` deletes the PostgreSQL data volume and its data.

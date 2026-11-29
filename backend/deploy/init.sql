@@ -60,15 +60,6 @@ CREATE INDEX events_starts_at ON events (starts_at);
 -- all dates of one production (the enricher's "has upcoming dates")
 CREATE INDEX events_production_id ON events (production_id);
 
--- Productions shown in the "In focus" card. The card shows the next
--- performance of one of them; `until` (inclusive) ends the feature, NULL
--- keeps it until the row is deleted. The scraper never touches this table.
-CREATE TABLE featured (
-    production_id bigint PRIMARY KEY REFERENCES productions (id) ON DELETE CASCADE,
-    until         date,
-    added_at      timestamptz NOT NULL DEFAULT now()
-);
-
 -- Messages from the contact form (/impressum, /en/imprint). Read them in pgAdmin; delete a
 -- message when it is answered (the privacy page promises this, at the latest after six months).
 CREATE TABLE messages (

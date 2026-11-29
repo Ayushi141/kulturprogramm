@@ -146,13 +146,14 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const ahead = visible.filter(i => upcoming(i, nowMin) || planIds.has(i.id))
   const started = visible.length - ahead.length
   const countOf = (d: string) => (byDay.get(d) ?? []).filter(i => shown(i) && upcoming(i, d === now?.day ? now.min : null)).length
-  // "In focus" ignores the selected categories (it is a recommendation), but not the cities:
-  // a city the visitor turned off is one they will not go to. A performance on the selected
-  // day if there is one, otherwise the next upcoming one
-  const featured = new Set(programme.featured ?? [])
-  const focusAll = featured.size && now ? [...byDay.keys()].filter(d => d >= now.day).sort().flatMap(d => (byDay.get(d) ?? [])
-    .filter(i => featured.has(i.ev.productionId) && cities.has(i.venue.city) && upcoming(i, d === now?.day ? now.min : null)).sort(byStart)) : []
-  const focus = focusAll.find(i => i.day === day) ?? focusAll[0]
+  // "In focus": the upcoming performance with the highest score (`Context.score`) on the selected day,
+  // or in the "later" range. Ties: the earlier one. It ignores the selected categories (it is a
+  // recommendation), but not the cities: a city the visitor turned off is one they will not go to.
+  // Nothing scored left on the day: no card.
+  const scoreOf = (i: Item) => programme.contexts?.[i.ev.productionId]?.score ?? null
+  const focus = !now ? undefined : (isLater ? laterItems : dayItems)
+    .filter(i => scoreOf(i) !== null && cities.has(i.venue.city) && upcoming(i, i.day === now.day ? now.min : null))
+    .sort((a, b) => scoreOf(b)! - scoreOf(a)! || a.day.localeCompare(b.day) || byStart(a, b))[0]
   const focusNote = focus && programme.contexts?.[focus.ev.productionId]?.[lang]
   /** The reading view follows the day strip: the selected day by start time, or the later range by date and time. */
   const readItems = isLater
