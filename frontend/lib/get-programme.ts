@@ -34,7 +34,7 @@ export async function getProgramme(): Promise<Programme> {
   const db = getPool()
   if (!db) return demoProgramme()
 
-  const [events, updated, featured, contexts] = await Promise.all([
+  const [events, updated, contexts] = await Promise.all([
     db.query<EventRow>(
       `SELECT ${EVENT_COLUMNS}
        FROM ${EVENT_TABLES}
@@ -44,13 +44,9 @@ export async function getProgramme(): Promise<Programme> {
     ),
     // every run sets updated_at on the events it saves, so the newest one is the last run
     db.query<{ max: Date | null }>('SELECT max(updated_at) FROM events'),
-    db.query<{ production_id: string }>(
-      `SELECT production_id FROM featured
-       WHERE until IS NULL OR until >= (now() AT TIME ZONE 'Europe/Berlin')::date`,
-    ),
     // looked-up productions with dates in the window; the notes are NULL when nothing was found
-    db.query<{ id: string; note_de: string | null; note_en: string | null; is_new: boolean }>(
-      `SELECT p.id, p.note_de, p.note_en, p.imported_at > now() - interval '7 days' AS is_new
+    db.query<{ id: string; note_de: string | null; note_en: string | null; is_new: boolean; score: number | null }>(
+      `SELECT p.id, p.note_de, p.note_en, p.imported_at > now() - interval '7 days' AS is_new, p.score
        FROM productions p
        WHERE p.enriched_at IS NOT NULL
          AND EXISTS (SELECT 1 FROM events e WHERE e.production_id = p.id
@@ -68,9 +64,8 @@ export async function getProgramme(): Promise<Programme> {
     events: events.rows.flatMap(toEvent),
     generatedAt: new Date().toISOString(),
     updatedAt: updated.rows[0].max?.toISOString() ?? null,
-    featured: featured.rows.map(r => String(r.production_id)),
     contexts: Object.fromEntries(contexts.rows.map(r =>
-      [String(r.id), { de: r.note_de, en: r.note_en, isNew: r.is_new } satisfies Context])),
+      [String(r.id), { de: r.note_de, en: r.note_en, isNew: r.is_new, score: r.score } satisfies Context])),
   }
 }
 

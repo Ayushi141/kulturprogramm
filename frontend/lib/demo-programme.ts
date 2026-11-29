@@ -121,18 +121,18 @@ function dayProgramme(day: string, i: number): Event[] {
 /** Context notes as the enricher writes them; a null note shows a fixed line. */
 const DEMO_CONTEXTS: Record<string, Context> = {
   'oper|Die Zauberflöte': {
-    isNew: true,
+    isNew: true, score: 82,
     de: 'Mozarts letzte Oper, uraufgeführt im September 1791, gut zwei Monate vor seinem Tod. Den Text schrieb Emanuel Schikaneder, und den Papageno hat er gleich selbst gesungen.',
     en: "Mozart's last opera, first performed in September 1791, barely two months before he died. Emanuel Schikaneder wrote the libretto, then sang Papageno himself.",
   },
-  'oper-k|Hänsel und Gretel': { de: null, en: null, isNew: false },
+  'oper-k|Hänsel und Gretel': { de: null, en: null, isNew: false, score: 20 },
   'schauspiel|Der Hobbit': {
-    isNew: false,
+    isNew: false, score: 55,
     de: 'Tolkien hat den Hobbit 1937 veröffentlicht. Angefangen hat er als Geschichte, die er seinen Kindern vorgelesen hat.',
     en: 'Tolkien published The Hobbit in 1937. It began as a story he told his own children.',
   },
   'blackbox|Metropolis (Stummfilm + Live-Klavier)': {
-    isNew: true,
+    isNew: true, score: 90,
     de: 'Fritz Lang, 1927. Jahrzehntelang fehlte ein Viertel des Films, bis 2008 in Buenos Aires eine fast vollständige Kopie auftauchte.',
     en: 'Fritz Lang, 1927. For decades a quarter of the film was missing, until a nearly complete print turned up in Buenos Aires in 2008.',
   },
@@ -141,5 +141,5 @@ const DEMO_CONTEXTS: Record<string, Context> = {
 export function demoProgramme(now = new Date()): Programme {
   const today = cultureDay(now).day
   const events = Array.from({ length: HORIZON }, (_, i) => dayProgramme(shiftDate(today, i), i)).flat()
-  return { venues: VENUES.map(({ url, ...v }) => v), events, generatedAt: now.toISOString(), updatedAt: now.toISOString(), featured: ['schauspiel|Der Hobbit'], contexts: DEMO_CONTEXTS, demo: true }
+  return { venues: VENUES.map(({ url, ...v }) => v), events, generatedAt: now.toISOString(), updatedAt: now.toISOString(), contexts: DEMO_CONTEXTS, demo: true }
 }

@@ -60,8 +60,10 @@ export type Event = {
 /**
  * The context note of one production. Null texts: the enricher found nothing; the card then says so.
  * `isNew`: added to the programme in the last 7 days.
+ * `score`: 0–100, the production's artistic standing (`productions.score`); null when not scored yet.
+ * The "In focus" card shows the performance with the highest score.
  */
-export type Context = { de: string | null; en: string | null; isNew: boolean }
+export type Context = { de: string | null; en: string | null; isNew: boolean; score: number | null }
 
 export type Programme = {
   venues: Venue[]
@@ -70,8 +72,6 @@ export type Programme = {
   generatedAt: string
   /** ISO 8601 time of the last scraper run (newest `updated_at`), or null when there are no events. */
   updatedAt?: string | null
-  /** Production IDs picked for the "In focus" card (table `featured`). The card shows the next performance of one of them. */
-  featured?: string[]
   /**
    * Context notes by production ID, for productions the enricher has looked up.
    * A production without an entry has not been looked up: its card offers no context.
