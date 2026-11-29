@@ -276,8 +276,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
         {/* sticky control bar: stays in reach while you scroll the programme */}
         <div className="x-band">
           <div className="x-wrap x-bandrow">
-            {/* data-filtered: some are pressed, so the others grey out; with none pressed all look alike (all show) */}
-            <div className="filters x-cats" aria-label={t.categoriesGroup} data-filtered={cats.size > 0 || undefined}>
+            {/* dark: not pressed; white: pressed. None pressed shows every category */}
+            <div className="filters x-cats" aria-label={t.categoriesGroup}>
               {CATEGORIES.map(c => {
                 const Icon = ICONS[c]
                 return <button key={c} aria-pressed={cats.has(c)} onClick={() => flipCat(c)} style={{ '--cat': CAT[c].color } as React.CSSProperties}><Icon size={17} strokeWidth={2.25} />{t.cat[c].label}</button>
