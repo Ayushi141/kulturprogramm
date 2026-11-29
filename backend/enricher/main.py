@@ -14,6 +14,7 @@ of `productions`. The scraper writes the other columns.
 
 Usage:
     python main.py                 # loop: look up new productions every few hours
+    python main.py --rescore       # score the productions that have no score yet, then stop
     python main.py --once          # one batch, then stop
     python main.py --dry-run       # print the notes, do not write them
     python main.py --title Judas   # only productions whose title contains "Judas"
@@ -29,6 +30,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from pathlib import Path
 from threading import Lock
+from typing import NamedTuple
 from time import monotonic, sleep
 
 import httpx
@@ -51,32 +53,46 @@ INTERVAL_HOURS = float(os.environ.get("ENRICH_INTERVAL_HOURS", "6"))
 # so it can plan; TOOLS enforces them.
 MAX_SEARCHES = 3
 MAX_FETCHES = 3
-# OpenRouter runs both tools during the request. Results and fetched pages
-# are input tokens, and every later step reads them again, so the limits
-# keep the cost per production low.
-TOOLS = [
-    {
-        "type": "openrouter:web_search",
-        # Parallel in turbo mode: $0.001 per search with up to 10 results, so
-        # one wide search costs the same as a narrow one. max_characters: the
-        # excerpt per result, the passages that match the query (about 750
-        # tokens; Parallel's default is 1500 characters).
-        "parameters": {
-            "engine": "parallel",
-            "mode": "turbo",
-            "max_uses": MAX_SEARCHES,
-            "max_results": 8,
-            "max_characters": 3000,
+# The budget of a rescore (--rescore): the model has the note already, so it
+# only checks what the note leaves open.
+RESCORE_SEARCHES = 1
+RESCORE_FETCHES = 3
+
+
+def tools(searches: int, fetches: int) -> list[dict]:
+    """
+    OpenRouter's server tools with a budget of `searches` web searches and
+    `fetches` page fetches. OpenRouter runs both tools during the request.
+    Results and fetched pages are input tokens, and every later step reads
+    them again, so the limits keep the cost per production low.
+    """
+    return [
+        {
+            "type": "openrouter:web_search",
+            # Parallel in turbo mode: $0.001 per search with up to 10 results, so
+            # one wide search costs the same as a narrow one. max_characters: the
+            # excerpt per result, the passages that match the query (about 750
+            # tokens; Parallel's default is 1500 characters).
+            "parameters": {
+                "engine": "parallel",
+                "mode": "turbo",
+                "max_uses": searches,
+                "max_results": 8,
+                "max_characters": 3000,
+            },
         },
-    },
-    {
-        "type": "openrouter:web_fetch",
-        # Parallel's extract API: the text of the page, not its HTML ($0.001 per
-        # page). The free "openrouter" engine passed raw HTML through
-        # (Wikipedia: 10,000 tokens of menu before the article began).
-        "parameters": {"engine": "parallel", "max_uses": MAX_FETCHES, "max_content_tokens": 30000},
-    },
-]
+        {
+            "type": "openrouter:web_fetch",
+            # Parallel's extract API: the text of the page, not its HTML ($0.001 per
+            # page). The free "openrouter" engine passed raw HTML through
+            # (Wikipedia: 10,000 tokens of menu before the article began).
+            "parameters": {"engine": "parallel", "max_uses": fetches, "max_content_tokens": 30000},
+        },
+    ]
+
+
+TOOLS = tools(MAX_SEARCHES, MAX_FETCHES)
+RESCORE_TOOLS = tools(RESCORE_SEARCHES, RESCORE_FETCHES)
 # The venue page goes into the request as text (venue_text()): some venues
 # block OpenRouter's download (theater-oberhausen.de: 403), and the model
 # gets its best source before the first step. The whole visible text, menus
@@ -90,6 +106,25 @@ VENUE_LOCK = Lock()
 PROVIDER = {"sort": "price", "require_parameters": True}
 # the answer when the model found nothing worth telling
 NOTHING = "NICHTS"
+
+# The score scale. Both prompts (SYSTEM and RESCORE_SYSTEM) hold this text,
+# so a rescored production and a new one get the same scale.
+SCORE_RULES = """\
+Die Bewertung: Gib jeder Produktion eine Zahl von 0 bis 100. Sie sagt, wie \
+einzigartig und wichtig dieser Abend im Kulturprogramm von NRW ist. Die Seite sortiert \
+damit die Produktionen gegeneinander, also vergib die Zahlen über alle Produktionen \
+gleich. Sie bewertet nicht die Qualität der Inszenierung oder des Films, sondern das, \
+was du gefunden hast. Anhaltspunkte:
+- 90 bis 100: ein Ereignis über NRW hinaus, zum Beispiel eine Einladung zum \
+Theatertreffen, ein Gastspiel einer Weltklasse-Compagnie oder eines Weltklasse-Orchesters, \
+eine Uraufführung einer international bekannten Regie.
+- 70 bis 89: etwas Besonderes, zum Beispiel eine Uraufführung, eine Regie oder Besetzung \
+mit einem wichtigen Preis, eine Koproduktion mit einem großen Festival, ein selten \
+gespieltes Werk.
+- 40 bis 69: eine solide Produktion eines bekannten Werks an einem großen Haus, ein \
+preisgekrönter Arthouse-Film.
+- 10 bis 39: Repertoire ohne Besonderheit, ein Film, der überall läuft.
+- 0 bis 9: Routine, zu der es nichts zu erzählen gibt."""
 
 SYSTEM = f"""\
 Du bist der Souffleur von kulturprogramm.eu, einer Seite mit dem Kulturprogramm in NRW. \
@@ -150,27 +185,35 @@ der Aufhänger.
 Produktion läuft. Keine Termine und keine Zahl der restlichen Vorstellungen.
 - Schreib in eigenen Worten, übernimm keine Sätze aus den Quellen.
 
-Die Bewertung: Gib jeder Produktion eine Zahl von 0 bis 100. Sie sagt, wie \
-einzigartig und wichtig dieser Abend im Kulturprogramm von NRW ist. Die Seite sortiert \
-damit die Produktionen gegeneinander, also vergib die Zahlen über alle Produktionen \
-gleich. Sie bewertet nicht die Qualität der Inszenierung oder des Films, sondern das, \
-was du gefunden hast. Bewerte auch, wenn du NICHTS antwortest. Anhaltspunkte:
-- 90 bis 100: ein Ereignis über NRW hinaus, zum Beispiel eine Einladung zum \
-Theatertreffen, ein Gastspiel einer Weltklasse-Compagnie oder eines Weltklasse-Orchesters, \
-eine Uraufführung einer international bekannten Regie.
-- 70 bis 89: etwas Besonderes, zum Beispiel eine Uraufführung, eine Regie oder Besetzung \
-mit einem wichtigen Preis, eine Koproduktion mit einem großen Festival, ein selten \
-gespieltes Werk.
-- 40 bis 69: eine solide Produktion eines bekannten Werks an einem großen Haus, ein \
-preisgekrönter Arthouse-Film.
-- 10 bis 39: Repertoire ohne Besonderheit, ein Film, der überall läuft.
-- 0 bis 9: Routine, zu der es nichts zu erzählen gibt.
+{SCORE_RULES} Bewerte auch, wenn du NICHTS antwortest.
 
 Antwortformat: der deutsche Text zwischen <de> und </de>, dann der englische Text \
 zwischen <en> und </en>, im selben Ton neu geschrieben, nicht wörtlich übersetzt. \
 Ohne Überschriften oder Quellen. Wenn du nichts gefunden hast: nur NICHTS. Am Ende \
 jeder Antwort, auch nach NICHTS, die Bewertung als Zahl zwischen <score> und </score>, \
 zum Beispiel <score>45</score>.
+"""
+
+# The prompt of a rescore (--rescore): only the score, for productions that
+# have their note from before the score existed.
+RESCORE_SYSTEM = f"""\
+Du bewertest Produktionen für kulturprogramm.eu, eine Seite mit dem Kulturprogramm in \
+NRW. Du bekommst Titel, Sparte, Veranstalter, Spielstätte, die Seite der Spielstätte und \
+den Kontext, den ein Kollege dazu recherchiert hat, oder den Hinweis, dass er nichts \
+gefunden hat.
+
+Wie du recherchierst:
+- Du hast höchstens {RESCORE_SEARCHES} Suche und {RESCORE_FETCHES} Seitenabrufe.
+- Der Kontext ist dein Ausgangspunkt. Reicht er für die Bewertung, bewerte ohne Recherche.
+- Fehlt dir etwas, das die Zahl ändert (zum Beispiel: Ist es eine Uraufführung? Wer macht \
+die Regie, hat die Person einen wichtigen Preis?), ruf die Seite der Spielstätte ab oder \
+such einmal danach.
+- Bewerte nur nach Fakten aus dem Kontext und aus deiner Recherche, nicht aus dem Gedächtnis.
+
+{SCORE_RULES}
+
+Antwortformat: nur die Zahl zwischen <score> und </score>, zum Beispiel <score>45</score>. \
+Kein anderer Text.
 """
 
 CATEGORY_DE = {
@@ -210,7 +253,9 @@ class Batch:
     """
 
     dry_run: bool = False
-    results: list[str] = field(default_factory=list)  # "note", "nothing", "failed" per production
+    rescore: bool = False  # a rescore (--rescore): only scores, no notes
+    # per production: "note", "nothing" or "failed"; in a rescore "scored" or "failed"
+    results: list[str] = field(default_factory=list)
     requests: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
@@ -238,9 +283,15 @@ class Batch:
 
     def report(self) -> str:
         count = self.results.count
+        if self.rescore:
+            head = f"📊 Enricher rescore · {len(self.results)} productions"
+            outcome = f"{count('scored')} scored · {count('failed')} failed"
+        else:
+            head = f"📊 Enricher · {len(self.results)} productions"
+            outcome = f"{count('note')} Kontexte · {count('nothing')} nothing found · {count('failed')} failed"
         return "\n".join([
-            f"📊 Enricher · {len(self.results)} productions" + (" (dry run)" if self.dry_run else ""),
-            f"{count('note')} Kontexte · {count('nothing')} nothing found · {count('failed')} failed",
+            head + (" (dry run)" if self.dry_run else ""),
+            outcome,
             f"${self.cost:.2f} (${self.cost_per_request:.3f} per production)"
             f" · {short(self.prompt_tokens)} in / {short(self.completion_tokens)} out tokens"
             f" · {self.searches} searches · {self.minutes:.0f} min",
@@ -315,30 +366,49 @@ def connect() -> psycopg.Connection:
     return psycopg.connect(password=secret("PGPASSWORD_FILE"))
 
 
-def pending(limit: int, title: str | None) -> list[tuple]:
+class Production(NamedTuple):
+    """One production to look up, as pending() reads it."""
+
+    id: int
+    title: str
+    category: str
+    organizers: str  # all organizers of its upcoming dates, comma-separated
+    venues: str  # the same for the venues
+    city: str
+    url: str | None  # the venue page of its next date with a URL
+    note_de: str | None  # the note from an earlier lookup (only for a rescore)
+
+
+def pending(limit: int | None, title: str | None, rescore: bool = False) -> list[Production]:
     """
-    Productions to look up: not looked up yet, with upcoming dates, the
-    soonest first. Each row: id, title, category, organizer, venues, city, url.
+    Productions with upcoming dates, the soonest first. Normally the ones
+    not looked up yet. With `rescore`: the ones looked up before the score
+    existed (enriched_at set, score NULL), with or without a note. No
+    `limit`: all of them.
     """
+    which = "p.enriched_at IS NOT NULL AND p.score IS NULL" if rescore else "p.enriched_at IS NULL"
     with connect() as conn:
-        return conn.execute(
-            """
+        rows = conn.execute(
+            f"""
             SELECT p.id, p.title, p.category,
                    string_agg(DISTINCT e.organizer, ', '),
                    string_agg(DISTINCT e.venue, ', '),
                    min(e.city),
-                   (array_agg(e.url ORDER BY e.starts_at) FILTER (WHERE e.url IS NOT NULL))[1]
+                   (array_agg(e.url ORDER BY e.starts_at) FILTER (WHERE e.url IS NOT NULL))[1],
+                   p.note_de
             FROM productions p
             JOIN events e ON e.production_id = p.id
-            WHERE p.enriched_at IS NULL
+            WHERE {which}
               AND e.starts_at > now()
               AND (%(title)s::text IS NULL OR p.title ILIKE '%%' || %(title)s || '%%')
             GROUP BY p.id
             ORDER BY min(e.starts_at)
             LIMIT %(limit)s
             """,
+            # LIMIT NULL: no limit
             {"limit": limit, "title": title},
         ).fetchall()
+    return [Production(*row) for row in rows]
 
 
 def venue_text(url: str, label: str) -> str | None:
@@ -371,25 +441,42 @@ def venue_text(url: str, label: str) -> str | None:
     return text or None
 
 
-def ask(production: tuple, key: str, batch: Batch) -> str:
-    """
-    Sends one production to the model and returns the text of the answer.
-    OpenRouter runs the web searches and page fetches during the request.
-    Adds the answer's usage to `batch`.
-    """
-    _, title, category, organizer, venues, city, url = production
-    started = monotonic()
+def facts(production: Production) -> list[str]:
+    """The lines that name the production, the start of each request."""
     lines = [
-        f"Titel: {title}",
-        f"Sparte: {CATEGORY_DE.get(category, category)}",
-        f"Veranstalter: {organizer}",
-        f"Spielstätte: {venues}, {city}",
+        f"Titel: {production.title}",
+        f"Sparte: {CATEGORY_DE.get(production.category, production.category)}",
+        f"Veranstalter: {production.organizers}",
+        f"Spielstätte: {production.venues}, {production.city}",
     ]
-    if url:
-        lines.append(f"Seite der Spielstätte: {url}")
-        text = venue_text(url, title)
+    if production.url:
+        lines.append(f"Seite der Spielstätte: {production.url}")
+    return lines
+
+
+def note_request(production: Production) -> str:
+    """The request for a note and score: the facts and the venue page as text."""
+    lines = facts(production)
+    if production.url:
+        text = venue_text(production.url, production.title)
         if text:
             lines.append(f"\nText dieser Seite (schon abgerufen):\n{text}")
+    return "\n".join(lines)
+
+
+def score_request(production: Production) -> str:
+    """The request of a rescore: the facts and the earlier note, no venue page."""
+    note = production.note_de or "keiner (die Recherche hat nichts gefunden)"
+    return "\n".join(facts(production) + [f"\nKontext: {note}"])
+
+
+def ask(system: str, request: str, tools: list[dict], label: str, key: str, batch: Batch) -> str:
+    """
+    Sends `request` with the prompt `system` to the model and returns the
+    text of the answer. OpenRouter runs the web searches and page fetches
+    of `tools` during the request. Adds the answer's usage to `batch`.
+    """
+    started = monotonic()
     response = httpx.post(
         API_URL,
         headers={
@@ -402,10 +489,10 @@ def ask(production: tuple, key: str, batch: Batch) -> str:
             "model": MODEL,
             "max_tokens": 16000,
             "messages": [
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": "\n".join(lines)},
+                {"role": "system", "content": system},
+                {"role": "user", "content": request},
             ],
-            "tools": TOOLS,
+            "tools": tools,
             "provider": PROVIDER,
         },
         timeout=600,
@@ -417,7 +504,7 @@ def ask(production: tuple, key: str, batch: Batch) -> str:
     batch.add_usage(usage)
     tools = usage.get("server_tool_use_details", {})
     log.info(
-        f"{ctx(title)} {usage.get('prompt_tokens', 0)} in,"
+        f"{ctx(label)} {usage.get('prompt_tokens', 0)} in,"
         f" {usage.get('completion_tokens', 0)} out tokens,"
         f" {tools.get('web_search_requests', 0)} searches,"
         f" {tools.get('tool_calls_executed', 0)} tool calls,"
@@ -439,6 +526,18 @@ class Answer:
     score: int  # 0 to 100: how unique and important the production is
 
 
+def parse_score(text: str) -> int:
+    """
+    The score from an answer: the number inside <score>…</score>, the last
+    one (the format puts the score at the end). Raises ValueError when the
+    answer has no score from 0 to 100.
+    """
+    found = re.findall(r"<score>\s*(\d{1,3})\s*</score>", text)
+    if not found or int(found[-1]) > 100:
+        raise ValueError(f"answer has no <score> from 0 to 100: {text!r}")
+    return int(found[-1])
+
+
 def parse(text: str) -> Answer:
     """
     The notes and the score from an answer: the text inside <de>…</de>,
@@ -448,11 +547,7 @@ def parse(text: str) -> Answer:
     100. Raises ValueError when the answer has no notes and no NICHTS, or
     no valid score.
     """
-    found = re.findall(r"<score>\s*(\d{1,3})\s*</score>", text)
-    # the last one: the format puts the score at the end
-    if not found or int(found[-1]) > 100:
-        raise ValueError(f"answer has no <score> from 0 to 100: {text!r}")
-    score = int(found[-1])
+    score = parse_score(text)
     notes = [
         re.search(rf"<{lang}>(.*?)</{lang}>", text, flags=re.DOTALL)
         for lang in ("de", "en")
@@ -477,18 +572,24 @@ def save(production_id: int, answer: Answer) -> None:
         )
 
 
-def enrich(production: tuple, key: str, batch: Batch) -> str:
+def save_score(production_id: int, score: int) -> None:
+    """Writes only the score (a rescore): the note and enriched_at stay."""
+    with connect() as conn:
+        conn.execute("UPDATE productions SET score = %s WHERE id = %s", (score, production_id))
+
+
+def enrich(production: Production, key: str, batch: Batch) -> str:
     """
     Looks up one production and saves its notes and score. Returns "note",
     "nothing" or "failed". A failed production stays not looked up, so the
     next batch tries it again. Runs in a worker thread: it logs, but never raises.
     """
-    label = production[1]
-    log.info(f"{ctx(label)} looking up at {production[4]}, {production[5]} ({production[3]})")
+    label = production.title
+    log.info(f"{ctx(label)} looking up at {production.venues}, {production.city} ({production.organizers})")
     try:
-        answer = parse(ask(production, key, batch))
+        answer = parse(ask(SYSTEM, note_request(production), TOOLS, label, key, batch))
         if not batch.dry_run:
-            save(production[0], answer)
+            save(production.id, answer)
     except ValueError as error:
         # an answer in the wrong format: no traceback, the answer says it all
         log.warning(f"{ctx(label)} tried again in the next batch: {error}")
@@ -501,10 +602,10 @@ def enrich(production: tuple, key: str, batch: Batch) -> str:
         log.info(f"{ctx(label)} nothing found, score {answer.score}")
         return "nothing"
     # each new note at once, the summary after the batch
-    _, title, category, _, venues, city, _ = production
+    category = CATEGORY_DE.get(production.category, production.category)
     send_telegram(
-        f"💬 {title} · {answer.score}/100\n"
-        f"{CATEGORY_DE.get(category, category)} · {venues}, {city}\n\n{answer.note_de}"
+        f"💬 {production.title} · {answer.score}/100\n"
+        f"{category} · {production.venues}, {production.city}\n\n{answer.note_de}"
     )
     log.info(f"{ctx(label)} score {answer.score}")
     log.info(f"{ctx(label)} DE {answer.note_de}")
@@ -512,25 +613,47 @@ def enrich(production: tuple, key: str, batch: Batch) -> str:
     return "note"
 
 
-def run_batch(limit: int, title: str | None, dry_run: bool) -> Batch:
+def rescore_one(production: Production, key: str, batch: Batch) -> str:
     """
-    Looks up one batch of productions, PARALLEL requests at a time. The
-    requests mostly wait for the API, so threads are enough. Each log line
-    names its production, so the interleaved lines stay readable. Returns
-    the results and the usage.
+    Scores one production that has its note from before the score existed,
+    and saves only the score. Returns "scored" or "failed". A failed
+    production keeps score NULL, so the next rescore tries it again. Runs
+    in a worker thread: it logs, but never raises.
     """
-    batch = Batch(dry_run=dry_run)
+    label = production.title
+    try:
+        score = parse_score(ask(RESCORE_SYSTEM, score_request(production), RESCORE_TOOLS, label, key, batch))
+        if not batch.dry_run:
+            save_score(production.id, score)
+    except ValueError as error:
+        log.warning(f"{ctx(label)} tried again in the next rescore: {error}")
+        return "failed"
+    except Exception:
+        log.exception(f"{ctx(label)} failed, tried again in the next rescore")
+        return "failed"
+    log.info(f"{ctx(label)} score {score}")
+    return "scored"
+
+
+def run_batch(limit: int | None, title: str | None, dry_run: bool, rescore: bool = False) -> Batch:
+    """
+    Looks up one batch of productions, PARALLEL requests at a time: notes
+    and scores, or with `rescore` only scores. The requests mostly wait for
+    the API, so threads are enough. Each log line names its production, so
+    the interleaved lines stay readable. Returns the results and the usage.
+    """
+    batch = Batch(dry_run=dry_run, rescore=rescore)
     key = secret("OPENROUTER_API_KEY_FILE")
-    productions = pending(limit, title)
-    log.info(f"{ctx('batch')} {len(productions)} productions to look up,"
-             f" {PARALLEL} at a time"
+    productions = pending(limit, title, rescore)
+    work = rescore_one if rescore else enrich
+    log.info(f"{ctx('batch')} {len(productions)} productions to"
+             + (" score" if rescore else " look up") + f", {PARALLEL} at a time"
              + (" (dry run: nothing is saved)" if dry_run else ""))
     with ThreadPoolExecutor(max_workers=PARALLEL) as pool:
-        batch.results = list(pool.map(lambda p: enrich(p, key, batch), productions))
-    log.info(
-        f"{ctx('batch')} {batch.results.count('note')} notes,"
-        f" {batch.results.count('nothing')} nothing found, {batch.results.count('failed')} failed"
-    )
+        batch.results = list(pool.map(lambda p: work(p, key, batch), productions))
+    log.info(f"{ctx('batch')} " + " · ".join(
+        f"{batch.results.count(r)} {r}" for r in sorted(set(batch.results))
+    ))
     return batch
 
 
@@ -538,9 +661,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--once", action="store_true", help="one batch, then stop")
     parser.add_argument("--dry-run", action="store_true", help="print, do not write")
-    parser.add_argument("--limit", type=int, default=BATCH, help="productions per batch")
+    parser.add_argument(
+        "--rescore", action="store_true",
+        help="score the productions looked up before the score existed (all of them), then stop",
+    )
+    parser.add_argument("--limit", type=int, help=f"productions per batch (default {BATCH}; --rescore: all)")
     parser.add_argument("--title", help="only titles that contain this text")
     args = parser.parse_args()
+    if args.rescore:
+        # one pass, no loop: a production that fails stays unscored for the next --rescore
+        send_telegram(run_batch(args.limit, args.title, args.dry_run, rescore=True).report())
+        return
+    args.limit = args.limit or BATCH
     while True:
         if args.once or args.dry_run:
             send_telegram(run_batch(args.limit, args.title, args.dry_run).report())
