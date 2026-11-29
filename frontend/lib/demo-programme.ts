@@ -161,6 +161,32 @@ const DEMO_CONTEXTS: Record<string, Context> = {
     de: 'Gedreht in drei Wintern auf den Lofoten, mit Laien aus den Fischerdörfern in fast allen Rollen. Die Regisseurin hat vorher zehn Jahre Dokumentarfilme gemacht – das merkt man an jeder Einstellung, die sich Zeit lässt.',
     en: 'Shot over three winters on the Lofoten islands, with villagers from the fishing towns in almost every part. The director made documentaries for ten years before this, and every patient shot shows it.',
   },
+  // more looked-up productions without a score: they stay in the lists, with two lines of their note
+  'oper|Tosca': {
+    isNew: false, score: null,
+    de: 'Uraufgeführt im Januar 1900 in Rom, am Teatro Costanzi. Puccini legt die Handlung auf einen einzigen Tag im Juni 1800 – und auf Orte, die man heute noch besuchen kann: Sant\u2019Andrea della Valle, Palazzo Farnese, Engelsburg.',
+    en: 'First performed in January 1900 in Rome, at the Teatro Costanzi. Puccini sets it on a single day in June 1800, in places you can still visit: Sant\u2019Andrea della Valle, Palazzo Farnese, Castel Sant\u2019Angelo.',
+  },
+  'theater-du|Carmen': {
+    isNew: false, score: null,
+    de: 'Bei der Uraufführung 1875 an der Opéra-Comique fiel das Stück durch: zu viel Rauch, zu viel Messer, zu wenig Moral. Bizet starb drei Monate später – und hat nicht mehr erlebt, dass es die meistgespielte Oper der Welt wurde.',
+    en: 'At its 1875 premiere at the Opéra-Comique it flopped: too much smoke, too much knife, too little moral. Bizet died three months later and never saw it become the most performed opera in the world.',
+  },
+  'oper|La Bohème': {
+    isNew: false, score: null,
+    de: 'Turin, 1896, am Pult ein 28-jähriger Arturo Toscanini. Puccini hat die Pariser Bohème selbst gekannt: Als Student in Mailand teilte er sich Zimmer, Mantel und Schulden.',
+    en: 'Turin, 1896, with a 28-year-old Arturo Toscanini conducting. Puccini knew bohemian life first-hand: as a student in Milan he shared rooms, a coat and debts.',
+  },
+  'schauspiel|Die Physiker · Kleines Haus': {
+    isNew: false, score: null,
+    de: 'Dürrenmatt, 1962, uraufgeführt am Schauspielhaus Zürich. Drei Physiker in einer Irrenanstalt, ein Wissen, das die Welt zerstören kann – und der Satz, dass eine Geschichte erst zu Ende gedacht ist, wenn sie die schlimmstmögliche Wendung nimmt.',
+    en: 'Dürrenmatt, 1962, first staged at the Schauspielhaus Zürich. Three physicists in an asylum, knowledge that could end the world, and the rule that a story is only thought through once it takes the worst possible turn.',
+  },
+  'tonhalle|Mahler 5': {
+    isNew: false, score: null,
+    de: 'Das Adagietto, nur Streicher und Harfe, ist wohl Mahlers Liebesbrief an Alma. Weltberühmt wurde es erst 1971, als Visconti es durch „Tod in Venedig" schweben ließ.',
+    en: 'The Adagietto, strings and harp only, is probably Mahler\'s love letter to Alma. It became world-famous in 1971, when Visconti floated it through "Death in Venice".',
+  },
   'tanzhaus|Gravity Lines (Tanz)': { de: null, en: null, isNew: false, score: 48 },
   'kom|Kabarett: Alles im Fluss': { de: null, en: null, isNew: false, score: 30 },
   'blackbox|Metropolis (Stummfilm + Live-Klavier)': {
