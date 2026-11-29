@@ -56,8 +56,8 @@ kulturprogramm/
   then the best of another category, then the rest; no score: last; at most 20, `MAX_CARDS`; never the production "In focus", which is already on the page); when that list has no note (late in the day), the next day with notes, as "In focus" (`cardItems` in
   `guide.tsx`; dates in the kicker, a head line says so). A tap opens the event card with the context drawer open. A scroll-snap row: swipe, mouse drag or arrows; after 6 s without input it moves on by one card.
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
-- "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
-  entry per production (`productions()`), in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
+- "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; a day:
+  one entry per performance, later: one per production (`productions()`); in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
   Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row; not on phones, there they join the list),
   "Auch heute" (or "morgen", the weekday; "later": one section per month, "Dezember 2026"): the rest and the unscored,
   by time, a two-column list). The first two show the whole note; the list cuts it to three lines plus "Weiterlesen", and opens the card on
