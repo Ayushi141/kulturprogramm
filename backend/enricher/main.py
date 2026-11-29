@@ -112,8 +112,9 @@ NOTHING = "NICHTS"
 # so a rescored production and a new one get the same scale. It follows the
 # owner's taste (calibrated Nov 2026): the stronger of two ranks sets the band,
 # the rank of the people at the centre or the rank of the work (on stage the
-# work with its source; in film the film itself, so cult classics rank high
-# and an epic as source does not lift a blockbuster). Prizes move the number
+# work with its source; in film the film itself: a world-class auteur ranks
+# at the top also in a re-run, cult classics about 80, and an epic as source
+# does not lift a blockbuster). Prizes move the number
 # within the band. A concert sits about 10 points below film and stage at the
 # same rank. Formats made for children: 0-24 in every category. The names are
 # anchors from that calibration.
@@ -160,13 +161,15 @@ Anhaltspunkte je Sparte, als Zahl, die herauskommt. Die Namen sind Beispiele fü
 Stufe, keine Liste.
 
 Film:
-- 85 bis 100: ein neuer Film eines Autorenfilmers von Weltrang (Andrey Zvyagintsev), ein \
-neuer Film mit dem höchsten Preis von Cannes, Venedig oder Berlin, ein Dokumentarfilm mit \
-der Handschrift eines bedeutenden Filmemachers (Wim Wenders, Nathan Fielder).
+- 85 bis 100: ein Film eines Autorenfilmers von Weltrang, neu oder als Wiederaufführung \
+(Andrey Zvyagintsev, Andrej Tarkowski), ein neuer Film mit dem höchsten Preis von Cannes, \
+Venedig oder Berlin, ein Dokumentarfilm mit der Handschrift eines bedeutenden Filmemachers \
+(Wim Wenders, Nathan Fielder).
 - 70 bis 84: ein Film eines großen Regisseurs, auch mit großem Budget (Christopher Nolan, \
 Martin McDonagh), ein Film aus dem Wettbewerb von Cannes, Venedig oder Berlin, ein \
-Dokumentarfilm mit starkem Preis, ein Klassiker oder Kultfilm in einer Wiederaufführung \
-(»Taxi Driver«, »Der Herr der Ringe« im Director's Cut: um 80).
+Dokumentarfilm mit starkem Preis, ein Kultfilm oder Klassiker des Hollywood- und \
+Genrekinos in einer Wiederaufführung (»Taxi Driver«, »Der Herr der Ringe« im Director's \
+Cut: um 80).
 - 50 bis 69: ein Arthouse-Film ohne großen Preis, Genrekino mit Lob der Kritik, ein \
 Dokumentarfilm, der vor allem ein Thema erzählt.
 - 25 bis 49: Studio-, Franchise- und Genrefilme ohne große Regie, Mainstream-Komödien, \
