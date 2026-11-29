@@ -186,6 +186,8 @@ const en = {
   ovLeadDay: 'TONIGHT’S PICK',
   ovLeadLater: 'PICK OF THE SEASON',
   ovReadOn: 'Read on',
+  ovDates: (n: number, until: string) => `${n} dates until ${until}`,
+  ovLast: 'Only this date announced',
   ovTickets: 'Tickets',
   detailsFor: (title: string) => `Details for ${title}`,
   // sticker on the popover photo
@@ -365,6 +367,8 @@ const de: Dict = {
   ovLeadDay: 'DER ABEND',
   ovLeadLater: 'DIE SAISON',
   ovReadOn: 'Weiterlesen',
+  ovDates: (n, until) => `${n} Termine bis ${until}`,
+  ovLast: 'Nur dieser Termin angekündigt',
   ovTickets: 'Tickets',
   detailsFor: title => `Details zu ${title}`,
   peek: 'Vorschau',

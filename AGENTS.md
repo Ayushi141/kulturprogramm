@@ -12,7 +12,7 @@ kulturprogramm/
 │   ├── deploy/       # Docker Compose and database initialization SQL
 │   ├── enricher/     # writes the context notes through OpenRouter (main.py, Dockerfile)
 │   └── scraper/      # Python scraper and its Dockerfile
-├── docs/             # documentation for specific tasks (scrapers.md, analytics.md, ideas.md), README images
+├── docs/             # documentation for specific tasks (scrapers.md, analytics.md), README images
 ├── frontend/         # Next.js frontend
 └── pyproject.toml    # uv project for local scraper development (with uv.lock)
 ```
@@ -64,7 +64,8 @@ kulturprogramm/
   "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab in each card's
   corner, an arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
   portrait DIN A 1 : √2 (`.x-ovposter`; most productions have film posters), others cut from the centre. NEU:
-  `imported_at` under 7 days old. Umami event `overview-open`. Left-out ideas: [`docs/ideas.md`](docs/ideas.md).
+  `imported_at` under 7 days old. Umami event `overview-open`. Date strip on every entry (`Dates`): each upcoming
+  performance as a tick on one axis for all entries (today to the horizon), one `<path>` per mark style.
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site
