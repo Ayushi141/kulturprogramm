@@ -83,7 +83,7 @@ CREATE TABLE productions (  -- one per title per source (Source.name)
     imported_at timestamptz NOT NULL DEFAULT now(),  -- first save; never updated (order: id)
     note_de     text,          -- context note (enricher); NULL with enriched_at set: nothing found
     note_en     text,
-    score       smallint,      -- 0–100, how unique and important (enricher); not a quality grade
+    score       smallint,      -- 0–100, artistic standing (enricher, `SCORE_RULES`)
     enriched_at timestamptz,   -- NULL: not looked up yet
     UNIQUE (source, title)
 );
@@ -227,7 +227,7 @@ Parallel's extract API; budget `MAX_SEARCHES`, `MAX_FETCHES`, also told to the m
 `ENRICH_MODEL`, default `deepseek/deepseek-v4.1-flash`). The request holds the venue page as text
 (`venue_text()`, downloaded by the enricher: some venues block OpenRouter's fetch). The answer is
 `<de>…</de><en>…</en>` (text outside is dropped) or `NICHTS`, and always `<score>0–100</score>`
-(anchors in `SYSTEM`; a missing score fails the answer). The prompt (`SYSTEM`) holds the Souffleur's voice and rules. Once: put an
+(scale in `SCORE_RULES`; a missing score fails the answer). The prompt (`SYSTEM`) holds the Souffleur's voice and rules. Once: put an
 OpenRouter key into `/etc/kulturprogramm/openrouter_api_key`. Try it: `docker compose run --rm
 --build enricher python main.py --dry-run --limit 5`. Run: `docker compose up -d --build enricher`
 (30 every 6 hours, sent at once; `ENRICH_PARALLEL`). Look up again: `UPDATE productions SET enriched_at = NULL WHERE …`.
@@ -235,6 +235,9 @@ Score only (`--rescore`): one pass over the productions with upcoming dates, `en
 (looked up before the score existed). It sends the facts and the earlier note, not the venue page (`RESCORE_SYSTEM`,
 budget `RESCORE_SEARCHES`, `RESCORE_FETCHES`), writes only `score`, then stops. Both prompts hold the same scale
 (`SCORE_RULES`). Run: `docker compose run --rm --build enricher python main.py --rescore`.
+The scale is the owner's taste: the rank of the people at the centre sets the band, the work and its prizes
+(ranked strong, middle, weak) move the number in the band; anchors per category with names from his calibration;
+a concert about 10 points below film and stage at the same rank. After a change: `UPDATE productions SET score = NULL`, then `--rescore`.
 
 pgAdmin (database admin in the browser) listens only on the server, `127.0.0.1:5050`; never publish
 it (it has had remote-code-execution bugs for logged-in users). Once: `sudo install -o 5050 -g 5050
