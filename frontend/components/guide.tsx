@@ -165,13 +165,14 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   /**
    * The context cards, as "In focus": the reading view's notes; when it has none (late in the day, or a day
    * without notes), the next day after it that has some, from its upcoming performances. `cardsNext`: they are from that day.
+   * The production "In focus" shows no card: it is already on the page.
    */
-  const noted = (i: Item) => !!programme.contexts?.[i.ev.productionId]?.[lang]
+  const noted = (i: Item) => !!programme.contexts?.[i.ev.productionId]?.[lang] && i.ev.productionId !== focus?.ev.productionId
   const nextNoted = !now || readItems.some(noted) ? [] : [...byDay.keys()].filter(d => d > (isLater ? laterTo : day)).sort()
     .map(d => (byDay.get(d) ?? []).filter(i => shown(i) && noted(i) && upcoming(i, d === now.day ? now.min : null)).sort(byStart))
     .find(its => its.length) ?? []
   const cardsNext = nextNoted.length > 0
-  const cardItems = cardsNext ? nextNoted : readItems
+  const cardItems = cardsNext ? nextNoted : readItems.filter(noted)
   const suggestion = ahead.filter(i => i.s >= EVENING[0]).sort((a, b) => a.s - b.s)[0] ?? ahead[0]
 
   /** Adds or removes a performance on its own day (not the selected one). */
