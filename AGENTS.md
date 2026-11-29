@@ -12,7 +12,7 @@ kulturprogramm/
 │   ├── deploy/       # Docker Compose and database initialization SQL
 │   ├── enricher/     # writes the context notes through OpenRouter (main.py, Dockerfile)
 │   └── scraper/      # Python scraper and its Dockerfile
-├── docs/             # documentation for specific tasks (scrapers.md, analytics.md), README images
+├── docs/             # documentation for specific tasks (scrapers.md, analytics.md, ideas.md), README images
 ├── frontend/         # Next.js frontend
 └── pyproject.toml    # uv project for local scraper development (with uv.lock)
 ```
@@ -61,9 +61,10 @@ kulturprogramm/
   Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row),
   "Auch heute" (or "morgen", the weekday, "Auch noch" in "later": the rest and the unscored, by time, a two-column
   list). The first two show the whole note; the list cuts it to two lines plus "Weiterlesen", and opens the card on
-  "Kontext". A tap anywhere opens the event card (a cover button's `::after`). Images show whole in their own shape
-  (`Event.imageRatio` from `images.width`/`height`; not measured: `RATIO_GUESS`): in a band over the text (a portrait
-  poster on a halftone) or at a fixed height. NEU: `imported_at` under 7 days old. Umami event `overview-open`.
+  "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab in each card's
+  corner, an arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
+  portrait DIN A 1 : √2 (`.x-ovposter`; most productions have film posters), others cut from the centre. NEU:
+  `imported_at` under 7 days old. Umami event `overview-open`. Left-out ideas: [`docs/ideas.md`](docs/ideas.md).
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site
@@ -82,8 +83,8 @@ kulturprogramm/
 The schema, in short (full: `backend/deploy/init.sql`):
 
 ```sql
--- images (key: first 32 hex digits of the bytes' sha256, source_url, content_type, data, width and
--- height as a browser shows it, fetched_at), served at /img/<key>; messages (contact form)
+-- images (key: first 32 hex digits of the bytes' sha256, source_url, content_type, data,
+-- fetched_at), served at /img/<key>; messages (contact form)
 CREATE TABLE productions (  -- one per title per source (Source.name)
     id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     source      text NOT NULL,  -- the website's key (Source.name)

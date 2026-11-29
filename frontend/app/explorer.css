@@ -314,11 +314,11 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 
 
 /* ── Overview (overview.tsx): three sections, each under a head with a red full stop and a rule ──
-   "Ganz oben": the lead left (image band over the text), places 2 and 3 right (image left, colour edge on top).
-   "Lohnt sich": cards in a row, image band on top. Both sections: light cards with a hard ink shadow, the
+   "Ganz oben": the lead left (poster band over the text), places 2 and 3 right (poster left, colour edge on top).
+   "Lohnt sich": cards in a row, poster band on top. Both sections: light cards with a hard ink shadow, the
    site's sign for "tap me", and the whole note. "Auch heute": a two-column list with small posters.
-   Every image shows whole in its own shape: --ar (width / height, from overview.tsx) sets the width of a box
-   of fixed height --h; in a band, a portrait poster stands on a halftone in the category colour (--cat). */
+   Every image is a poster in one format, portrait DIN A (1 : √2, `.x-ovposter`), as most film posters are;
+   other images are cut to it from their centre. */
 .x-ov{display:flex;flex-direction:column;gap:44px}
 /* the AI notice covers all notes on the page */
 .x-readai{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--yellow);border:1.5px dashed var(--ink)}.x-readai svg{flex:none;width:calc(26 * var(--zs));height:auto}.x-readai p{margin:0;text-wrap:balance}
@@ -338,10 +338,17 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-oventry{--h:calc(190 * var(--zs));position:relative;display:flex;min-width:0;background:var(--card);
   border:1.5px solid var(--ink);box-shadow:5px 5px var(--ink);transition:translate .12s,box-shadow .12s}
 .x-oventry:hover{translate:-2px -2px;box-shadow:7px 7px var(--ink)}
+/* tap cues: the arrow tab in the corner of every card, the card that sinks into its shadow while pressed (touch has no hover) */
+.x-ovgo{position:absolute;right:-1.5px;bottom:-1.5px;display:grid;place-items:center;width:30px;height:30px;background:var(--ink);color:var(--paper);pointer-events:none;transition:background .12s,color .12s}
+.x-oventry:hover .x-ovgo:not(.x-ovrowgo){background:var(--yellow);color:var(--ink);outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.x-oventry:active{translate:3px 3px;box-shadow:2px 2px var(--ink);transition-duration:.05s}
+.x-ovrow:active .x-ovthumb{translate:2px 2px;box-shadow:1px 1px var(--ink)}
 .x-oventry.x-planned{box-shadow:5px 5px var(--red)}
 /* keyboard focus on the cover button marks the whole entry, which the button covers */
 .x-oventry:has(.x-ovopen:focus-visible),.x-ovrow:has(.x-ovopen:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
 .x-ovimg{position:relative;flex:none;overflow:hidden}
+/* the one poster format; an ink frame and a hard shadow, like a print pinned to the page */
+.x-ovposter{aspect-ratio:1/1.414;border:1.5px solid var(--ink);overflow:hidden;background:var(--cat)}
 .x-ovtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px 20px 18px}
 .x-ovkicker,.x-ovopen,.x-ovbtn,.x-ovsticker,.x-ovtag{text-transform:uppercase}
 .x-ovkicker{display:flex;align-items:flex-start;gap:8px;margin:0}.x-ovkicker>span{min-width:0}
@@ -363,10 +370,13 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* places 2 and 3: the category as a thick top edge, the image on the left, as tall as the card */
 .x-ov-side{border-top:8px solid var(--cat)}
 .x-ov-side .x-ovopen::after{top:-8px}
-.x-ov-side .x-ovimg{align-self:stretch;min-height:var(--h);width:calc(var(--h) * var(--ar));max-width:38%;border-right:1.5px solid var(--ink)}
-/* the lead and "Lohnt sich": the image band over the text */
+.x-ov-side .x-ovimg{align-self:stretch;width:calc(var(--h) / 1.414);min-height:var(--h);border-right:1.5px solid var(--ink)}
+.x-ov-side .x-ovposter{width:100%;height:100%;aspect-ratio:auto;border:0}  /* a long note makes the card taller: the poster is cut a little */
+/* the lead and "Lohnt sich": a band over the text, the poster standing in it on a halftone in the category colour */
 .x-ov-lead,.x-ov-worth{flex-direction:column}
-.x-ov-lead .x-ovimg,.x-ov-worth .x-ovimg{width:100%;height:var(--h);border-bottom:2px solid var(--ink);background:var(--cat)}
+.x-ov-lead .x-ovimg,.x-ov-worth .x-ovimg{display:flex;justify-content:center;width:100%;height:var(--h);padding:5% 0;border-bottom:2px solid var(--ink);
+  background:radial-gradient(color-mix(in oklab,var(--cat),var(--ink) 35%) 1.2px,transparent 1.6px) 0 0/9px 9px,var(--cat)}
+.x-ov-lead .x-ovposter,.x-ov-worth .x-ovposter{height:100%;box-shadow:4px 4px var(--ink)}
 .x-ov-lead{--h:calc(330 * var(--zs))}
 .x-ov-lead .x-ovtext{gap:10px;padding:24px 28px 26px}
 .x-ov-worth{--h:calc(150 * var(--zs))}
@@ -374,20 +384,17 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-ov-worth .x-ovtext{gap:6px;padding:14px 16px 16px}
 .x-ovsticker{position:absolute;top:18px;left:18px;z-index:1;padding:5px 10px;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);box-shadow:3px 3px var(--ink)}
 .x-ovtag{position:absolute;top:10px;left:10px;z-index:1;padding:3px 6px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);transform:rotate(-3deg)}
-/* in a band, a portrait poster (or the placeholder) stands whole on a halftone in the category colour */
-.x-ov-lead:not([data-shape=wide]) .x-ovimg,.x-ov-worth:not([data-shape=wide]) .x-ovimg{background:radial-gradient(color-mix(in oklab,var(--cat),var(--ink) 35%) 1.2px,transparent 1.6px) 0 0/9px 9px,var(--cat)}
-.x-ov-lead:not([data-shape=wide]) .source-image,.x-ov-worth:not([data-shape=wide]) .source-image{display:flex;justify-content:center;padding:6% 0;background:none}
-.x-ov-lead:not([data-shape=wide]) .source-image>*,.x-ov-worth:not([data-shape=wide]) .source-image>*{width:auto;max-width:100%;height:100%;aspect-ratio:var(--ar);object-fit:contain;
-  border:1.5px solid var(--ink);box-shadow:4px 4px var(--ink)}
-
-/* the list: two columns, a hairline under each row; a small poster at a fixed height, as wide as its shape */
+/* the list: two columns, a hairline under each row, a small poster on the left */
 .x-ovrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(440 * var(--zs))),1fr));column-gap:32px}
 .x-ovrow{--h:calc(82 * var(--zs));position:relative;display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid color-mix(in oklab,var(--ink) 25%,transparent)}
-.x-ovthumb{flex:none;height:var(--h);width:calc(var(--h) * var(--ar));border:1.5px solid var(--ink);box-shadow:3px 3px var(--ink);overflow:hidden;background:var(--cat)}
+.x-ovthumb{flex:none;height:var(--h);box-shadow:3px 3px var(--ink)}
 .x-ovrt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .x-ovrt h3,.x-ovplace{margin:0}
 .x-ovrt .x-ovnote{margin-top:4px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .x-ovrt .x-ovopen{margin-top:4px}
+/* the row's arrow: no box (a row has none), grey at rest, ink and a step right under the pointer */
+.x-ovrowgo{position:static;align-self:center;flex:none;width:auto;height:auto;background:none;color:var(--grey);transition:translate .12s,color .12s}
+.x-ovrow:hover .x-ovrowgo{background:none;outline:0;color:var(--ink);translate:3px 0}
 
 @media(max-width:900px){.x-ovtop,.x-ovworth{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){

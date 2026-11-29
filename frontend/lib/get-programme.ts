@@ -69,14 +69,14 @@ export async function getProgramme(): Promise<Programme> {
   }
 }
 
-type EventRow = { id: string; production_id: string; title: string; category: string; organizer: string; venue: string; city: string; starts_at: Date; ends_at: Date | null; url: string | null; image_key: string | null; width: number | null; height: number | null }
-const EVENT_COLUMNS = 'e.id, e.production_id, p.title, p.category, e.organizer, e.venue, e.city, e.starts_at, e.ends_at, e.url, p.image_key, i.width, i.height'
+type EventRow = { id: string; production_id: string; title: string; category: string; organizer: string; venue: string; city: string; starts_at: Date; ends_at: Date | null; url: string | null; image_key: string | null }
+const EVENT_COLUMNS = 'e.id, e.production_id, p.title, p.category, e.organizer, e.venue, e.city, e.starts_at, e.ends_at, e.url, p.image_key'
 
 /** The timeline row of an `events` row: its organizer at its venue. */
 function toVenue(r: EventRow): Venue {
   return { id: [r.organizer, r.venue, r.city].join('|'), organizer: r.organizer, name: r.venue, city: r.city }
 }
-const EVENT_TABLES = 'events e JOIN productions p ON p.id = e.production_id LEFT JOIN images i ON i.key = p.image_key'
+const EVENT_TABLES = 'events e JOIN productions p ON p.id = e.production_id'
 
 /** One `events` row as an `Event`, or none when its category is not shown. */
 function toEvent(r: EventRow): Event[] {
@@ -92,7 +92,6 @@ function toEvent(r: EventRow): Event[] {
     end: r.ends_at?.toISOString(),
     url: r.url ?? undefined,
     image: r.image_key ? `/img/${r.image_key}` : undefined,
-    imageRatio: r.width && r.height ? r.width / r.height : undefined,
   }]
 }
 

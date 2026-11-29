@@ -85,9 +85,6 @@ class StoredImage:
     source_url: str
     content_type: str
     data: bytes
-    # size as a browser shows it (display_size()): the frontend lays out portrait and landscape images by it
-    width: int
-    height: int
 
 
 @dataclass(frozen=True)
@@ -211,37 +208,7 @@ def stored_image(data: bytes, source_url: str, ctx: str) -> StoredImage:
     # The key is a hash of the content, so a changed image gets a new URL
     # and never collides with an old copy in a browser cache.
     key = hashlib.sha256(data).hexdigest()[:32]
-    with Image.open(io.BytesIO(data)) as image:  # reads the header only
-        width, height = display_size(image)
-    return StoredImage(key, source_url, content_type, data, width, height)
-
-
-def display_size(image: Image.Image) -> tuple[int, int]:
-    """
-    Width and height as a browser shows the image. Browsers apply the EXIF orientation:
-    orientations 5 to 8 turn the image by 90 degrees, so width and height change places.
-    """
-    width, height = image.size
-    if image.getexif().get(0x0112, 1) in (5, 6, 7, 8):  # 0x0112: the EXIF orientation tag
-        return height, width
-    return width, height
-
-
-def measure_stored() -> None:
-    """
-    Fills width and height of the stored images that have none (saved before these columns
-    existed). Run it once:
-        docker compose -p deploy exec scraper python -c "import core; core.measure_stored()"
-    """
-    ctx = f"{'measure-stored':<{CTX_WIDTH}} |"
-    with connect() as conn:
-        keys = [row[0] for row in conn.execute("SELECT key FROM images WHERE width IS NULL").fetchall()]
-        for key in keys:  # one image in memory at a time
-            (data,) = conn.execute("SELECT data FROM images WHERE key = %s", [key]).fetchone()
-            with Image.open(io.BytesIO(data)) as image:
-                width, height = display_size(image)
-            conn.execute("UPDATE images SET width = %s, height = %s WHERE key = %s", [width, height, key])
-    log.info(f"{ctx} {len(keys)} images measured")
+    return StoredImage(key, source_url, content_type, data)
 
 
 def shrink_stored() -> None:
@@ -267,10 +234,10 @@ def shrink_stored() -> None:
             new = stored_image(bytes(data), source_url, ctx)
             conn.execute(
                 """
-                INSERT INTO images (key, source_url, content_type, data, width, height)
-                VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT (key) DO NOTHING
+                INSERT INTO images (key, source_url, content_type, data)
+                VALUES (%s, %s, %s, %s) ON CONFLICT (key) DO NOTHING
                 """,
-                [new.key, new.source_url, new.content_type, new.data, new.width, new.height],
+                [new.key, new.source_url, new.content_type, new.data],
             )
             conn.execute("UPDATE productions SET image_key = %s WHERE image_key = %s", [new.key, key])
             conn.execute("DELETE FROM images WHERE key = %s", [key])
@@ -547,7 +514,7 @@ class Source(ABC):
         the enricher's notes stay as they are. Returns the counts.
         """
         image_rows = [
-            (i.key, i.source_url, i.content_type, i.data, i.width, i.height) for i in images
+            (i.key, i.source_url, i.content_type, i.data) for i in images
         ]
         # one row per title; the last event of a title wins
         productions = {
@@ -559,8 +526,8 @@ class Source(ABC):
             cursor = conn.cursor()
             cursor.executemany(
                 """
-                INSERT INTO images (key, source_url, content_type, data, width, height)
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO images (key, source_url, content_type, data)
+                VALUES (%s, %s, %s, %s)
                 ON CONFLICT (key) DO NOTHING
                 """,
                 image_rows,

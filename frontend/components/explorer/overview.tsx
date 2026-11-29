@@ -1,8 +1,8 @@
 'use client'
-import { ArrowUpRight, Check, Plus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react'
 import { Picture } from '@/components/picture'
 import { productions, type Item, type Production } from '@/lib/plan'
-import type { Category, Context } from '@/lib/types'
+import type { Context } from '@/lib/types'
 import { dayLabel, dur, fmt, shiftDate, weekday } from '@/lib/time'
 import { CAT } from '@/lib/colors'
 import { track } from '@/lib/track'
@@ -12,13 +12,6 @@ import { Souffleur } from './mascots'
 
 /** Productions in "Ganz oben" (the best by score) and in "Lohnt sich" (the next ones). The rest follows by time. */
 const TOP = 3, WORTH = 3
-/**
- * Width / height of an image that was not measured (`Event.imageRatio` missing):
- * film posters are portrait (DIN A, 1 : √2), stage and concert photos landscape (3 : 2).
- */
-const RATIO_GUESS: Record<Category, number> = { theatre: 1.5, opera: 1.5, dance: 1.5, concerts: 1.5, movies: 1 / Math.SQRT2 }
-/** The image keeps its own shape between these ratios; a more extreme one is cropped to the limit. */
-const RATIO_MIN = 0.62, RATIO_MAX = 1.8
 
 type Props = {
   /** The performances to show: one day's upcoming ones, or the "later" range (plus picks), already filtered. */
@@ -38,9 +31,6 @@ type Props = {
   onTimeline: () => void
 }
 
-/** The image's shape, clamped to the limits: from the database, else the category's guess. Without an image: square. */
-const ratioOf = (it: Item) => !it.ev.image ? 1 : Math.min(RATIO_MAX, Math.max(RATIO_MIN, it.ev.imageRatio || RATIO_GUESS[it.category]))
-
 /**
  * The overview ("Übersicht"): every production of the selection, in three sections. One entry per
  * production (`productions()`), opened at its first performance.
@@ -55,8 +45,9 @@ const ratioOf = (it: Item) => !it.ev.image ? 1 : Math.min(RATIO_MAX, Math.max(RA
  * "Weiterlesen". A tap anywhere on an entry opens the event card (the same one as on the timeline): from
  * the list with its "Kontext" drawer open, because the note there is cut.
  *
- * Every image shows whole, in its own shape (`ratioOf`): in a band over the text (lead and "Lohnt sich";
- * a portrait poster stands on a halftone in the category colour), or at a fixed height beside the text.
+ * Every image is a poster in one format, portrait DIN A (1 : √2), as most film posters are; other images
+ * are cut to it from their centre (`.x-ovposter` in explorer.css). In the lead and "Lohnt sich" the poster
+ * stands in a band over the text, on a halftone in the category colour; elsewhere it sits beside the text.
  */
 export function Overview(p: Props) {
   const t = useT(), lang = useLang()
@@ -147,17 +138,16 @@ function Entry({ pr, size, mode, context, planIds, onToggle, onOpen }: {
 }) {
   const t = useT(), lang = useLang()
   const { it, place, times, when, length } = useFacts(pr, mode)
-  const ratio = ratioOf(it), note = context?.[lang]
+  const note = context?.[lang]
   const picked = pr.dates.find(d => planIds.has(d.id))
   const tag = t.cat[it.category].tag
   const kicker = size === 'lead' ? `${t.wdl[weekday(it.day)]}, ${dayLabel(it.day)} · ${times} · ${place}`
     : size === 'side' ? `★ ${tag} · ${when} · ${place}`
     : `${when}${length ? ` · ${length}` : ''} · ${place}`
   return (
-    <article className={`x-oventry x-ov-${size}${picked ? ' x-planned' : ''}`} data-shape={!it.ev.image ? 'none' : ratio >= 1.3 ? 'wide' : 'tall'}
-      style={{ '--ar': ratio, '--cat': CAT[it.category].color } as React.CSSProperties}>
+    <article className={`x-oventry x-ov-${size}${picked ? ' x-planned' : ''}`} style={{ '--cat': CAT[it.category].color } as React.CSSProperties}>
       <div className="x-ovimg">
-        <Picture image={it.ev.image} category={it.category} seed={it.ev.title} lazy={size === 'worth'} />
+        <div className="x-ovposter"><Picture image={it.ev.image} category={it.category} seed={it.ev.title} lazy={size === 'worth'} /></div>
         {size === 'lead' && <b className="x-ovsticker">★ {mode === 'day' ? t.ovLeadDay : t.ovLeadLater} · {tag}</b>}
         {size === 'worth' && <b className="x-ovtag">{tag}</b>}
       </div>
@@ -179,20 +169,23 @@ function Entry({ pr, size, mode, context, planIds, onToggle, onOpen }: {
           </div>
         )}
       </div>
+      {/* the tap cue: an arrow tab in the corner, as on every card of the site that opens something */}
+      <span className="x-ovgo" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
     </article>
   )
 }
 
 /**
- * An entry of the list: a small poster, time and category, title, place, two lines of the note. "Weiterlesen"
- * (only with a note) is the cover button: a tap anywhere opens the event card, with the note's drawer open.
+ * An entry of the list: a small poster, time and category, title, place, two lines of the note and
+ * "Weiterlesen". The cover button (invisible without a note) makes the whole row open the event card, with
+ * the note's drawer open when there is a note. An arrow at the right edge marks the row as tappable.
  */
 function Row({ pr, mode, note, onOpen }: { pr: Production; mode: 'day' | 'later'; note: string | null; onOpen: (it: Item, open?: Drawer) => void }) {
   const t = useT()
   const { it, place, when } = useFacts(pr, mode)
   return (
-    <article className="x-ovrow" style={{ '--ar': ratioOf(it), '--cat': CAT[it.category].color } as React.CSSProperties}>
-      <div className="x-ovthumb"><Picture image={it.ev.image} category={it.category} seed={it.ev.title} lazy /></div>
+    <article className="x-ovrow" style={{ '--cat': CAT[it.category].color } as React.CSSProperties}>
+      <div className="x-ovposter x-ovthumb"><Picture image={it.ev.image} category={it.category} seed={it.ev.title} lazy /></div>
       <div className="x-ovrt">
         <small>{when} · {t.cat[it.category].tag}</small>
         <h3>{pr.title}</h3>
@@ -203,6 +196,8 @@ function Row({ pr, mode, note, onOpen }: { pr: Production; mode: 'day' | 'later'
           {note && t.ovReadOn}
         </button>
       </div>
+      {/* the tap cue: one arrow at the right edge of every row, the same column down the list */}
+      <span className="x-ovgo x-ovrowgo" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
     </article>
   )
 }

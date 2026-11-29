@@ -35,10 +35,8 @@ const CLASSICS = ['Metropolis (Stummfilm + Live-Klavier)', 'Der Himmel über Ber
 /** Concert programmes change every week: week n plays CONCERTS[n % length]. */
 const CONCERTS = ['Sinfoniekonzert: Brahms 4', 'Mahler 5', 'Kammermusik am Abend', 'Beethoven: Klavierkonzerte', 'Jazz-Orchester: Big Band Night']
 const IMAGES: Partial<Record<Category, string>> = { theatre: '/images/theatre.webp', concerts: '/images/music.webp', movies: '/images/cinema.webp' }
-/** A portrait film poster, for the classics and every second film: the overview lays out both shapes. */
+/** A portrait film poster, for the classics and every second film (most real films have one). */
 const POSTER = '/images/film-poster.webp'
-/** Width / height of the demo images (`Event.imageRatio`). */
-const RATIOS: Record<string, number> = { '/images/theatre.webp': 632 / 424, '/images/music.webp': 632 / 424, '/images/cinema.webp': 632 / 424, [POSTER]: 600 / 848 }
 
 /** Run of each stage production in weeks from today [first, last]. Titles not listed run all season. */
 const RUNS: Record<string, [number, number]> = {
@@ -68,7 +66,7 @@ function dayProgramme(day: string, i: number): Event[] {
       id: `demo-${day}-${out.length}`, productionId: `${venueId}|${title}`, title, category, venueId, price,
       start: fromCultureDay(day, sm).toISOString(), end: em === null ? undefined : fromCultureDay(day, em).toISOString(),
       url: VENUES.find(v => v.id === venueId)!.url,
-      image, imageRatio: image ? RATIOS[image] : undefined,
+      image,
     })
   }
   // theatre — Düsseldorf
