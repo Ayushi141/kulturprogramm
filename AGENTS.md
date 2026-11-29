@@ -49,7 +49,8 @@ kulturprogramm/
 - Event card: "+N" opens a drawer of the production's dates (`CardContext`, `guide.tsx`), a 14-day or 7-month grid, then rows; a tap switches the card in place.
   "Kontext" (looked-up productions only) opens the note as a whispered speech bubble: its narrator
   speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Phones: both drawers are sheets at the bottom of the screen.
-  The photo shows the whole poster (portrait 1 : √2, at most 62 % of the screen height).
+  The photo shows the whole poster (portrait 1 : √2, at most 62 % of the screen height). More than 60 px of page scrolling closes
+  the card, in the dialog (`SCROLL_CLOSE`, `guide.tsx`) as in the timelines' popover.
   "Teilen" shares `/e/<id>` (`components/share-page.tsx`) and warms its preview `/e/<id>/preview.jpg`
   (`lib/og-image.tsx`: JPEG, photos via sharp, last 300 kept in memory).
 - Context cards (`context-cards.tsx`): small cards above the day strip (both views), one card per
