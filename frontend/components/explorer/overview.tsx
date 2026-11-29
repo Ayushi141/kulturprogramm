@@ -206,7 +206,7 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
 /**
  * An entry of the list: a small poster, category and start–end, title, place, three lines of the note and
  * "Weiterlesen". The cover button (invisible without a note) makes the whole row open the event card, with
- * the note's drawer open when there is a note. The arrow tab in the corner marks the row as tappable, as on the cards.
+ * the note's drawer open when there is a note. An arrow at the right edge marks the row as tappable.
  */
 function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 'later'; strip: Strip; note: string | null; onOpen: (it: Item, open?: Drawer) => void }) {
   const t = useT()
@@ -225,7 +225,7 @@ function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 
           {note && t.ovReadOn}
         </button>
       </div>
-      {/* the tap cue: the same arrow tab as on the cards, in the row's bottom-right corner */}
+      {/* the tap cue: an arrow at the right edge of every row, the same column down the list */}
       <span className="x-ovgo x-ovrowgo" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
     </article>
   )

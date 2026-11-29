@@ -49,6 +49,7 @@ kulturprogramm/
 - Event card: "+N" opens a drawer of the production's dates (`CardContext`, `guide.tsx`), a 14-day or 7-month grid, then rows; a tap switches the card in place.
   "Kontext" (looked-up productions only) opens the note as a whispered speech bubble: its narrator
   speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Phones: both drawers are sheets at the bottom of the screen.
+  The photo shows the whole poster (portrait 1 : √2, at most 62 % of the screen height).
   "Teilen" shares `/e/<id>` (`components/share-page.tsx`) and warms its preview `/e/<id>/preview.jpg`
   (`lib/og-image.tsx`: JPEG, photos via sharp, last 300 kept in memory).
 - Context cards (`context-cards.tsx`): small cards above the day strip (both views), one card per
@@ -61,8 +62,8 @@ kulturprogramm/
   Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row; not on phones, there they join the list),
   "Auch heute" (or "morgen", the weekday; "later": one section per month, "Dezember 2026"): the rest and the unscored,
   by time, a two-column list). The first two show the whole note; the list cuts it to three lines plus "Weiterlesen", and opens the card on
-  "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: the same arrow tab (yellow,
-  black arrow) in each card's and row's bottom-right corner, cards sink into their shadow while pressed. Images: one format for all,
+  "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab (yellow, black
+  arrow) in each card's corner, a grey arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
   portrait DIN A 1 : √2 (`.x-ovposter`; most productions have film posters), others cut from the centre. NEU:
   `imported_at` under 7 days old. Umami event `overview-open`. Date strip on every entry (`Dates`): each upcoming
   performance as a tick on one axis for all entries (today to the horizon), one `<path>` per mark style; a faint red
