@@ -50,7 +50,7 @@ kulturprogramm/
   (`lib/og-image.tsx`: JPEG, photos via sharp, last 300 kept in memory).
 - Context cards (`context-cards.tsx`): small cards above the day strip (not in the "Kontext" view), one card per
   production of the reading view's list (title + the note's first sentences, `teaser()`), by score (`byScore()`: the best,
-  then the best of another category, then the rest; no score: last); when that list has no note (late in the day), the next day with notes, as "In focus" (`cardItems` in
+  then the best of another category, then the rest; no score: last; at most 20, `MAX_CARDS`); when that list has no note (late in the day), the next day with notes, as "In focus" (`cardItems` in
   `guide.tsx`; dates in the kicker, a head line says so). A tap opens the event card with the context drawer open. A scroll-snap row: swipe, mouse drag or arrows; after 6 s without input it moves on by one card.
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
 - "Kontext" view (`read-view.tsx`, `#context`): follows the day strip; one entry per production with a note, at its

@@ -18,6 +18,8 @@ const DRAG_START = 5
 const MIN_TEASER = 70
 /** A teaser has at most this many characters; a longer sentence is cut at a word, with "…". */
 const MAX_TEASER = 110
+/** The row shows at most this many cards, the best by score: "later" has notes for months of productions. */
+const MAX_CARDS = 20
 
 type Props = {
   /** The performances to show, in order: the reading view's list, or the next day with notes (see `guide.tsx`). */
@@ -37,6 +39,7 @@ type Props = {
  * The kicker shows the date only for a card on another day than the selected one ("later", or the
  * next day with notes): the day strip below already says which day it is.
  * The order is by score (`byScore`): the best production first, then the best one of another category, then the rest.
+ * Only the first `MAX_CARDS` show.
  *
  * The row is a normal horizontal scroll area with scroll snap: swipe, trackpad and the arrow
  * buttons move it. A mouse can drag it too (`drag`): the browser does not do that for a scroll area. Every `INTERVAL` without input it moves on by one card; after the last card
@@ -69,7 +72,9 @@ export function ContextCards({ items, day, next, contexts, onOpen }: Props) {
     const id = it.ev.productionId
     if (contexts[id]?.[lang] && !firsts.has(id)) firsts.set(id, it)
   }
-  const entries = byScore([...firsts].map(([id, it]) => ({ id, it, score: contexts[id].score, text: teaser(contexts[id][lang]!, lang) })))
+  // the teaser is made only for the cards that show: it splits the note into sentences, which takes time
+  const entries = byScore([...firsts].map(([id, it]) => ({ id, it, score: contexts[id].score }))).slice(0, MAX_CARDS)
+    .map(e => ({ ...e, text: teaser(contexts[e.id][lang]!, lang) }))
   const key = entries.map(e => e.id).join(' ')
 
   useEffect(() => {
