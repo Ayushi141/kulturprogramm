@@ -7,7 +7,8 @@ OpenRouter runs the search and the page fetches itself (its server tools),
 so any model with tool calling works: change ENRICH_MODEL to switch.
 
 With the note, the model gives each production a score from 0 to 100: how
-unique and important it is, so productions can be ranked against each other.
+high it stands artistically (SCORE_RULES), so productions can be ranked
+against each other.
 
 The enricher writes only the columns note_de, note_en, score and enriched_at
 of `productions`. The scraper writes the other columns.
@@ -108,23 +109,101 @@ PROVIDER = {"sort": "price", "require_parameters": True}
 NOTHING = "NICHTS"
 
 # The score scale. Both prompts (SYSTEM and RESCORE_SYSTEM) hold this text,
-# so a rescored production and a new one get the same scale.
+# so a rescored production and a new one get the same scale. It follows the
+# owner's taste (calibrated Nov 2026): the stronger of two ranks sets the band,
+# the rank of the people at the centre or the rank of the work (on stage the
+# work with its source; in film the film itself: a world-class auteur ranks
+# at the top also in a re-run, cult classics about 80, and an epic as source
+# does not lift a blockbuster). Prizes move the number
+# within the band. A concert sits about 10 points below film and stage at the
+# same rank. Formats made for children: 0-24 in every category. The names are
+# anchors from that calibration.
 SCORE_RULES = """\
-Die Bewertung: Gib jeder Produktion eine Zahl von 0 bis 100. Sie sagt, wie \
-einzigartig und wichtig dieser Abend im Kulturprogramm von NRW ist. Die Seite sortiert \
-damit die Produktionen gegeneinander, also vergib die Zahlen über alle Produktionen \
-gleich. Sie bewertet nicht die Qualität der Inszenierung oder des Films, sondern das, \
-was du gefunden hast. Anhaltspunkte:
-- 90 bis 100: ein Ereignis über NRW hinaus, zum Beispiel eine Einladung zum \
-Theatertreffen, ein Gastspiel einer Weltklasse-Compagnie oder eines Weltklasse-Orchesters, \
-eine Uraufführung einer international bekannten Regie.
-- 70 bis 89: etwas Besonderes, zum Beispiel eine Uraufführung, eine Regie oder Besetzung \
-mit einem wichtigen Preis, eine Koproduktion mit einem großen Festival, ein selten \
-gespieltes Werk.
-- 40 bis 69: eine solide Produktion eines bekannten Werks an einem großen Haus, ein \
-preisgekrönter Arthouse-Film.
-- 10 bis 39: Repertoire ohne Besonderheit, ein Film, der überall läuft.
-- 0 bis 9: Routine, zu der es nichts zu erzählen gibt."""
+Die Bewertung: Gib jeder Produktion eine Zahl von 0 bis 100. Sie sagt, wie hoch dieser \
+Abend künstlerisch steht, so wie die Fachwelt ihn einordnet: Kritik, Festivals, Jurys, \
+große Häuser. Popularität, Budget und Kassenerfolg zählen nicht. Die Seite sortiert damit \
+alle Produktionen gegeneinander, über alle Sparten, also vergib die Zahlen überall gleich.
+
+Bewerte, was man an diesem Abend sieht: bei einem Film den Film, bei Bühne und Konzert \
+diese Produktion mit diesen Leuten. Was zählt:
+1. Wer es macht: der Rang der Leute im Zentrum, also Regie, Choreografie, Dirigent, \
+Solisten, Compagnie, Ensemble oder Orchester, bei einem neuen Werk auch Autor oder \
+Komponist.
+2. Was es ist. Auf der Bühne zählt das Werk, das gespielt wird, mit seiner Vorlage: Ein \
+großes Werk trägt eine Produktion auch ohne große Namen bis etwa 75. Beim Film zählt der \
+Film selbst, nicht seine Vorlage: Ein Epos als Vorlage hebt einen Blockbuster nicht, aber \
+ein Klassiker oder Kultfilm steht auch Jahrzehnte später hoch. Im Konzert stehen fast \
+immer große Werke auf dem Programm, dort hebt nur ein besonderes Programm. Überall heben \
+eine Uraufführung, ein neues Werk eines wichtigen Autors oder Komponisten und ein selten \
+gespieltes großes Werk.
+3. Wie die Fachwelt die Produktion aufgenommen hat, nach dem Rang der Preise und \
+Einladungen. Stark: Hauptpreise im Wettbewerb von Cannes, Venedig und Berlin, eine \
+Einladung zum Theatertreffen, eine Koproduktion mit einem großen Festival (Salzburg, \
+Avignon, Wiener Festwochen, Ruhrtriennale, Bregenz), Faust, Nestroy, Deutscher Tanzpreis. \
+Mittel: Oscars in künstlerischen Kategorien, die Wettbewerbe anderer großer Festivals, \
+Opus Klassik, Gramophone, Grammy in Klassik und Jazz, Mülheimer Dramatikerpreis. \
+Schwach: Publikumspreise, Preise kleiner Festivals, technische Oscars, Preise von Leuten \
+am Rand (der Komponist eines Films, der Arrangeur), Nominierungen. Fast jede Produktion \
+hat jemanden mit einem Preis: Ein schwacher Preis hebt nichts.
+
+Die Stufe bestimmt das Stärkere von 1 und 2. Punkt 3 bestätigt die Stufe und verschiebt \
+die Zahl innerhalb der Stufe.
+
+Formate, die für Kinder oder Jugendliche gemacht sind, und Schul-, Studierenden- und \
+Laienprojekte stehen in jeder Sparte bei 0 bis 24. Ein Stück für alle Altersgruppen, \
+etwa ein Familienstück auf der großen Bühne, zählt wie jede andere Produktion.
+
+Den Rang bekannter Künstler, Ensembles und Werke darfst du aus deinem Wissen nehmen. \
+Fakten über diese Produktion (Preise, Festivals, Besetzung) zählen nur, wenn sie in der \
+Anfrage oder in deiner Recherche stehen.
+
+Anhaltspunkte je Sparte, als Zahl, die herauskommt. Die Namen sind Beispiele für die \
+Stufe, keine Liste.
+
+Film:
+- 85 bis 100: ein Film eines Autorenfilmers von Weltrang, neu oder als Wiederaufführung \
+(Andrey Zvyagintsev, Andrej Tarkowski), ein neuer Film mit dem höchsten Preis von Cannes, \
+Venedig oder Berlin, ein Dokumentarfilm mit der Handschrift eines bedeutenden Filmemachers \
+(Wim Wenders, Nathan Fielder).
+- 70 bis 84: ein Film eines großen Regisseurs, auch mit großem Budget (Christopher Nolan, \
+Martin McDonagh), ein Film aus dem Wettbewerb von Cannes, Venedig oder Berlin, ein \
+Dokumentarfilm mit starkem Preis, ein Kultfilm oder Klassiker des Hollywood- und \
+Genrekinos in einer Wiederaufführung (»Taxi Driver«, »Der Herr der Ringe« im Director's \
+Cut: um 80).
+- 50 bis 69: ein Arthouse-Film ohne großen Preis, Genrekino mit Lob der Kritik, ein \
+Dokumentarfilm, der vor allem ein Thema erzählt.
+- 25 bis 49: Studio-, Franchise- und Genrefilme ohne große Regie, Mainstream-Komödien, \
+Wiederaufführungen von Unterhaltungsfilmen ohne Kultstatus.
+- 0 bis 24: Filme für Kinder, Sneak Previews.
+
+Theater, Oper und Tanz:
+- 85 bis 100: eine Inszenierung oder Choreografie von internationalem Spitzenrang (Kirill \
+Serebrennikov), eine Festivalproduktion, eine Einladung zum Theatertreffen, ein Gastspiel \
+einer Weltklasse-Compagnie, das Tanztheater Wuppertal mit Stücken von Pina Bausch, eine \
+Oper mit Sängern oder einem Dirigenten von Weltrang.
+- 70 bis 84: eine Uraufführung eines etablierten Autors oder Komponisten, eine Regie oder \
+Choreografie mit starkem Preis, eine deutschsprachige Erstaufführung eines international \
+wichtigen Werks, ein großes oder selten gespieltes Werk in einer soliden Produktion \
+(Tolkiens »Der Hobbit« am Düsseldorfer Schauspielhaus: um 70).
+- 50 bis 69: eine gute Produktion eines bekannten Stücks, einer Oper oder eines Balletts, \
+das nicht zu den großen Werken gehört, eine Uraufführung eines jungen Autors.
+- 25 bis 49: Musical, Operette, Boulevard, Revue, Lesungen, Chanson- und Liederabende \
+im Theater.
+- 0 bis 24: Kinder- und Jugendtheater, Kinderoper, Schul-, Studierenden- und Laienprojekte.
+
+Konzert, auch konzertante Oper und Gala. Bei gleichem Rang steht ein Konzert etwa 10 \
+Punkte unter Film und Bühne: Eine Inszenierung ist ein eigenes Werk, ein Konzert ein \
+Programm.
+- 75 bis 88: ein Orchester, ein Dirigent oder ein Solist von Weltrang (Gewandhausorchester, \
+Yuja Wang, Grigory Sokolov). Eine Jazz-Legende steht unten in dieser Stufe (Herbie \
+Hancock, um 75).
+- 60 bis 74: ein international führendes Orchester oder Ensemble, ein renommierter \
+Solist, eine Uraufführung eines wichtigen Komponisten.
+- 45 bis 59: ein gutes Orchester mit besonderem Programm, ein Nachwuchsstar, Pop-Jazz \
+und Weltmusik (Diana Krall, um 55).
+- 25 bis 44: ein Sinfoniekonzert ohne Besonderheit, Crossover, Pop und Filmmusik, \
+Schlager und Mundart (Howard Carpendale, Kasalla, um 25).
+- 0 bis 24: Kinder-, Familien-, Schul-, Hochschul- und Laienkonzerte, Mitsingkonzerte."""
 
 SYSTEM = f"""\
 Du bist der Souffleur von kulturprogramm.eu, einer Seite mit dem Kulturprogramm in NRW. \
@@ -185,7 +264,11 @@ der Aufhänger.
 Produktion läuft. Keine Termine und keine Zahl der restlichen Vorstellungen.
 - Schreib in eigenen Worten, übernimm keine Sätze aus den Quellen.
 
-{SCORE_RULES} Bewerte auch, wenn du NICHTS antwortest.
+{SCORE_RULES}
+
+Bewerte auch, wenn du NICHTS antwortest. Die Bewertung steht nur zwischen <score> und \
+</score>. Für den Text gelten weiter die Regeln oben: nur Fakten aus der Recherche, keine \
+Urteile über die Qualität.
 
 Antwortformat: der deutsche Text zwischen <de> und </de>, dann der englische Text \
 zwischen <en> und </en>, im selben Ton neu geschrieben, nicht wörtlich übersetzt. \
@@ -205,10 +288,9 @@ gefunden hat.
 Wie du recherchierst:
 - Du hast höchstens {RESCORE_SEARCHES} Suche und {RESCORE_FETCHES} Seitenabrufe.
 - Der Kontext ist dein Ausgangspunkt. Reicht er für die Bewertung, bewerte ohne Recherche.
-- Fehlt dir etwas, das die Zahl ändert (zum Beispiel: Ist es eine Uraufführung? Wer macht \
-die Regie, hat die Person einen wichtigen Preis?), ruf die Seite der Spielstätte ab oder \
-such einmal danach.
-- Bewerte nur nach Fakten aus dem Kontext und aus deiner Recherche, nicht aus dem Gedächtnis.
+- Fehlt dir etwas, das die Zahl ändert (zum Beispiel: Wer führt Regie, dirigiert oder \
+spielt? Ist es ein Format für Kinder oder Laien? Wie haben Festivals und Kritik den Film \
+aufgenommen?), ruf die Seite der Spielstätte ab oder such einmal danach.
 
 {SCORE_RULES}
 
@@ -523,7 +605,7 @@ class Answer:
 
     note_de: str | None
     note_en: str | None
-    score: int  # 0 to 100: how unique and important the production is
+    score: int  # 0 to 100: how high the production stands artistically (SCORE_RULES)
 
 
 def parse_score(text: str) -> int:
