@@ -171,8 +171,6 @@ const en = {
   nothingInView: 'Nothing on in this part of the day — move the view on the whole-day strip above.',
 
   // the overview (overview.tsx)
-  hintOverview: 'The best of the day up top, then what’s worth it, then the rest by start time. Tap any of them for dates, tickets and the full story.',
-  hintOverviewLater: 'The best of the coming months up top, then what’s worth it, then the rest by date. Tap any of them for dates, tickets and the full story.',
   overviewEmpty: 'Nothing left on this day for these categories. Try another day.',
   ovTopHead: 'Top of the bill',
   ovWorthHead: 'Worth it',
@@ -350,8 +348,6 @@ const de: Dict = {
   stripHint: 'klicken zum Verschieben · ziehen zum Zoomen',
   nothingInView: 'Hier ist gerade nichts los. Verschieb den Ausschnitt oben in der Tagesleiste.',
 
-  hintOverview: 'Oben das Beste des Tages, dann was sich lohnt, dann der Rest nach Uhrzeit. Tipp drauf – dann gibt’s Termine, Tickets und die ganze Geschichte.',
-  hintOverviewLater: 'Oben das Beste der nächsten Monate, dann was sich lohnt, dann der Rest nach Datum. Tipp drauf – dann gibt’s Termine, Tickets und die ganze Geschichte.',
   overviewEmpty: 'In diesen Kategorien ist an diesem Tag nichts mehr los. Probier’s an einem anderen Tag.',
   ovTopHead: 'Ganz oben',
   ovWorthHead: 'Lohnt sich',

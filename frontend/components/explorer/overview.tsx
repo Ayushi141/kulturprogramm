@@ -1,5 +1,5 @@
 'use client'
-import { useContext } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react'
 import { Picture } from '@/components/picture'
 import { productions, type Item, type Production } from '@/lib/plan'
@@ -13,6 +13,8 @@ import { Souffleur } from './mascots'
 
 /** Productions in "Ganz oben" (the best by score) and in "Lohnt sich" (the next ones). The rest follows by time. */
 const TOP = 3, WORTH = 3
+/** Phones (the CSS breakpoint for phones): no "Lohnt sich", its productions join the list. */
+const PHONE = '(max-width: 700px)'
 /** Width and height of the date strip, in SVG units (it scales with the type, see `.x-ovspark`). */
 const SPARK_W = 132, SPARK_H = 12
 
@@ -44,7 +46,8 @@ type Props = {
  *
  * - "Ganz oben": the `TOP` productions with the highest score (`Context.score`). The best one large on the
  *   left ("Der Abend", with "Tickets" and "Mein Abend"), the next two on the right.
- * - "Lohnt sich": the next `WORTH` by score, as cards in a row.
+ * - "Lohnt sich": the next `WORTH` by score, as cards in a row. Not on phones (`PHONE`): there these
+ *   productions are in the list, so the page stays short and nothing is lost.
  * - "Auch heute" (or "morgen", the weekday): all others in time order, as a list. Later: one such list per
  *   month of the next performance, headed "Dezember 2026".
  *
@@ -62,6 +65,7 @@ type Props = {
  */
 export function Overview(p: Props) {
   const t = useT(), lang = useLang()
+  const phone = usePhone()
   const prods = productions(p.items)
   const scoreOf = (pr: Production) => p.contexts[pr.dates[0].ev.productionId]?.score ?? null
   const byTime = (a: Production, b: Production) =>
@@ -69,7 +73,7 @@ export function Overview(p: Props) {
   // one place per production: a production on two stages is two entries, only the first can rank
   const ranked: Production[] = [], seen = new Set<string>()
   for (const pr of prods.filter(pr => scoreOf(pr) !== null).sort((a, b) => scoreOf(b)! - scoreOf(a)! || byTime(a, b))) {
-    if (ranked.length === TOP + WORTH) break
+    if (ranked.length === TOP + (phone ? 0 : WORTH)) break
     if (!seen.has(pr.dates[0].ev.productionId)) { ranked.push(pr); seen.add(pr.dates[0].ev.productionId) }
   }
   const top = ranked.slice(0, TOP), worth = ranked.slice(TOP)
@@ -283,3 +287,15 @@ function Band({ strip }: { strip: Strip }) {
   return <rect x={x0} y={0} width={Math.max(2, x1 - x0)} height={SPARK_H - 2.5} fill="var(--red)" opacity=".16" />
 }
 
+
+/** True on a phone-wide screen (`PHONE`); follows the window when it changes (a turned phone, a resized window). */
+function usePhone() {
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && matchMedia(PHONE).matches)
+  useEffect(() => {
+    const m = matchMedia(PHONE), on = () => setPhone(m.matches)
+    on()
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return phone
+}
