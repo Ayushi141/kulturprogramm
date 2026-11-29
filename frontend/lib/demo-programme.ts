@@ -157,6 +157,12 @@ const DEMO_CONTEXTS: Record<string, Context> = {
     de: 'Wim Wenders, 1987, Regiepreis in Cannes. Peter Handke schrieb die Monologe der Engel oft erst am Abend vor dem Drehtag.',
     en: 'Wim Wenders, 1987, best director at Cannes. Peter Handke often wrote the angels\' monologues the evening before each shooting day.',
   },
+  // looked up, not scored yet: it stays in the time-ordered list, with its note cut to two lines
+  'metropol|Nordlicht': {
+    isNew: false, score: null,
+    de: 'Gedreht in drei Wintern auf den Lofoten, mit Laien aus den Fischerdörfern in fast allen Rollen. Die Regisseurin hat vorher zehn Jahre Dokumentarfilme gemacht – das merkt man an jeder Einstellung, die sich Zeit lässt.',
+    en: 'Shot over three winters on the Lofoten islands, with villagers from the fishing towns in almost every part. The director made documentaries for ten years before this, and every patient shot shows it.',
+  },
   'tanzhaus|Gravity Lines (Tanz)': { de: null, en: null, isNew: false, score: 48 },
   'kom|Kabarett: Alles im Fluss': { de: null, en: null, isNew: false, score: 30 },
   'blackbox|Metropolis (Stummfilm + Live-Klavier)': {

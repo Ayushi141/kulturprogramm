@@ -57,13 +57,13 @@ kulturprogramm/
   `guide.tsx`; dates in the kicker, a head line says so). A tap opens the event card with the context drawer open. A scroll-snap row: swipe, mouse drag or arrows; after 6 s without input it moves on by one card.
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
 - "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
-  card per production (`productions()`): image, kicker (category, start times of the day, place), title, note. Order:
-  the 3 best by `score` on top ("Der Abend" large left, 2 and 3 right with ★; the score is not shown), then the rest
-  by time (a day: one grid; "later": by month). Every card shows its image whole in its own shape
-  (`Event.imageRatio` from `images.width`/`height`; not measured: `RATIO_GUESS`): the lead in a band over the text
-  (a portrait poster on a halftone), the others at the left with a fixed height. A tap anywhere opens the event card
-  (the lead shows the whole note plus "Tickets" and "Mein Abend"; the others cut it, "Weiterlesen" opens the card on
-  "Kontext"). NEU: `imported_at` under 7 days old. Umami event `overview-open`.
+  entry per production (`productions()`), in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
+  Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row),
+  "Auch heute" (or "morgen", the weekday, "Auch noch" in "later": the rest and the unscored, by time, a two-column
+  list). The first two show the whole note; the list cuts it to two lines plus "Weiterlesen", and opens the card on
+  "Kontext". A tap anywhere opens the event card (a cover button's `::after`). Images show whole in their own shape
+  (`Event.imageRatio` from `images.width`/`height`; not measured: `RATIO_GUESS`): in a band over the text (a portrait
+  poster on a halftone) or at a fixed height. NEU: `imported_at` under 7 days old. Umami event `overview-open`.
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site

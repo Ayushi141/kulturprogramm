@@ -313,76 +313,93 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 }
 
 
-/* ── Overview (overview.tsx): every production of the selection at one glance ──
-   Places 1–3 by score on top: the lead left (image band over the text), 2 and 3 on the right; then the
-   rest in time order (a day: one grid; later: by month, the month's head in a column on the left).
-   Every entry is a light card with a hard ink shadow, the site's sign for "tap me". Places 2, 3 and the
-   list carry their category colour as a thick top edge. Every entry shows its image whole in the
-   image's own shape: --ar (width / height, from overview.tsx) sets the width of a box of fixed height --h. */
-.x-ov{display:flex;flex-direction:column;gap:24px}
+/* ── Overview (overview.tsx): three sections, each under a head with a red full stop and a rule ──
+   "Ganz oben": the lead left (image band over the text), places 2 and 3 right (image left, colour edge on top).
+   "Lohnt sich": cards in a row, image band on top. Both sections: light cards with a hard ink shadow, the
+   site's sign for "tap me", and the whole note. "Auch heute": a two-column list with small posters.
+   Every image shows whole in its own shape: --ar (width / height, from overview.tsx) sets the width of a box
+   of fixed height --h; in a band, a portrait poster stands on a halftone in the category colour (--cat). */
+.x-ov{display:flex;flex-direction:column;gap:44px}
 /* the AI notice covers all notes on the page */
 .x-readai{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--yellow);border:1.5px dashed var(--ink)}.x-readai svg{flex:none;width:calc(26 * var(--zs));height:auto}.x-readai p{margin:0;text-wrap:balance}
-.x-ov>.x-readai{align-self:flex-start}
+.x-ov>.x-readai{align-self:flex-start;margin-bottom:-20px}
 .x-readnew{padding:1px 5px;background:var(--ink);color:var(--yellow)}
+/* section head: the rule runs from the count to the right edge, on the text's baseline */
+.x-ovhead{display:flex;align-items:baseline;gap:14px;margin-bottom:20px}
+.x-ovhead h2{margin:0;white-space:nowrap}.x-ovdot{color:var(--red)}
+.x-ovhead small{color:var(--grey);white-space:nowrap}
+.x-ovhead::after{content:'';flex:1;min-width:20px;border-bottom:1px solid var(--grey)}
+
 .x-ovtop{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:32px;align-items:start}
 .x-ovside{display:flex;flex-direction:column;gap:28px}
+/* one column per place of `WORTH` (overview.tsx); fewer cards keep their width */
+.x-ovworth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;align-items:start}
 
-.x-oventry{--h:calc(116 * var(--zs));position:relative;display:flex;min-width:0;background:var(--card);
-  border:1.5px solid var(--ink);border-top:8px solid var(--cat);box-shadow:5px 5px var(--ink);transition:translate .12s,box-shadow .12s}
+.x-oventry{--h:calc(190 * var(--zs));position:relative;display:flex;min-width:0;background:var(--card);
+  border:1.5px solid var(--ink);box-shadow:5px 5px var(--ink);transition:translate .12s,box-shadow .12s}
 .x-oventry:hover{translate:-2px -2px;box-shadow:7px 7px var(--ink)}
 .x-oventry.x-planned{box-shadow:5px 5px var(--red)}
-/* keyboard focus on the entry's button marks the whole entry, which the button covers */
-.x-oventry:has(.x-ovopen:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
-/* the image on the left, as tall as the entry: at least --h, as wide as its shape at --h */
-.x-ovimg{position:relative;flex:none;align-self:stretch;min-height:var(--h);width:calc(var(--h) * var(--ar));max-width:38%;border-right:1.5px solid var(--ink);overflow:hidden}
-.x-ovtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:7px;padding:12px 16px 14px}
-.x-ovkicker,.x-ovopen,.x-ovbtn,.x-ovsticker{text-transform:uppercase}
+/* keyboard focus on the cover button marks the whole entry, which the button covers */
+.x-oventry:has(.x-ovopen:focus-visible),.x-ovrow:has(.x-ovopen:focus-visible){outline:3px solid var(--blue);outline-offset:3px}
+.x-ovimg{position:relative;flex:none;overflow:hidden}
+.x-ovtext{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding:16px 20px 18px}
+.x-ovkicker,.x-ovopen,.x-ovbtn,.x-ovsticker,.x-ovtag{text-transform:uppercase}
 .x-ovkicker{display:flex;align-items:flex-start;gap:8px;margin:0}.x-ovkicker>span{min-width:0}
 .x-ovtext h3{margin:0}
-.x-oventry:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
-.x-ovnote{margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.x-ovactions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:2px}
-/* "Weiterlesen": its ::after covers the whole entry, so a tap anywhere opens the card */
+.x-oventry:hover h3,.x-ovrow:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.x-ovnote{margin:0;white-space:pre-line}
+/* the cover button: its ::after spans the whole entry, so a tap anywhere opens the card */
 .x-ovopen{padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .x-ovopen:focus-visible{outline:0}
 /* globals.css darkens a hovered button with `filter`: a filter makes the button the containing block of its ::after, which then shrinks to the button */
 .x-ovopen:hover{filter:none}
-.x-ovopen::after{content:'';position:absolute;inset:-8px -1.5px -1.5px}  /* the top edge too */
-.x-ovopen.x-ovopen-quiet{font-size:0}.x-ovopen-quiet::after{inset:0}  /* the lead: no visible link, its name is in aria-label */
+.x-ovopen::after{content:'';position:absolute;inset:0}
+.x-ovopen.x-ovopen-quiet{font-size:0}  /* no visible link: its name is in aria-label */
 /* the lead's buttons, above the cover */
+.x-ovactions{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
 .x-ovbtn{position:relative;z-index:1;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
 .x-ovbtn-ink,.x-ovbtn[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-/* places 2 and 3: a taller image, five lines of the note */
-.x-ov-side{--h:calc(190 * var(--zs))}
-.x-ov-side .x-ovtext{padding:16px 20px 18px}
-.x-ov-side .x-ovnote{-webkit-line-clamp:5}
-/* the lead: image band over the text, no colour edge (the sticker names the category), the whole note */
-.x-ov-lead{--h:calc(330 * var(--zs));flex-direction:column;border-top-width:1.5px}
-.x-ov-lead .x-ovimg{width:100%;max-width:none;height:var(--h);border-right:0;border-bottom:2px solid var(--ink)}
+
+/* places 2 and 3: the category as a thick top edge, the image on the left, as tall as the card */
+.x-ov-side{border-top:8px solid var(--cat)}
+.x-ov-side .x-ovopen::after{top:-8px}
+.x-ov-side .x-ovimg{align-self:stretch;min-height:var(--h);width:calc(var(--h) * var(--ar));max-width:38%;border-right:1.5px solid var(--ink)}
+/* the lead and "Lohnt sich": the image band over the text */
+.x-ov-lead,.x-ov-worth{flex-direction:column}
+.x-ov-lead .x-ovimg,.x-ov-worth .x-ovimg{width:100%;height:var(--h);border-bottom:2px solid var(--ink);background:var(--cat)}
+.x-ov-lead{--h:calc(330 * var(--zs))}
 .x-ov-lead .x-ovtext{gap:10px;padding:24px 28px 26px}
-.x-ov-lead .x-ovnote{display:block;white-space:pre-line}
-.x-ov-lead .x-ovactions{margin-top:8px}
+.x-ov-worth{--h:calc(150 * var(--zs))}
+.x-ov-worth .x-ovimg{border-bottom-width:1.5px}
+.x-ov-worth .x-ovtext{gap:6px;padding:14px 16px 16px}
 .x-ovsticker{position:absolute;top:18px;left:18px;z-index:1;padding:5px 10px;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);box-shadow:3px 3px var(--ink)}
-/* a portrait poster (or no image) stands whole in the band, on a halftone in the category colour */
-.x-ov-lead:not([data-shape=wide]) .x-ovimg{background:radial-gradient(color-mix(in oklab,var(--cat),var(--ink) 35%) 1.2px,transparent 1.6px) 0 0/9px 9px,var(--cat)}
-.x-ov-lead:not([data-shape=wide]) .source-image{display:flex;justify-content:center;padding:20px;background:none}
-.x-ov-lead:not([data-shape=wide]) .source-image img,.x-ov-lead:not([data-shape=wide]) .source-image.ph svg{width:auto;max-width:100%;height:100%;object-fit:contain;
+.x-ovtag{position:absolute;top:10px;left:10px;z-index:1;padding:3px 6px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);transform:rotate(-3deg)}
+/* in a band, a portrait poster (or the placeholder) stands whole on a halftone in the category colour */
+.x-ov-lead:not([data-shape=wide]) .x-ovimg,.x-ov-worth:not([data-shape=wide]) .x-ovimg{background:radial-gradient(color-mix(in oklab,var(--cat),var(--ink) 35%) 1.2px,transparent 1.6px) 0 0/9px 9px,var(--cat)}
+.x-ov-lead:not([data-shape=wide]) .source-image,.x-ov-worth:not([data-shape=wide]) .source-image{display:flex;justify-content:center;padding:6% 0;background:none}
+.x-ov-lead:not([data-shape=wide]) .source-image>*,.x-ov-worth:not([data-shape=wide]) .source-image>*{width:auto;max-width:100%;height:100%;aspect-ratio:var(--ar);object-fit:contain;
   border:1.5px solid var(--ink);box-shadow:4px 4px var(--ink)}
-.x-ov-lead[data-shape=none] .source-image.ph{aspect-ratio:1;height:100%;margin:auto;padding:0;border:1.5px solid var(--ink);box-shadow:4px 4px var(--ink)}
-.x-ov-lead[data-shape=none] .source-image.ph svg{border:0;box-shadow:none}
-/* the list: a day flows as one grid; later, each month's head sits in a column on the left, sticky under the blue bar */
-.x-ovgroup{display:grid;grid-template-columns:calc(150 * var(--zs)) minmax(0,1fr);gap:16px;padding-top:12px;border-top:1.5px solid var(--ink)}
-.x-ovgh{position:sticky;top:76px;align-self:start;display:flex;flex-direction:column;gap:4px}
-.x-ovlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(400 * var(--zs))),1fr));gap:18px}
-@media(max-width:900px){.x-ovtop{grid-template-columns:minmax(0,1fr)}}
+
+/* the list: two columns, a hairline under each row; a small poster at a fixed height, as wide as its shape */
+.x-ovrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(440 * var(--zs))),1fr));column-gap:32px}
+.x-ovrow{--h:calc(82 * var(--zs));position:relative;display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid color-mix(in oklab,var(--ink) 25%,transparent)}
+.x-ovthumb{flex:none;height:var(--h);width:calc(var(--h) * var(--ar));border:1.5px solid var(--ink);box-shadow:3px 3px var(--ink);overflow:hidden;background:var(--cat)}
+.x-ovrt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.x-ovrt h3,.x-ovplace{margin:0}
+.x-ovrt .x-ovnote{margin-top:4px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.x-ovrt .x-ovopen{margin-top:4px}
+
+@media(max-width:900px){.x-ovtop,.x-ovworth{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
-  .x-oventry,.x-ov-side{--h:120px}
-  .x-ov-side .x-ovtext,.x-ovtext{padding:10px 12px 12px}
+  .x-ov{gap:36px}
+  .x-oventry{--h:130px}
   .x-ov-lead{--h:240px}
+  .x-ov-worth{--h:150px}
+  .x-ovtext{padding:12px 14px 14px}
   .x-ov-lead .x-ovtext{padding:16px 16px 18px}
   .x-ovsticker{top:12px;left:12px}
-  .x-ovgroup{grid-template-columns:minmax(0,1fr);gap:10px}
-  .x-ovgh{position:static;flex-direction:row;align-items:baseline;gap:12px}
+  .x-ovhead{flex-wrap:wrap;row-gap:2px}.x-ovhead::after{display:none}
+  .x-ovhead{border-bottom:1px solid var(--grey);padding-bottom:6px}
 }
 
 /* ── Legal pages (legal-page.tsx): imprint, privacy policy, contact form ── */
@@ -464,24 +481,24 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   --fs-title-m:round(up,22 * var(--zs),1px);--fs-title-l:round(up,32 * var(--zs),1px)}}
 button,input{font:inherit;letter-spacing:inherit}
 
-small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-ovkicker,.x-ovsticker,.x-ovopen,.x-ovbtn,.x-contact label,.x-taphint b
+small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-ovkicker,.x-ovsticker,.x-ovtag,.x-ovopen,.x-ovbtn,.x-contact label,.x-taphint b
   {font:700 var(--fs-label)/1.3 var(--mono);letter-spacing:.08em}
 
-.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-cal>*,.x-daterow,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a,.x-taphint p
+.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-ovplace,.x-cal>*,.x-daterow,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a,.x-taphint p
   {font:400 var(--fs-text)/1.6 var(--mono);letter-spacing:0}
 
 .x-bubble p,.x-ovnote,.x-legal section p,.x-contact input,.x-contact textarea
   {font:400 var(--fs-text)/1.6 'IBM Plex Mono',var(--mono);letter-spacing:0}
 
-.filters button,.x-citylist button,.visit,.x-send,.x-planbtns button,.x-popbtns button,.x-popbtns a,.x-ticket,.x-taphint button
+.filters button,.x-ovrt h3,.x-citylist button,.visit,.x-send,.x-planbtns button,.x-popbtns button,.x-popbtns a,.x-ticket,.x-taphint button
   {font:700 var(--fs-ui)/1.2 var(--sans);letter-spacing:0}
 
 .x-tt,.x-step h3,.x-ovtext h3,.x-legal h2,.cardtext h3,.featurecap strong,.x-leg b,.x-narrator b
   {font:400 var(--fs-title-m)/1.05 var(--display);letter-spacing:0}
-.x-gh,.x-ov-lead h3,.x-plan h2,.dialogbody h2,.x-legal h1
+.x-gh,.x-ov-lead h3,.x-ovhead h2,.x-plan h2,.dialogbody h2,.x-legal h1
   {font:400 var(--fs-title-l)/1 var(--display);letter-spacing:-.02em}
 .x-hero h1{letter-spacing:-.03em}
 
 /* secondary text is grey, never smaller or lighter */
-.x-updated,.x-note,.x-key,.x-gc,.x-sum,.x-step p,footer>span:not(.brand),.x-legalnote,.x-footlinks a{color:var(--grey)}
+.x-updated,.x-note,.x-ovplace,.x-key,.x-gc,.x-sum,.x-step p,footer>span:not(.brand),.x-legalnote,.x-footlinks a{color:var(--grey)}
 

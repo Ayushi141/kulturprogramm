@@ -277,7 +277,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
           {programme.updatedAt && <p className="x-updated">{t.updated(stamp(new Date(programme.updatedAt)))}</p>}
 
           {view === 'overview' ? (
-            <Overview items={isLater ? laterVisible : ahead} mode={isLater ? 'later' : 'day'}
+            <Overview items={isLater ? laterVisible : ahead} mode={isLater ? 'later' : 'day'} day={day} today={now.day}
               contexts={programme.contexts ?? {}} planIds={isLater ? laterIds : planIds} started={isLater ? 0 : started}
               emptyText={isLater ? t.seasonEmpty : t.overviewEmpty} onToggle={onToggle} onOpen={setDetail} onTimeline={() => setView('timeline')} />
           ) : isLater ? (
