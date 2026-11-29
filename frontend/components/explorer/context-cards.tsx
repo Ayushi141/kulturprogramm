@@ -36,7 +36,7 @@ type Props = {
  * with its narrator, and the note's first sentences). A tap opens the event card with the full note.
  * The kicker shows the date only for a card on another day than the selected one ("later", or the
  * next day with notes): the day strip below already says which day it is.
- * The order takes turns between the categories (`alternate`), so the first cards show different ones.
+ * The order is by score (`byScore`): the best production first, then the best one of another category, then the rest.
  *
  * The row is a normal horizontal scroll area with scroll snap: swipe, trackpad and the arrow
  * buttons move it. A mouse can drag it too (`drag`): the browser does not do that for a scroll area. Every `INTERVAL` without input it moves on by one card; after the last card
@@ -69,7 +69,7 @@ export function ContextCards({ items, day, next, contexts, onOpen }: Props) {
     const id = it.ev.productionId
     if (contexts[id]?.[lang] && !firsts.has(id)) firsts.set(id, it)
   }
-  const entries = alternate([...firsts].map(([id, it]) => ({ id, it, text: teaser(contexts[id][lang]!, lang) })))
+  const entries = byScore([...firsts].map(([id, it]) => ({ id, it, score: contexts[id].score, text: teaser(contexts[id][lang]!, lang) })))
   const key = entries.map(e => e.id).join(' ')
 
   useEffect(() => {
@@ -174,18 +174,17 @@ export function ContextCards({ items, day, next, contexts, onOpen }: Props) {
 }
 
 /**
- * Takes turns between the categories: the first entry of each category, then the second of each,
- * and so on. The categories take turns in the order of their first entry; in a category, the order
- * stays as given (by start time).
+ * The order of the cards, by `Context.score` (highest first):
+ * 1. the production with the highest score;
+ * 2. the production with the highest score in another category, so the row starts with two categories;
+ * 3. all others by score.
+ * Productions without a score come last. Equal scores keep the given order (by start time).
  */
-function alternate<T extends { it: Item }>(list: T[]): T[] {
-  const groups = new Map<string, T[]>()
-  for (const e of list) {
-    const g = groups.get(e.it.category)
-    if (g) g.push(e); else groups.set(e.it.category, [e])
-  }
-  const out: T[] = []
-  for (let i = 0; out.length < list.length; i++) for (const g of groups.values()) if (g[i]) out.push(g[i])
+function byScore<T extends { it: Item; score: number | null }>(list: T[]): T[] {
+  // `sort` is stable: equal scores keep the given order
+  const out = [...list].sort((a, b) => (b.score ?? -1) - (a.score ?? -1))
+  const other = out.findIndex(e => e.it.category !== out[0].it.category)
+  if (other > 1) out.splice(1, 0, ...out.splice(other, 1))
   return out
 }
 
