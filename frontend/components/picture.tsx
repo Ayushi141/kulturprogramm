@@ -13,8 +13,9 @@ const SLOP_PX = 8   // moving further before the peek shows means the finger is 
 /** Event image with an abstract placeholder (seeded by the title) when the image is missing or fails.
     With `peek` (the event title), the image opens the whole poster over the page. A tap (or
     Enter) keeps it open until the next tap anywhere or Escape. Holding (finger, mouse button or
-    Space) shows it only while held. `onPeek` runs each time the poster opens. */
-export function Picture({ image, category, seed, peek, onPeek }: { image?: string; category: Category; seed: string; peek?: string; onPeek?: () => void }) {
+    Space) shows it only while held. `onPeek` runs each time the poster opens.
+    `lazy`: the browser loads the image only near the screen (long lists, as the overview). */
+export function Picture({ image, category, seed, peek, onPeek, lazy }: { image?: string; category: Category; seed: string; peek?: string; onPeek?: () => void; lazy?: boolean }) {
   const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState(false)
   // open after a tap: stays until the next tap. `pinnedAt` ignores the tap's own late click.
@@ -67,7 +68,7 @@ export function Picture({ image, category, seed, peek, onPeek }: { image?: strin
   if (failed || !image) return <Placeholder category={category} seed={seed} />
   if (!peek) return (
     <div className={'source-image cat-' + category}>
-      <img src={image} alt="" onError={() => setFailed(true)} />
+      <img src={image} alt="" loading={lazy ? 'lazy' : undefined} onError={() => setFailed(true)} />
     </div>
   )
 

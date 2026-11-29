@@ -30,7 +30,7 @@ export function Masthead({ count, showPicks, cities }: {
           <CityPicker {...cities} />
           <nav className="x-lang" aria-label={t.language}>
             {LANGS.map(l => (
-              // keep the view (#timeline / #poster) when switching
+              // keep the view (#timeline / #overview) when switching
               <a key={l} href={HOME[l]} lang={l} aria-current={l === lang ? 'true' : undefined}
                 onClick={e => { e.preventDefault(); location.href = HOME[l] + location.hash }}>{l.toUpperCase()}</a>
             ))}

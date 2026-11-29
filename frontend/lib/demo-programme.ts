@@ -35,6 +35,8 @@ const CLASSICS = ['Metropolis (Stummfilm + Live-Klavier)', 'Der Himmel über Ber
 /** Concert programmes change every week: week n plays CONCERTS[n % length]. */
 const CONCERTS = ['Sinfoniekonzert: Brahms 4', 'Mahler 5', 'Kammermusik am Abend', 'Beethoven: Klavierkonzerte', 'Jazz-Orchester: Big Band Night']
 const IMAGES: Partial<Record<Category, string>> = { theatre: '/images/theatre.webp', concerts: '/images/music.webp', movies: '/images/cinema.webp' }
+/** A portrait film poster, for the classics and every second film (most real films have one). */
+const POSTER = '/images/film-poster.webp'
 
 /** Run of each stage production in weeks from today [first, last]. Titles not listed run all season. */
 const RUNS: Record<string, [number, number]> = {
@@ -58,11 +60,13 @@ function dayProgramme(day: string, i: number): Event[] {
     const run = RUNS[title], week = Math.floor(i / 7)
     if (category === 'movies' ? i >= CINEMA_DAYS : run && (week < run[0] || week > run[1])) return
     const sm = tm(s), em = e === null ? null : typeof e === 'number' ? sm + e : tm(e)
+    const poster = category === 'movies' && (CLASSICS.includes(title) || FILMS.findIndex(f => f[0] === title) % 2 === 0)
+    const image = poster ? POSTER : category === 'theatre' && title !== 'Der Hobbit' ? undefined : IMAGES[category]
     out.push({
       id: `demo-${day}-${out.length}`, productionId: `${venueId}|${title}`, title, category, venueId, price,
       start: fromCultureDay(day, sm).toISOString(), end: em === null ? undefined : fromCultureDay(day, em).toISOString(),
       url: VENUES.find(v => v.id === venueId)!.url,
-      image: category === 'theatre' && title !== 'Der Hobbit' ? undefined : IMAGES[category],
+      image,
     })
   }
   // theatre — Düsseldorf
@@ -131,6 +135,60 @@ const DEMO_CONTEXTS: Record<string, Context> = {
     de: 'Tolkien hat den Hobbit 1937 veröffentlicht. Angefangen hat er als Geschichte, die er seinen Kindern vorgelesen hat.',
     en: 'Tolkien published The Hobbit in 1937. It began as a story he told his own children.',
   },
+  'oper|Don Giovanni': {
+    isNew: false, score: 78,
+    de: 'Prag, 1787: Mozart soll die Ouvertüre in der Nacht vor der Uraufführung geschrieben haben, die Tinte noch feucht, als das Orchester sie vom Blatt spielte. E. T. A. Hoffmann nannte das Stück „die Oper aller Opern".',
+    en: 'Prague, 1787: Mozart is said to have written the overture the night before the premiere, the ink still wet as the orchestra sight-read it. E. T. A. Hoffmann called it "the opera of all operas".',
+  },
+  'oper-k|Der Rosenkavalier': {
+    isNew: false, score: 74,
+    de: 'Strauss und Hofmannsthal wollten nach der „Elektra" eine Komödie im Stil Mozarts. Heraus kam ein Wiener Walzertraum über das Altern – mit drei Sopranen im Schlussterzett.',
+    en: 'After "Elektra", Strauss and Hofmannsthal wanted a comedy in the manner of Mozart. What came out is a Viennese waltz dream about growing old, ending on a trio for three sopranos.',
+  },
+  'schauspiel-k|Die Räuber': {
+    isNew: true, score: 68,
+    de: 'Schiller war 22, als das Stück 1782 in Mannheim herauskam. Zeitzeugen berichten von Ohnmachten im Parkett und fremden Menschen, die sich weinend in den Armen lagen.',
+    en: 'Schiller was 22 when the play opened in Mannheim in 1782. Witnesses reported fainting in the stalls and strangers falling sobbing into each other\'s arms.',
+  },
+  'blackbox|Der Himmel über Berlin': {
+    isNew: false, score: 86,
+    de: 'Wim Wenders, 1987, Regiepreis in Cannes. Peter Handke schrieb die Monologe der Engel oft erst am Abend vor dem Drehtag.',
+    en: 'Wim Wenders, 1987, best director at Cannes. Peter Handke often wrote the angels\' monologues the evening before each shooting day.',
+  },
+  // looked up, not scored yet: it stays in the time-ordered list, with its note cut to three lines
+  'metropol|Nordlicht': {
+    isNew: false, score: null,
+    de: 'Gedreht in drei Wintern auf den Lofoten, mit Laien aus den Fischerdörfern in fast allen Rollen. Die Regisseurin hat vorher zehn Jahre Dokumentarfilme gemacht – das merkt man an jeder Einstellung, die sich Zeit lässt.',
+    en: 'Shot over three winters on the Lofoten islands, with villagers from the fishing towns in almost every part. The director made documentaries for ten years before this, and every patient shot shows it.',
+  },
+  // more looked-up productions without a score: they stay in the lists, with three lines of their note
+  'oper|Tosca': {
+    isNew: false, score: null,
+    de: 'Uraufgeführt im Januar 1900 in Rom, am Teatro Costanzi. Puccini legt die Handlung auf einen einzigen Tag im Juni 1800 – und auf Orte, die man heute noch besuchen kann: Sant\u2019Andrea della Valle, Palazzo Farnese, Engelsburg.',
+    en: 'First performed in January 1900 in Rome, at the Teatro Costanzi. Puccini sets it on a single day in June 1800, in places you can still visit: Sant\u2019Andrea della Valle, Palazzo Farnese, Castel Sant\u2019Angelo.',
+  },
+  'theater-du|Carmen': {
+    isNew: false, score: null,
+    de: 'Bei der Uraufführung 1875 an der Opéra-Comique fiel das Stück durch: zu viel Rauch, zu viel Messer, zu wenig Moral. Bizet starb drei Monate später – und hat nicht mehr erlebt, dass es die meistgespielte Oper der Welt wurde.',
+    en: 'At its 1875 premiere at the Opéra-Comique it flopped: too much smoke, too much knife, too little moral. Bizet died three months later and never saw it become the most performed opera in the world.',
+  },
+  'oper|La Bohème': {
+    isNew: false, score: null,
+    de: 'Turin, 1896, am Pult ein 28-jähriger Arturo Toscanini. Puccini hat die Pariser Bohème selbst gekannt: Als Student in Mailand teilte er sich Zimmer, Mantel und Schulden.',
+    en: 'Turin, 1896, with a 28-year-old Arturo Toscanini conducting. Puccini knew bohemian life first-hand: as a student in Milan he shared rooms, a coat and debts.',
+  },
+  'schauspiel|Die Physiker · Kleines Haus': {
+    isNew: false, score: null,
+    de: 'Dürrenmatt, 1962, uraufgeführt am Schauspielhaus Zürich. Drei Physiker in einer Irrenanstalt, ein Wissen, das die Welt zerstören kann – und der Satz, dass eine Geschichte erst zu Ende gedacht ist, wenn sie die schlimmstmögliche Wendung nimmt.',
+    en: 'Dürrenmatt, 1962, first staged at the Schauspielhaus Zürich. Three physicists in an asylum, knowledge that could end the world, and the rule that a story is only thought through once it takes the worst possible turn.',
+  },
+  'tonhalle|Mahler 5': {
+    isNew: false, score: null,
+    de: 'Das Adagietto, nur Streicher und Harfe, ist wohl Mahlers Liebesbrief an Alma. Weltberühmt wurde es erst 1971, als Visconti es durch „Tod in Venedig" schweben ließ.',
+    en: 'The Adagietto, strings and harp only, is probably Mahler\'s love letter to Alma. It became world-famous in 1971, when Visconti floated it through "Death in Venice".',
+  },
+  'tanzhaus|Gravity Lines (Tanz)': { de: null, en: null, isNew: false, score: 48 },
+  'kom|Kabarett: Alles im Fluss': { de: null, en: null, isNew: false, score: 30 },
   'blackbox|Metropolis (Stummfilm + Live-Klavier)': {
     isNew: true, score: 90,
     de: 'Fritz Lang, 1927. Jahrzehntelang fehlte ein Viertel des Films, bis 2008 in Buenos Aires eine fast vollständige Kopie auftauchte.',

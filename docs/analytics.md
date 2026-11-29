@@ -7,7 +7,7 @@ sets no cookies. It has three parts that this site uses:
 
 | Part | What it records | Where you see it |
 |---|---|---|
-| Page views | Each page that a visitor opens, also each view change (`#poster`, `#context`) | Dashboard → **Pages** |
+| Page views | Each page that a visitor opens, also each view change (`#overview`) | Dashboard → **Pages** |
 | Events | Named clicks that the site sends with `track()` | Dashboard → **Events** |
 | Recorder | Session replays (a video-like playback of one visit) and heatmaps (where many visitors click and how far they scroll), for a part of the visits | Dashboard, on the website's page |
 
@@ -23,12 +23,12 @@ keeps the hash (the part after `#`). The view toggle calls `history.replaceState
 | Path in **Pages** | Meaning |
 |---|---|
 | `/` | The start page, before a view change |
-| `/#timeline`, `/#poster`, `/#context` | The visitor selected this view |
+| `/#timeline`, `/#overview` | The visitor selected this view |
 | `/en`, `/en#…` | The same for the English site |
 | `/e/<id>` | A shared event link |
 
-To learn how many visitors open the "Kontext" view, compare the visits with the page views of
-`/#context`.
+To learn how many visitors open the "Übersicht" view, compare the visits with the page views of
+`/#overview`. Until the end of November 2026 the site had two views in its place: `/#poster` and `/#context`.
 
 ## Events
 
@@ -51,6 +51,7 @@ tracker is not loaded (Do Not Track, an ad blocker), `track()` does nothing.
 | `card-share` | "Teilen" | – |
 | `card-close` | The ✕ button. Escape and a click outside the card are not counted. | – |
 | `kontext-card` | A context card above the day strip opens the event card. The card opens with its "Kontext" drawer already open, so this click sends no `card-kontext`. | – |
+| `overview-open` | An entry of the "Übersicht" opens the event card. The list ("Auch heute") opens it with the "Kontext" drawer open when the entry has a note (no `card-kontext` then). The lead's "Tickets" sends `card-tickets`. | `place`: `lead` (first place), `side` (2 and 3), `worth` ("Lohnt sich") or `row` (the list) |
 | `hint-shown` | The one-time tap hint shows on a touch screen (once per page view) | – |
 | `hint-dismiss` | The tap hint closes for good | `via`: `button` ("Alles klar") or `bar` (a tap on any bar) |
 

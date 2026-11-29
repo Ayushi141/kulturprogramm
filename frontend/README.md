@@ -72,7 +72,7 @@ type makes a missing German text a type error.
 | `lib/time.ts` | Berlin time zone and culture-day helpers. |
 | `lib/demo-programme.ts` | Demo data, used when no database is configured. |
 | `components/guide.tsx` | Page: header, headline, day strip, control bar, views, plan panel, details dialog. |
-| `components/explorer/*` | Timeline, poster view, day strip, plan panel, category colours. |
+| `components/explorer/*` | Timeline, overview, day strip, plan panel, category colours. |
 | `app/explorer.css` | Styles for the explorer. Uses the tokens in `app/globals.css`. |
 
 ## Clean-up candidates
