@@ -155,13 +155,13 @@ const DEMO_CONTEXTS: Record<string, Context> = {
     de: 'Wim Wenders, 1987, Regiepreis in Cannes. Peter Handke schrieb die Monologe der Engel oft erst am Abend vor dem Drehtag.',
     en: 'Wim Wenders, 1987, best director at Cannes. Peter Handke often wrote the angels\' monologues the evening before each shooting day.',
   },
-  // looked up, not scored yet: it stays in the time-ordered list, with its note cut to two lines
+  // looked up, not scored yet: it stays in the time-ordered list, with its note cut to three lines
   'metropol|Nordlicht': {
     isNew: false, score: null,
     de: 'Gedreht in drei Wintern auf den Lofoten, mit Laien aus den Fischerdörfern in fast allen Rollen. Die Regisseurin hat vorher zehn Jahre Dokumentarfilme gemacht – das merkt man an jeder Einstellung, die sich Zeit lässt.',
     en: 'Shot over three winters on the Lofoten islands, with villagers from the fishing towns in almost every part. The director made documentaries for ten years before this, and every patient shot shows it.',
   },
-  // more looked-up productions without a score: they stay in the lists, with two lines of their note
+  // more looked-up productions without a score: they stay in the lists, with three lines of their note
   'oper|Tosca': {
     isNew: false, score: null,
     de: 'Uraufgeführt im Januar 1900 in Rom, am Teatro Costanzi. Puccini legt die Handlung auf einen einzigen Tag im Juni 1800 – und auf Orte, die man heute noch besuchen kann: Sant\u2019Andrea della Valle, Palazzo Farnese, Engelsburg.',

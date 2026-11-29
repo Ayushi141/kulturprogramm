@@ -60,7 +60,7 @@ kulturprogramm/
   entry per production (`productions()`), in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
   Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row),
   "Auch heute" (or "morgen", the weekday; "later": one section per month, "Dezember 2026"): the rest and the unscored,
-  by time, a two-column list). The first two show the whole note; the list cuts it to two lines plus "Weiterlesen", and opens the card on
+  by time, a two-column list). The first two show the whole note; the list cuts it to three lines plus "Weiterlesen", and opens the card on
   "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab in each card's
   corner, an arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
   portrait DIN A 1 : √2 (`.x-ovposter`; most productions have film posters), others cut from the centre. NEU:

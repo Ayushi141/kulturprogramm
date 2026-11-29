@@ -393,7 +393,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-ovthumb{flex:none;height:var(--h);box-shadow:3px 3px var(--ink)}
 .x-ovrt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .x-ovrt h3,.x-ovplace{margin:0}
-.x-ovrt .x-ovnote{margin-top:4px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.x-ovrt .x-ovnote{margin-top:4px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .x-ovrt .x-ovopen{margin-top:4px}
 /* the row's arrow: no box (a row has none), grey at rest, ink and a step right under the pointer */
 .x-ovrowgo{position:static;align-self:center;flex:none;width:auto;height:auto;background:none;color:var(--grey);transition:translate .12s,color .12s}

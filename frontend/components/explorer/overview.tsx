@@ -49,7 +49,7 @@ type Props = {
  *   month of the next performance, headed "Dezember 2026".
  *
  * Ties in the score go to the earlier one; productions without a score go to the list. The score itself is
- * not shown. The first two sections show the whole note; the list cuts it to two lines and ends on
+ * not shown. The first two sections show the whole note; the list cuts it to three lines and ends on
  * "Weiterlesen". A tap anywhere on an entry opens the event card (the same one as on the timeline): from
  * the list with its "Kontext" drawer open, because the note there is cut.
  *
@@ -197,7 +197,7 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
 }
 
 /**
- * An entry of the list: a small poster, time and category, title, place, two lines of the note and
+ * An entry of the list: a small poster, time and category, title, place, three lines of the note and
  * "Weiterlesen". The cover button (invisible without a note) makes the whole row open the event card, with
  * the note's drawer open when there is a note. An arrow at the right edge marks the row as tappable.
  */
