@@ -35,7 +35,7 @@ kulturprogramm/
   (`season-timeline.tsx`) or one card per production (`SeasonPoster`). Picks are saved under the day of
   each performance; "Mein Abend" (`plan-panel.tsx`) lists all of them from today on, by day, each as a
   short event card (title: the full card, "+N": the card with its dates drawer open).
-  Touch screens get a one-time tap hint (`tap-hint.tsx`) under the top bar in view with a note (else the top bar); "Hab’s" or any bar
+  Touch screens get a one-time tap hint (`tap-hint.tsx`) under the top bar in view with a note (else the top bar); "Alles klar" or any bar
   tap closes it for good (localStorage `kulturprogramm.hint.v1`).
 - Cities: a setting in the header (`city-picker.tsx`), which cities' events the page shows. It is saved in
   localStorage (`kulturprogramm.cities.v1`, a list; no entry: all cities, so new cities show up). One
