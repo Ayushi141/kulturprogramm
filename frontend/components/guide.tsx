@@ -37,6 +37,8 @@ const HORIZON_DAYS = 183
 const LATER = 'later'
 /** Where an evening starts: the plan panel suggests events from here on. */
 const EVENING: Window = [17 * 60, 25 * 60]
+/** Pixels of page scrolling that close an open event card (the timeline's popover uses the same). */
+const SCROLL_CLOSE = 60
 /** What the timeline shows after a page load: afternoon to evening, 15:00–21:30. */
 const DEFAULT_WIN: Window = [15 * 60, 21 * 60 + 30]
 
@@ -111,6 +113,17 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     } catch { /* ignore */ }
   }, [cities, allCities])
   useEffect(() => { if (!detail) dialog.current?.close(); else if (!dialog.current?.open) dialog.current?.showModal() }, [detail])
+  // Scrolling the page closes the card, as the timeline's popover does (`timeline.tsx`): a modal dialog does not stop
+  // the page behind it from scrolling, and a card left open over a page that moved on is in the way. Only a real
+  // scroll counts (more than SCROLL_CLOSE px), not a small one from the tap that opened it. Scrolling inside the
+  // card (a long card, the dates drawer) moves no page, so it keeps the card open.
+  useEffect(() => {
+    if (!detail) return
+    const y0 = window.scrollY
+    const close = () => { if (Math.abs(window.scrollY - y0) > SCROLL_CLOSE) setDetail(null) }
+    window.addEventListener('scroll', close, { passive: true })
+    return () => window.removeEventListener('scroll', close)
+  }, [detail])
 
   const setView = (v: View) => { setViewState(v); try { history.replaceState(null, '', '#' + v) } catch { /* ignore */ } }
   const flipCat = (c: Category) => setCats(cs => {
