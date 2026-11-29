@@ -51,6 +51,8 @@ tracker is not loaded (Do Not Track, an ad blocker), `track()` does nothing.
 | `card-share` | "Teilen" | – |
 | `card-close` | The ✕ button. Escape and a click outside the card are not counted. | – |
 | `kontext-card` | A context card above the day strip opens the event card. The card opens with its "Kontext" drawer already open, so this click sends no `card-kontext`. | – |
+| `hint-shown` | The one-time tap hint shows on a touch screen (once per page view) | – |
+| `hint-dismiss` | The tap hint closes for good | `via`: `button` ("Hab’s") or `bar` (a tap on any bar) |
 
 In the dashboard, **Events** shows the fields of each event, for example the titles that
 visitors open most.

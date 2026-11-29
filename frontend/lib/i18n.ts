@@ -90,6 +90,10 @@ const en = {
   cardsPlay: 'Let them move again',
   inEvening: (n: number) => `${n} IN YOUR EVENING`,
   hintTimeline: 'Tap an event for details, tickets or to add it to your evening.',
+  // the one-time hint on touch screens (tap-hint.tsx), under one bar of the timeline
+  tapHintHead: 'PSST!',
+  tapHintBody: 'Tap any event and we’ll whisper the backstory: what it’s about, who’s behind it. Tickets are right there too.',
+  tapHintOk: 'Got it',
   hintPoster: 'Bookmark an event to add it to your evening.',
   inFocus: 'IN FOCUS',
   /** Folio line in the hero: today's issue number (day of the year) and place. */
@@ -277,6 +281,9 @@ const de: Dict = {
   cardsPlay: 'Karten weiterlaufen lassen',
   inEvening: n => `${n} FÜR DEINEN ABEND`,
   hintTimeline: 'Event antippen für Details und Tickets – oder gleich zu deinem Abend hinzufügen.',
+  tapHintHead: 'PSST!',
+  tapHintBody: 'Tipp ein Event an, dann flüstern wir dir, worum’s geht und wer dahintersteckt. Tickets gibt’s gleich mit.',
+  tapHintOk: 'Hab’s',
   hintPoster: 'Mit dem Lesezeichen kommt ein Event in deinen Abend.',
   inFocus: 'IM FOKUS',
   updated: when => `Stand: ${when} · täglich aktualisiert`,

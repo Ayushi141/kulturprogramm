@@ -1,13 +1,14 @@
 'use client'
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Venue } from '@/lib/types'
 import { CATEGORIES } from '@/lib/types'
 import { clashes, groupVenues, spanLabel, surelyOverlap, upcoming, type Item, type Window } from '@/lib/plan'
 import { DAY0, DAY1, fmt } from '@/lib/time'
 import type { Dict } from '@/lib/i18n'
-import { useT } from '../i18n'
+import { useLang, useT } from '../i18n'
 import { CAT, PALETTE } from '@/lib/colors'
-import { EventCard } from './event-card'
+import { CardContext, EventCard } from './event-card'
+import { TapHint, useTapHint } from './tap-hint'
 import { track } from '@/lib/track'
 import { edgeDots, halftone, openOutline, splitPoint, wedge } from './open-end'
 import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
@@ -71,7 +72,9 @@ export function relation(it: Item, plan: Item[], planIds: Set<string>, nowMin: n
 }
 
 export function Timeline(p: TimelineProps) {
-  const t = useT()
+  const t = useT(), lang = useLang()
+  const cards = useContext(CardContext)
+  const [hintDue, dismissHint] = useTapHint()
   // prefix for SVG ids (clip paths); only characters that are safe inside url(#…)
   const uid = 'x' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const box = useRef<HTMLDivElement>(null)
@@ -282,7 +285,7 @@ export function Timeline(p: TimelineProps) {
   const panned = useRef(false) // swallow the click that ends a drag
   const onPanDown = (e: React.PointerEvent) => {
     panned.current = false
-    if (e.button !== 0 || (e.target as Element).closest('.x-brush, .x-pop')) return
+    if (e.button !== 0 || (e.target as Element).closest('.x-brush, .x-pop, .x-taphint')) return
     pan.current = { cx: e.clientX, cy: e.clientY, a: p.win[0], moved: false }
   }
   const onPanMove = (e: React.PointerEvent) => {
@@ -342,6 +345,14 @@ export function Timeline(p: TimelineProps) {
   const flx = Math.max(L + flw / 2, Math.min(W - R - flw / 2, (fa + fb) / 2))
 
   const popItem = pop ? p.items.find(i => i.id === pop.id) : undefined
+
+  /* The tap hint (touch screens, once): at the top bar in view, a production with a note first,
+     so the first tap shows the context. It follows the view and the day until it is dismissed. */
+  const hintTarget = !hintDue ? undefined : (() => {
+    const live = layout.inWin.filter(it => upcoming(it, p.nowMin)).map(it => bars.get(it.id)!)
+      .sort((a, b) => a.y - b.y || a.x0 - b.x0)
+    return live.find(g => cards?.context(g.it)?.[lang]) ?? live[0]
+  })()
 
   return (
     <div className={'x-chart' + (overflow ? ' x-overflow' : '')} ref={box}
@@ -430,7 +441,7 @@ export function Timeline(p: TimelineProps) {
                 onPointerMove={e => { if (e.pointerType === 'mouse' && !pop) setTip({ ...near(e.clientX, e.clientY)!, body: itemSummary(it) }) }}
                 onPointerLeave={() => setTip(null)}
                 onContextMenu={e => e.preventDefault()}
-                onClick={e => { setTip(null); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
+                onClick={e => { setTip(null); dismissHint('bar', it); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
                 {open ? (
                   <g clipPath={`url(#${uid}plot)`}>
                     {planned && <path d={wedge(x0, open.xm, open.xe, y, BAR)} transform="translate(4,4)" fill={RED} />}
@@ -522,6 +533,10 @@ export function Timeline(p: TimelineProps) {
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}
         onMouseLeave={() => { if (!drag.current) setTip(null) }} />
 
+      {hintTarget && (
+        <TapHint it={hintTarget.it} chartW={cw} onOk={() => dismissHint('button', hintTarget.it)}
+          bar={{ x: hintTarget.x0 * Z, y: hintTarget.y * Z, w: Math.min(hintTarget.w, W - R - hintTarget.x0) * Z, h: BAR * Z }} />
+      )}
       {tip && !pop && <div className="x-tip" style={{ left: tip.x, top: tip.y }}>{tip.body}</div>}
       {pop && popItem && (
         <div className="x-pop" ref={popRef} role="dialog" aria-label={popItem.ev.title} style={{ left: pop.x, top: pop.y }}>
