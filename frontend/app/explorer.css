@@ -339,8 +339,10 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   border:1.5px solid var(--ink);box-shadow:5px 5px var(--ink);transition:translate .12s,box-shadow .12s}
 .x-oventry:hover{translate:-2px -2px;box-shadow:7px 7px var(--ink)}
 /* tap cues: the arrow tab in the corner of every card, the card that sinks into its shadow while pressed (touch has no hover) */
-.x-ovgo{position:absolute;right:-1.5px;bottom:-1.5px;display:grid;place-items:center;width:30px;height:30px;background:var(--ink);color:var(--paper);pointer-events:none;transition:background .12s,color .12s}
-.x-oventry:hover .x-ovgo:not(.x-ovrowgo){background:var(--yellow);color:var(--ink);outline:1.5px solid var(--ink);outline-offset:-1.5px}
+.x-ovgo{position:absolute;right:-1.5px;bottom:-1.5px;display:grid;place-items:center;width:30px;height:30px;
+  background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);pointer-events:none}
+.x-ovgo svg{transition:translate .12s}
+.x-oventry:hover .x-ovgo svg,.x-ovrow:hover .x-ovgo svg{translate:3px 0}
 .x-oventry:active{translate:3px 3px;box-shadow:2px 2px var(--ink);transition-duration:.05s}
 .x-ovrow:active .x-ovthumb{translate:2px 2px;box-shadow:1px 1px var(--ink)}
 .x-oventry.x-planned{box-shadow:5px 5px var(--red)}
@@ -396,8 +398,9 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-ovrt .x-ovnote{margin-top:4px;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 .x-ovrt .x-ovopen{margin-top:4px}
 /* the row's arrow: no box (a row has none), grey at rest, ink and a step right under the pointer */
-.x-ovrowgo{position:static;align-self:center;flex:none;width:auto;height:auto;background:none;color:var(--grey);transition:translate .12s,color .12s}
-.x-ovrow:hover .x-ovrowgo{background:none;outline:0;color:var(--ink);translate:3px 0}
+/* the row's tab: the same as on the cards, in the row's bottom-right corner, level with the poster's bottom edge */
+.x-ovrow{padding-right:40px}
+.x-ovrowgo{right:0;bottom:14px}
 
 @media(max-width:900px){.x-ovtop,.x-ovworth{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){
