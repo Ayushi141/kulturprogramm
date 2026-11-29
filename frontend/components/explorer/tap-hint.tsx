@@ -13,7 +13,7 @@ const HINT_W = 250
  * Whether the tap hint is due: a touch screen (no hover, so nothing else shows that a bar opens)
  * that has not dismissed it yet. False on the server and until the first effect, because it
  * needs `matchMedia` and localStorage.
- * `dismiss` hides it for good: `via` is "button" ("Hab’s") or "bar" (any bar tap).
+ * `dismiss` hides it for good: `via` is "button" ("Alles klar") or "bar" (any bar tap).
  */
 export function useTapHint(): [boolean, (via: 'button' | 'bar', it: Item) => void] {
   const [due, setDue] = useState(false)
