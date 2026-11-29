@@ -4,7 +4,7 @@ import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react'
 import { Picture } from '@/components/picture'
 import { productions, type Item, type Production } from '@/lib/plan'
 import type { Category, Context } from '@/lib/types'
-import { dayLabel, daysBetween, dur, fmt, shiftDate, weekday } from '@/lib/time'
+import { dayLabel, daysBetween, fmt, shiftDate, weekday } from '@/lib/time'
 import { CAT } from '@/lib/colors'
 import { track } from '@/lib/track'
 import { useLang, useT } from '../i18n'
@@ -140,11 +140,12 @@ function useFacts(pr: Production, mode: 'day' | 'later') {
   // the place without repeats: a venue named like its city ("Schauspiel Köln") does not repeat the city
   const { name, city } = pr.venue
   const place = name.includes(city) ? name : `${name}, ${city}`
-  // every start on the shown day (cinemas play a film several times a day); later dates are in the card
-  const times = pr.dates.filter(d => d.day === it.day).map(d => fmt(d.s)).join(' · ')
+  // every performance on the shown day as one field, start–end ("15:00–16:55"; only the start when the venue
+  // announced no end); cinemas play a film several times a day. Later dates are in the card.
+  const times = pr.dates.filter(d => d.day === it.day).map(d => d.endKnown ? `${fmt(d.s)}–${fmt(d.e)}` : fmt(d.s)).join(' · ')
   // later: the date first, the day strip does not say it
   const when = mode === 'later' ? `${t.wd[weekday(it.day)]} ${dayLabel(it.day)} · ${times}` : times
-  return { it, place, times, when, length: it.endKnown ? dur(it.e - it.s) : null }
+  return { it, place, times, when }
 }
 
 /** `lead`: the first place; `side`: places 2 and 3; `worth`: "Lohnt sich". */
@@ -161,13 +162,13 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
   onToggle: (id: string) => void; onOpen: (it: Item, open?: Drawer) => void
 }) {
   const t = useT(), lang = useLang()
-  const { it, place, times, when, length } = useFacts(pr, mode)
+  const { it, place, times, when } = useFacts(pr, mode)
   const note = context?.[lang]
   const picked = pr.dates.find(d => planIds.has(d.id))
   const tag = t.cat[it.category].tag
   const kicker = size === 'lead' ? `${t.wdl[weekday(it.day)]}, ${dayLabel(it.day)} · ${times} · ${place}`
     : size === 'side' ? `★ ${tag} · ${when} · ${place}`
-    : `${when}${length ? ` · ${length}` : ''} · ${place}`
+    : `${when} · ${place}`  // "Lohnt sich": its category is on the tag over the poster
   return (
     <article className={`x-oventry x-ov-${size}${picked ? ' x-planned' : ''}`} style={{ '--cat': CAT[it.category].color } as React.CSSProperties}>
       <div className="x-ovimg">
@@ -201,7 +202,7 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
 }
 
 /**
- * An entry of the list: a small poster, time and category, title, place, three lines of the note and
+ * An entry of the list: a small poster, category and start–end, title, place, three lines of the note and
  * "Weiterlesen". The cover button (invisible without a note) makes the whole row open the event card, with
  * the note's drawer open when there is a note. An arrow at the right edge marks the row as tappable.
  */
@@ -212,7 +213,7 @@ function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 
     <article className="x-ovrow" style={{ '--cat': CAT[it.category].color } as React.CSSProperties}>
       <div className="x-ovposter x-ovthumb"><Picture image={it.ev.image} category={it.category} seed={it.ev.title} lazy /></div>
       <div className="x-ovrt">
-        <small>{when} · {t.cat[it.category].tag}</small>
+        <small>{t.cat[it.category].tag} · {when}</small>
         <h3>{pr.title}</h3>
         <p className="x-ovplace">{place}</p>
         <Dates pr={pr} strip={strip} />
