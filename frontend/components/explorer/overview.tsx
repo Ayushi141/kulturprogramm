@@ -26,6 +26,8 @@ type Props = {
   today: string
   /** Length of the date strips' axis in days, from today: the frontend's horizon. */
   horizon: number
+  /** First and last day of the selection (a day: twice that day): the date strips mark it with a band. */
+  range: readonly [string, string]
   contexts: Record<string, Context>
   planIds: Set<string>
   /** On today: how many performances already started (they show on the timeline only). */
@@ -78,7 +80,7 @@ export function Overview(p: Props) {
     : t.ovRestOn(t.wdl[weekday(p.day)])
 
   // the date strips' axis, the same for every entry: today to the horizon
-  const strip: Strip = { from: p.today, days: p.horizon, months: monthTicks(p.today, p.horizon) }
+  const strip: Strip = { from: p.today, days: p.horizon, months: monthTicks(p.today, p.horizon), range: p.range }
 
   if (!prods.length) return <p className="x-empty">{p.emptyText}</p>
   const entry = (pr: Production, size: Size) =>
@@ -104,7 +106,8 @@ export function Overview(p: Props) {
       )}
       {rest.length > 0 && (
         <section aria-labelledby="ov-rest">
-          <Head id="ov-rest" title={restHead} count={`${t.ovCount(rest.length)} · ${p.mode === 'day' ? t.ovByTime : t.ovByDate}`} />
+          <Head id="ov-rest" title={restHead} count={`${t.ovCount(rest.length)} · ${p.mode === 'day' ? t.ovByTime : t.ovByDate}`}
+            scale={p.mode === 'later' ? <Scale strip={strip} /> : undefined} />
           <div className="x-ovrows">{rest.map(pr =>
             <Row key={pr.key} pr={pr} mode={p.mode} strip={strip} note={p.contexts[pr.dates[0].ev.productionId]?.[lang] ?? null} onOpen={p.onOpen} />)}
           </div>
@@ -116,8 +119,8 @@ export function Overview(p: Props) {
 }
 
 /** A section head: the title with a red full stop, the count, a rule to the right edge. */
-function Head({ id, title, count }: { id: string; title: string; count: string }) {
-  return <div className="x-ovhead"><h2 id={id}>{title}<span className="x-ovdot">.</span></h2><small>{count}</small></div>
+function Head({ id, title, count, scale }: { id: string; title: string; count: string; scale?: React.ReactNode }) {
+  return <div className="x-ovhead"><h2 id={id}>{title}<span className="x-ovdot">.</span></h2><small>{count}</small>{scale}</div>
 }
 
 /** What every entry says about its time and place. */
@@ -216,7 +219,7 @@ function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 
 }
 
 /** The date strips' common axis: its first day, its length in days, and the month ticks under it (drawn once). */
-type Strip = { from: string; days: number; months: string }
+type Strip = { from: string; days: number; months: string; range: readonly [string, string] }
 
 /** The x position of a day on the date strip, from `from` (left edge) to the last day of the horizon (right edge). */
 const sparkX = (from: string, days: number) => (day: string) =>
@@ -235,7 +238,8 @@ function monthTicks(from: string, days: number) {
  * outside the selection, from `CardContext`) as one tick on the same axis for all entries, today to the
  * horizon. So the strips compare at a glance: a film for the next two weeks is a short cluster on the left,
  * a repertoire piece ticks across the season, a last date is one tick. The shown performance is ink and
- * taller; months are faint ticks under the axis. The label says how many dates and until when.
+ * taller; months are faint ticks under the axis; a faint red band marks the selection (`Band`), and dates
+ * before it are grey. The label says how many dates and until when.
  * One `<path>` per mark style, never an element per performance.
  */
 function Dates({ pr, strip }: { pr: Production; strip: Strip }) {
@@ -243,18 +247,60 @@ function Dates({ pr, strip }: { pr: Production; strip: Strip }) {
   const shown = pr.dates[0], category: Category = shown.category
   const all = data?.dates(shown) ?? pr.dates
   const x = sparkX(strip.from, strip.days)
-  let ticks = ''
-  for (const d of all) if (d.id !== shown.id) ticks += `M${x(d.day).toFixed(1)} 3V${SPARK_H - 2}`
+  // dates before the selection grey (behind what you browse: in "later" the first week, on a day the days
+  // up to it); from the selection on in the category colour
+  let inside = '', outside = ''
+  for (const d of all) {
+    if (d.id === shown.id) continue
+    const tick = `M${x(d.day).toFixed(1)} 3V${SPARK_H - 2}`
+    if (d.day >= strip.range[0]) inside += tick; else outside += tick
+  }
   const sx = x(shown.day).toFixed(1), last = all[all.length - 1]
   return (
     <p className="x-ovdates">
       <svg className="x-ovspark" viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} aria-hidden="true">
+        <Band strip={strip} />
         <path d={`M0 ${SPARK_H - 2.5}H${SPARK_W}`} stroke="var(--grey)" strokeWidth="1" />
         <path d={strip.months} stroke="var(--grey)" strokeWidth="1" />
-        <path d={ticks} stroke={CAT[category].color} strokeWidth="1.6" />
+        <path d={outside} stroke="var(--grey)" strokeWidth="1.6" opacity=".45" />
+        <path d={inside} stroke={CAT[category].color} strokeWidth="1.6" />
         <path d={`M${sx} 0V${SPARK_H - 2}`} stroke="var(--ink)" strokeWidth="2.4" />
       </svg>
       <span>{all.length > 1 ? t.ovDates(all.length, dayLabel(last.day)) : t.ovLast}</span>
     </p>
+  )
+}
+
+/** The selection on the date strip's axis: a faint red band, as the day buttons mark what the timeline shows. At least 2 units wide (one day is less). */
+function Band({ strip }: { strip: Strip }) {
+  const x = sparkX(strip.from, strip.days), x0 = x(strip.range[0]) - 1, x1 = x(strip.range[1]) + 1
+  return <rect x={x0} y={0} width={Math.max(2, x1 - x0)} height={SPARK_H - 2.5} fill="var(--red)" opacity=".16" />
+}
+
+/**
+ * The scale of the date strips, once per section instead of on every strip (Tufte: small multiples share
+ * one axis): the same axis, band and month ticks, with the first letter of each month after its tick.
+ * Only in "later", where months are what one thinks in.
+ */
+function Scale({ strip }: { strip: Strip }) {
+  const t = useT(), x = sparkX(strip.from, strip.days)
+  const starts: { x: number; m: number }[] = []
+  for (let i = 1; i < strip.days; i++) {
+    const day = shiftDate(strip.from, i)
+    if (day.endsWith('-01')) starts.push({ x: x(day), m: +day.slice(5, 7) - 1 })
+  }
+  return (
+    <span className="x-ovscale" aria-hidden="true">
+      <svg className="x-ovspark" viewBox={`0 0 ${SPARK_W} ${SPARK_H}`}>
+        <Band strip={strip} />
+        <path d={`M0 ${SPARK_H - 2.5}H${SPARK_W}`} stroke="var(--grey)" strokeWidth="1" />
+        <path d={strip.months} stroke="var(--grey)" strokeWidth="1" />
+      </svg>
+      {/* each month's initial in the middle of its span, so it names the stretch, not the tick */}
+      {starts.map((s, i) => {
+        const end = starts[i + 1]?.x ?? SPARK_W
+        return <i key={s.m} style={{ left: `${((s.x + end) / 2 / SPARK_W) * 100}%` }}>{t.monthsLong[s.m][0]}</i>
+      })}
+    </span>
   )
 }
