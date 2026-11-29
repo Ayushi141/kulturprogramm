@@ -43,6 +43,7 @@ kulturprogramm/
 - Cities: a setting in the header (`city-picker.tsx`), which cities' events the page shows. It is saved in
   localStorage (`kulturprogramm.cities.v1`, a list; no entry: all cities, so new cities show up). One
   predicate, `shown` in `guide.tsx`, applies cities and categories everywhere; picks always stay visible.
+  Category buttons work like shop filters: none pressed shows all; pressed ones show only themselves (`cats`).
   "In focus" (both views, so the header does not change with the view): the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
   earlier one; nothing scored left: no card. It ignores the categories but not the cities. With a note, it shows the note's start under the title
   (`teaser()`, two lines) and opens the event card with the context drawer open.

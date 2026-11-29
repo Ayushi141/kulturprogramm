@@ -82,8 +82,11 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-band{position:sticky;top:0;z-index:6;background:var(--blue);border-block:2px solid var(--ink)}
 .x-bandrow{display:flex;align-items:center;gap:16px;padding:10px 0}
 .x-band .filters button{background:var(--paper);color:var(--ink);border:1.5px solid var(--ink)}
-.x-band .filters button[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:2px 2px var(--yellow)}
-.x-band .filters button[aria-pressed=false]{color:var(--grey)}
+.x-band .filters button[aria-pressed=true],.x-cats:not([data-filtered]) button{background:var(--ink);color:var(--paper);box-shadow:2px 2px var(--yellow)}
+/* none pressed shows every category: then all buttons look dark, as pressed ones (only aria-pressed says the truth) */
+/* globals.css lightens an un-pressed button on hover: a dark one would turn light with white text, so it only lifts a bit */
+.x-band .x-cats:not([data-filtered]) button:hover{background:color-mix(in oklab,var(--ink),var(--paper) 14%)}
+.x-cats[data-filtered] button[aria-pressed=false]{color:var(--grey)}
 /* category buttons use the view toggle's type: Poster 18px, upper case */
 .x-band .filters button{font:400 18px var(--display);letter-spacing:.5px;text-transform:uppercase}
 /* room for the buttons' 2px offset shadow, which the scroll container would clip */
@@ -183,15 +186,14 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-planbtns{display:flex;gap:8px;margin-top:14px}
 .x-planbtns button{border:1px solid;padding:8px 12px}
 
-/* category swatch (context view); the filter buttons colour their icon instead (identity is never
-   colour-only: icon + label too). An unselected category's icon fades. */
+/* category swatch (overview); the filter buttons colour their icon instead (identity is never
+   colour-only: icon + label too). Once a category is pressed, the icons of the others fade. */
 .x-sw{width:11px;height:11px;border:1.5px solid var(--ink);display:inline-block;flex:none}
 .x-cats button svg{color:var(--cat)}
 /* on the dark (selected) button the darker colours (concerts, movies) need lifting: raise only
    their lightness (OKLCH), keeping hue and saturation; lighter colours stay as they are */
-.x-cats button[aria-pressed=true] svg{color:oklch(from var(--cat) max(l, .68) c h)}
-.filters button[aria-pressed=false] svg{opacity:.4}
-.filters button[aria-pressed=false]{color:var(--grey)}
+.x-cats button[aria-pressed=true] svg,.x-cats:not([data-filtered]) button svg{color:oklch(from var(--cat) max(l, .68) c h)}
+.x-cats[data-filtered] button[aria-pressed=false] svg{opacity:.4}
 
 /* event card (event-card.tsx): the same card in the timelines' popover (.x-pop, placed beside
    the clicked bar) and in the poster view's dialog (.x-carddialog, centred) */
