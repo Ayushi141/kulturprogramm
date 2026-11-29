@@ -1,10 +1,10 @@
 'use client'
-import { useContext } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react'
 import { Picture } from '@/components/picture'
 import { productions, type Item, type Production } from '@/lib/plan'
 import type { Category, Context } from '@/lib/types'
-import { dayLabel, daysBetween, dur, fmt, shiftDate, weekday } from '@/lib/time'
+import { dayLabel, daysBetween, fmt, shiftDate, weekday } from '@/lib/time'
 import { CAT } from '@/lib/colors'
 import { track } from '@/lib/track'
 import { useLang, useT } from '../i18n'
@@ -13,6 +13,8 @@ import { Souffleur } from './mascots'
 
 /** Productions in "Ganz oben" (the best by score) and in "Lohnt sich" (the next ones). The rest follows by time. */
 const TOP = 3, WORTH = 3
+/** Phones (the CSS breakpoint for phones): no "Lohnt sich", its productions join the list. */
+const PHONE = '(max-width: 700px)'
 /** Width and height of the date strip, in SVG units (it scales with the type, see `.x-ovspark`). */
 const SPARK_W = 132, SPARK_H = 12
 
@@ -40,11 +42,13 @@ type Props = {
 
 /**
  * The overview ("Übersicht"): every production of the selection, in three sections. One entry per
- * production (`productions()`), opened at its first performance.
+ * production (`productions()`), with its first performance in the selection only: its time, and a tap
+ * opens the card on it (the card's "+N" lists the others).
  *
  * - "Ganz oben": the `TOP` productions with the highest score (`Context.score`). The best one large on the
  *   left ("Der Abend", with "Tickets" and "Mein Abend"), the next two on the right.
- * - "Lohnt sich": the next `WORTH` by score, as cards in a row.
+ * - "Lohnt sich": the next `WORTH` by score, as cards in a row. Not on phones (`PHONE`): there these
+ *   productions are in the list, so the page stays short and nothing is lost.
  * - "Auch heute" (or "morgen", the weekday): all others in time order, as a list. Later: one such list per
  *   month of the next performance, headed "Dezember 2026".
  *
@@ -62,6 +66,8 @@ type Props = {
  */
 export function Overview(p: Props) {
   const t = useT(), lang = useLang()
+  const phone = usePhone()
+  // one entry per production, at its first performance in the selection (the card has the others)
   const prods = productions(p.items)
   const scoreOf = (pr: Production) => p.contexts[pr.dates[0].ev.productionId]?.score ?? null
   const byTime = (a: Production, b: Production) =>
@@ -69,7 +75,7 @@ export function Overview(p: Props) {
   // one place per production: a production on two stages is two entries, only the first can rank
   const ranked: Production[] = [], seen = new Set<string>()
   for (const pr of prods.filter(pr => scoreOf(pr) !== null).sort((a, b) => scoreOf(b)! - scoreOf(a)! || byTime(a, b))) {
-    if (ranked.length === TOP + WORTH) break
+    if (ranked.length === TOP + (phone ? 0 : WORTH)) break
     if (!seen.has(pr.dates[0].ev.productionId)) { ranked.push(pr); seen.add(pr.dates[0].ev.productionId) }
   }
   const top = ranked.slice(0, TOP), worth = ranked.slice(TOP)
@@ -136,11 +142,12 @@ function useFacts(pr: Production, mode: 'day' | 'later') {
   // the place without repeats: a venue named like its city ("Schauspiel Köln") does not repeat the city
   const { name, city } = pr.venue
   const place = name.includes(city) ? name : `${name}, ${city}`
-  // every start on the shown day (cinemas play a film several times a day); later dates are in the card
-  const times = pr.dates.filter(d => d.day === it.day).map(d => fmt(d.s)).join(' · ')
+  // the first performance only, start–end as one field ("15:00–16:55"; only the start when the venue announced
+  // no end). Later screenings of the day and later dates are in the card.
+  const times = it.endKnown ? `${fmt(it.s)}–${fmt(it.e)}` : fmt(it.s)
   // later: the date first, the day strip does not say it
   const when = mode === 'later' ? `${t.wd[weekday(it.day)]} ${dayLabel(it.day)} · ${times}` : times
-  return { it, place, times, when, length: it.endKnown ? dur(it.e - it.s) : null }
+  return { it, place, times, when }
 }
 
 /** `lead`: the first place; `side`: places 2 and 3; `worth`: "Lohnt sich". */
@@ -157,13 +164,13 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
   onToggle: (id: string) => void; onOpen: (it: Item, open?: Drawer) => void
 }) {
   const t = useT(), lang = useLang()
-  const { it, place, times, when, length } = useFacts(pr, mode)
+  const { it, place, times, when } = useFacts(pr, mode)
   const note = context?.[lang]
   const picked = pr.dates.find(d => planIds.has(d.id))
   const tag = t.cat[it.category].tag
   const kicker = size === 'lead' ? `${t.wdl[weekday(it.day)]}, ${dayLabel(it.day)} · ${times} · ${place}`
     : size === 'side' ? `★ ${tag} · ${when} · ${place}`
-    : `${when}${length ? ` · ${length}` : ''} · ${place}`
+    : `${when} · ${place}`  // "Lohnt sich": its category is on the tag over the poster
   return (
     <article className={`x-oventry x-ov-${size}${picked ? ' x-planned' : ''}`} style={{ '--cat': CAT[it.category].color } as React.CSSProperties}>
       <div className="x-ovimg">
@@ -197,7 +204,7 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
 }
 
 /**
- * An entry of the list: a small poster, time and category, title, place, three lines of the note and
+ * An entry of the list: a small poster, category and start–end, title, place, three lines of the note and
  * "Weiterlesen". The cover button (invisible without a note) makes the whole row open the event card, with
  * the note's drawer open when there is a note. An arrow at the right edge marks the row as tappable.
  */
@@ -208,7 +215,7 @@ function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 
     <article className="x-ovrow" style={{ '--cat': CAT[it.category].color } as React.CSSProperties}>
       <div className="x-ovposter x-ovthumb"><Picture image={it.ev.image} category={it.category} seed={it.ev.title} lazy /></div>
       <div className="x-ovrt">
-        <small>{when} · {t.cat[it.category].tag}</small>
+        <small>{t.cat[it.category].tag} · {when}</small>
         <h3>{pr.title}</h3>
         <p className="x-ovplace">{place}</p>
         <Dates pr={pr} strip={strip} />
@@ -218,7 +225,7 @@ function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 
           {note && t.ovReadOn}
         </button>
       </div>
-      {/* the tap cue: one arrow at the right edge of every row, the same column down the list */}
+      {/* the tap cue: an arrow at the right edge of every row, the same column down the list */}
       <span className="x-ovgo x-ovrowgo" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
     </article>
   )
@@ -283,3 +290,15 @@ function Band({ strip }: { strip: Strip }) {
   return <rect x={x0} y={0} width={Math.max(2, x1 - x0)} height={SPARK_H - 2.5} fill="var(--red)" opacity=".16" />
 }
 
+
+/** True on a phone-wide screen (`PHONE`); follows the window when it changes (a turned phone, a resized window). */
+function usePhone() {
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && matchMedia(PHONE).matches)
+  useEffect(() => {
+    const m = matchMedia(PHONE), on = () => setPhone(m.matches)
+    on()
+    m.addEventListener('change', on)
+    return () => m.removeEventListener('change', on)
+  }, [])
+  return phone
+}

@@ -43,26 +43,27 @@ kulturprogramm/
 - Cities: a setting in the header (`city-picker.tsx`), which cities' events the page shows. It is saved in
   localStorage (`kulturprogramm.cities.v1`, a list; no entry: all cities, so new cities show up). One
   predicate, `shown` in `guide.tsx`, applies cities and categories everywhere; picks always stay visible.
-  "In focus" (timeline view only): the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
+  "In focus" (both views, so the header does not change with the view): the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
   earlier one; nothing scored left: no card. It ignores the categories but not the cities. With a note, it shows the note's start under the title
   (`teaser()`, two lines) and opens the event card with the context drawer open.
 - Event card: "+N" opens a drawer of the production's dates (`CardContext`, `guide.tsx`), a 14-day or 7-month grid, then rows; a tap switches the card in place.
   "Kontext" (looked-up productions only) opens the note as a whispered speech bubble: its narrator
   speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Phones: both drawers are sheets at the bottom of the screen.
+  The photo shows the whole poster (portrait 1 : √2, at most 62 % of the screen height).
   "Teilen" shares `/e/<id>` (`components/share-page.tsx`) and warms its preview `/e/<id>/preview.jpg`
   (`lib/og-image.tsx`: JPEG, photos via sharp, last 300 kept in memory).
-- Context cards (`context-cards.tsx`): small cards above the day strip (timeline view only), one card per
+- Context cards (`context-cards.tsx`): small cards above the day strip (both views), one card per
   production of the reading view's list (title + the note's first sentences, `teaser()`), by score (`byScore()`: the best,
   then the best of another category, then the rest; no score: last; at most 20, `MAX_CARDS`; never the production "In focus", which is already on the page); when that list has no note (late in the day), the next day with notes, as "In focus" (`cardItems` in
   `guide.tsx`; dates in the kicker, a head line says so). A tap opens the event card with the context drawer open. A scroll-snap row: swipe, mouse drag or arrows; after 6 s without input it moves on by one card.
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
 - "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
-  entry per production (`productions()`), in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
-  Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row),
+  entry per production (`productions()`) at its first performance (time: that one only); in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
+  Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row; not on phones, there they join the list),
   "Auch heute" (or "morgen", the weekday; "later": one section per month, "Dezember 2026"): the rest and the unscored,
   by time, a two-column list). The first two show the whole note; the list cuts it to three lines plus "Weiterlesen", and opens the card on
-  "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab in each card's
-  corner, an arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
+  "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab (yellow, black
+  arrow) in each card's corner, a grey arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
   portrait DIN A 1 : √2 (`.x-ovposter`; most productions have film posters), others cut from the centre. NEU:
   `imported_at` under 7 days old. Umami event `overview-open`. Date strip on every entry (`Dates`): each upcoming
   performance as a tick on one axis for all entries (today to the horizon), one `<path>` per mark style; a faint red

@@ -192,9 +192,12 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
 
   let hint: React.ReactNode = null
   if (now && day) {
-    hint = isLater
-      ? <>{laterPicks.length > 0 && <><b>{t.saved(laterPicks.length)}</b> </>}{view === 'timeline' ? t.hintSeasonTimeline : t.hintOverviewLater}</>
-      : <>{plan.length > 0 && <><b>{t.inEvening(plan.length)}</b> </>}{view === 'timeline' ? t.hintTimeline : t.hintOverview}</>
+    // the count of picks, then (timeline only) what to do; the overview explains itself, its cards carry the tap cues
+    const picked = isLater ? laterPicks.length : plan.length
+    const badge = picked > 0 && <b>{isLater ? t.saved(picked) : t.inEvening(picked)}</b>
+    hint = view === 'timeline'
+      ? <>{badge}{badge && ' '}{isLater ? t.hintSeasonTimeline : t.hintTimeline}</>
+      : badge || null
   }
   // the event card relates an event to the picks of its own day
   const relationOf = (it: Item) => {
@@ -230,8 +233,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
                 ? <h1>{t.laterHead(dayLabel(laterFrom), dayLabel(laterTo))}<br /><em>{laterPool.length ? t.showsAhead(laterPool.length) : t.nothingAnnounced}</em></h1>
                 : <h1>{t.dateline(nowMin !== null ? t.today : t.wdl[weekday(day)].toUpperCase(), dayLabel(day))}<br />
                     <em>{ahead.length ? (nowMin !== null ? t.toCome : t.on)(ahead.length) : t.nothingOn}</em></h1>}
-              {/* the overview ranks by score itself: its first place is "In focus" */}
-              {focus && view === 'timeline' && (
+              {/* in both views: the header stays the same, so the page does not jump when the view changes */}
+              {focus && (
                 <button className="feature x-focus" data-note={focusNote ? '' : undefined} onClick={() => setDetail(focus, focusNote ? 'context' : undefined)} aria-label={t.detailsFor(focus.ev.title)}>
                   <Picture image={focus.ev.image} category={focus.category} seed={focus.ev.title} key={focus.id} />
                   <span className="featuretop">{t.inFocus} / {t.cat[focus.category].tag}</span>
@@ -245,8 +248,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
                 </button>
               )}
             </div>
-            {/* the context notes of the selected day as small cards, above the day strip (the overview shows them on the page) */}
-            {view === 'timeline' && <ContextCards items={cardItems} day={day} next={cardsNext} contexts={programme.contexts ?? {}} onOpen={it => setDetail(it, 'context')} />}
+            {/* the context notes of the selected day as small cards, above the day strip (both views, as "In focus") */}
+            <ContextCards items={cardItems} day={day} next={cardsNext} contexts={programme.contexts ?? {}} onOpen={it => setDetail(it, 'context')} />
             <DayStrip days={days} selected={day} win={win} onSelect={setDay} countOf={countOf} itemsOf={d => (byDay.get(d) ?? []).filter(shown)}
               later={{ key: LATER, until: laterTo, count: laterPool.length, weekly: laterWeekly }} />
             <span className="x-colorbar" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
@@ -272,8 +275,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
 
         <section className="directory" id="guide">
           {programme.demo && <p className="x-demo">{t.demo}</p>}
-          {/* the hint line: what to do here, and in the overview in which order it shows the productions */}
-          <p className="x-hint">{hint}</p>
+          {/* the hint line: the count of picks, and on the timeline what to do there; the overview shows it only with picks */}
+          {hint && <p className="x-hint">{hint}</p>}
           {programme.updatedAt && <p className="x-updated">{t.updated(stamp(new Date(programme.updatedAt)))}</p>}
 
           {view === 'overview' ? (
