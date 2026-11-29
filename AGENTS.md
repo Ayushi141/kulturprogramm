@@ -231,6 +231,10 @@ Parallel's extract API; budget `MAX_SEARCHES`, `MAX_FETCHES`, also told to the m
 OpenRouter key into `/etc/kulturprogramm/openrouter_api_key`. Try it: `docker compose run --rm
 --build enricher python main.py --dry-run --limit 5`. Run: `docker compose up -d --build enricher`
 (30 every 6 hours, sent at once; `ENRICH_PARALLEL`). Look up again: `UPDATE productions SET enriched_at = NULL WHERE …`.
+Score only (`--rescore`): one pass over the productions with upcoming dates, `enriched_at` set and `score` NULL
+(looked up before the score existed). It sends the facts and the earlier note, not the venue page (`RESCORE_SYSTEM`,
+budget `RESCORE_SEARCHES`, `RESCORE_FETCHES`), writes only `score`, then stops. Both prompts hold the same scale
+(`SCORE_RULES`). Run: `docker compose run --rm --build enricher python main.py --rescore`.
 
 pgAdmin (database admin in the browser) listens only on the server, `127.0.0.1:5050`; never publish
 it (it has had remote-code-execution bugs for logged-in users). Once: `sudo install -o 5050 -g 5050
