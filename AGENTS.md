@@ -57,13 +57,13 @@ kulturprogramm/
   `guide.tsx`; dates in the kicker, a head line says so). A tap opens the event card with the context drawer open. A scroll-snap row: swipe, mouse drag or arrows; after 6 s without input it moves on by one card.
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
 - "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
-  entry per production (`productions()`) with image, start times, place, date strip and note. Order: the 3 best by
-  `score` on top (1 large left, 2 and 3 right; the score is not shown), then the rest by time (a day: one grid;
-  "later": by month). The image box has a fixed height and the image's shape (`Event.imageRatio` from
-  `images.width`/`height`; not measured: `RATIO_GUESS`), so portrait posters and landscape photos show whole. Date
-  strip: every upcoming performance as a tick on one axis (today to the horizon) for all entries. A tap anywhere
-  opens the event card (place 1 shows the whole note; the others cut it and open the card on "Kontext").
-  NEU: `imported_at` under 7 days old. Umami event `overview-open`.
+  card per production (`productions()`): image, kicker (category, start times of the day, place), title, note. Order:
+  the 3 best by `score` on top ("Der Abend" large left, 2 and 3 right with ★; the score is not shown), then the rest
+  by time (a day: one grid; "later": by month). Every card shows its image whole in its own shape
+  (`Event.imageRatio` from `images.width`/`height`; not measured: `RATIO_GUESS`): the lead in a band over the text
+  (a portrait poster on a halftone), the others at the left with a fixed height. A tap anywhere opens the event card
+  (the lead shows the whole note plus "Tickets" and "Mein Abend"; the others cut it, "Weiterlesen" opens the card on
+  "Kontext"). NEU: `imported_at` under 7 days old. Umami event `overview-open`.
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site
@@ -292,11 +292,13 @@ These rules are for every task. Each chat starts without memory of earlier chats
   its space, use your own attribute (as `data-off` in `event-card.tsx`) with `visibility: hidden`.
 - CSS trap: in a flex row, each text piece between elements (`{a} · {b}`) is its own flex item and
   wraps by itself. Put the text into one `<span>`.
+- CSS trap: `globals.css` sets `filter` on `button:hover`. A filter makes the element the containing block of its
+  absolute children, so a button whose `::after` covers a card (`.x-ovopen`) needs `filter: none` on hover.
 - `npx tsc` before the first `pnpm dev` fails with "Cannot find name 'RouteContext'": Next.js
   generates that type. Start `pnpm dev` once (or run `npx next typegen`), then run `tsc`.
 - Screenshot scripts: the demo programme uses real times, so late in the day "today" can be empty.
   Select a later day (`.x-day` buttons) before you pick events. Overview entries: click `.x-ovopen` (the card) or
-  `.x-ovsave` (the bookmark).
+  `.x-ovbtn` (the lead's buttons).
 
 ### After a merge
 

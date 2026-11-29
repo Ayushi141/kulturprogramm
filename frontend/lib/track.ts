@@ -7,7 +7,7 @@ import type { Item } from './plan'
  * - `card-*`: a button on the event card.
  * - `hint-*`: the one-time tap hint on touch screens (`tap-hint.tsx`); `hint-dismiss` with `via`.
  * - `kontext-card`: a context card above the day strip opens the event card (`context-cards.tsx`).
- * - `overview-open`: an entry of the overview opens the event card (`overview.tsx`); `place`: 1–3 or `list`.
+ * - `overview-open`: an entry of the overview opens the event card (`overview.tsx`); `place`: `lead`, `side` or `row`.
  */
 export type TrackEvent =
   | 'bar-open'

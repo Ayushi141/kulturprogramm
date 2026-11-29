@@ -51,7 +51,7 @@ tracker is not loaded (Do Not Track, an ad blocker), `track()` does nothing.
 | `card-share` | "Teilen" | – |
 | `card-close` | The ✕ button. Escape and a click outside the card are not counted. | – |
 | `kontext-card` | A context card above the day strip opens the event card. The card opens with its "Kontext" drawer already open, so this click sends no `card-kontext`. | – |
-| `overview-open` | An entry of the "Übersicht" opens the event card. Places 2, 3 and the list open it with the "Kontext" drawer open when the entry has a note (no `card-kontext` then). | `place`: `1`, `2`, `3` or `list` |
+| `overview-open` | An entry of the "Übersicht" opens the event card. All but the lead open it with the "Kontext" drawer open when the entry has a note (no `card-kontext` then). The lead's "Tickets" sends `card-tickets`. | `place`: `lead` (first place), `side` (2 and 3) or `row` (the list) |
 | `hint-shown` | The one-time tap hint shows on a touch screen (once per page view) | – |
 | `hint-dismiss` | The tap hint closes for good | `via`: `button` ("Alles klar") or `bar` (a tap on any bar) |
 
