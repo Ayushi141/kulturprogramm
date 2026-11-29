@@ -56,7 +56,11 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
 
   const [now, setNow] = useState<Now | null>(null) // client only: avoids a server/client clock mismatch
   const [day, setDay] = useState('')
-  const [cats, setCats] = useState<Set<Category>>(new Set(CATEGORIES))
+  /**
+   * The pressed category buttons, as filters in a shop: none pressed shows every category; pressing one shows only
+   * it, a second adds it, pressing a pressed one takes it away. Releasing the last one shows everything again.
+   */
+  const [cats, setCats] = useState<Set<Category>>(new Set())
   /** Every city in the programme, in timeline order (getProgramme() sorts the venues by city). */
   const allCities = useMemo(() => [...new Set(programme.venues.map(v => v.city))], [programme.venues])
   const [cities, setCities] = useState<Set<string>>(() => new Set(allCities))
@@ -129,7 +133,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const flipCat = (c: Category) => setCats(cs => {
     const next = new Set(cs)
     if (next.has(c)) next.delete(c); else next.add(c)
-    return next.size ? next : cs // at least one category stays on
+    return next
   })
   const flipCity = (c: string) => setCities(cs => {
     const next = new Set(cs)
@@ -143,7 +147,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const isLater = day === LATER
   const nowMin = now && day === now.day ? now.min : null
   /** What the programme shows: the chosen categories in the chosen cities. Picks always stay visible. */
-  const shown = (it: Item) => cats.has(it.category) && cities.has(it.venue.city)
+  const shown = (it: Item) => (cats.size === 0 || cats.has(it.category)) && cities.has(it.venue.city)
   /** Picked items of one day, in time order. */
   const planFor = (d: string) => (plans[d] ?? []).map(id => itemById.get(id)).filter((i): i is Item => !!i && i.day === d).sort(byStart)
   /* the "later" range: everything after the strip, up to the horizon */
@@ -272,7 +276,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
         {/* sticky control bar: stays in reach while you scroll the programme */}
         <div className="x-band">
           <div className="x-wrap x-bandrow">
-            <div className="filters x-cats" aria-label={t.categoriesGroup}>
+            {/* data-filtered: some are pressed, so the others grey out; with none pressed all look alike (all show) */}
+            <div className="filters x-cats" aria-label={t.categoriesGroup} data-filtered={cats.size > 0 || undefined}>
               {CATEGORIES.map(c => {
                 const Icon = ICONS[c]
                 return <button key={c} aria-pressed={cats.has(c)} onClick={() => flipCat(c)} style={{ '--cat': CAT[c].color } as React.CSSProperties}><Icon size={17} strokeWidth={2.25} />{t.cat[c].label}</button>
