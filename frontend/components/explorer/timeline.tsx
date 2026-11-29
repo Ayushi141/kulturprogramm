@@ -444,10 +444,7 @@ export function Timeline(p: TimelineProps) {
                 onClick={e => { setTip(null); dismissHint('bar', it); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
                 {open ? (
                   <g clipPath={`url(#${uid}plot)`}>
-                    {/* the shadow: red under a pick, else a small ink one, as under the site's buttons (`.x-barshadow`) */}
-                    {planned
-                      ? <path d={wedge(x0, open.xm, open.xe, y, BAR)} transform="translate(4,4)" fill={RED} />
-                      : <path className="x-barshadow" d={wedge(x0, open.xm, open.xe, y, BAR)} fill={INK} />}
+                    {planned && <path d={wedge(x0, open.xm, open.xe, y, BAR)} transform="translate(4,4)" fill={RED} />}
                     {/* hit area: the gaps between dots still belong to the bar */}
                     <rect x={x0} y={y} width={w} height={BAR} fill="transparent" />
                     {open.fill && <>
@@ -461,9 +458,7 @@ export function Timeline(p: TimelineProps) {
                     {open.dots && <path d={open.dots} fill={INK} />}
                   </g>
                 ) : <>
-                  {planned
-                    ? <rect x={x0 + 4} y={y + 4} width={w} height={BAR} fill={RED} />
-                    : <rect className="x-barshadow" x={x0} y={y} width={w} height={BAR} fill={INK} />}
+                  {planned && <rect x={x0 + 4} y={y + 4} width={w} height={BAR} fill={RED} />}
                   <rect x={x0} y={y} width={w} height={BAR} fill={cat.color} stroke={INK} strokeWidth={sw} />
                 </>}
                 {it.s < A && <text x={x0 + 4} y={y + 17} {...T.label} fill={cat.ink}>‹</text>}
