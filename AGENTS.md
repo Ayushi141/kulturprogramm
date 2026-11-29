@@ -235,8 +235,9 @@ Score only (`--rescore`): one pass over the productions with upcoming dates, `en
 (looked up before the score existed). It sends the facts and the earlier note, not the venue page (`RESCORE_SYSTEM`,
 budget `RESCORE_SEARCHES`, `RESCORE_FETCHES`), writes only `score`, then stops. Both prompts hold the same scale
 (`SCORE_RULES`). Run: `docker compose run --rm --build enricher python main.py --rescore`.
-The scale is the owner's taste: the rank of the people at the centre sets the band, the work and its prizes
-(ranked strong, middle, weak) move the number in the band; anchors per category with names from his calibration;
+The scale is the owner's taste: the stronger of the people's rank and the work's rank sets the band (on stage the
+work with its source; in film the film itself, so cult classics rank high), prizes (strong, middle, weak) move the
+number in the band; formats made for children 0–24 everywhere; anchors per category with names from his calibration;
 a concert about 10 points below film and stage at the same rank. After a change: `UPDATE productions SET score = NULL`, then `--rescore`.
 
 pgAdmin (database admin in the browser) listens only on the server, `127.0.0.1:5050`; never publish

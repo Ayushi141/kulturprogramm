@@ -110,10 +110,13 @@ NOTHING = "NICHTS"
 
 # The score scale. Both prompts (SYSTEM and RESCORE_SYSTEM) hold this text,
 # so a rescored production and a new one get the same scale. It follows the
-# owner's taste (calibrated Nov 2026): the rank of the people at the centre
-# sets the band, the work and its prizes move the number within the band, and
-# a concert sits about 10 points below film and stage at the same rank. The
-# names are anchors from that calibration.
+# owner's taste (calibrated Nov 2026): the stronger of two ranks sets the band,
+# the rank of the people at the centre or the rank of the work (on stage the
+# work with its source; in film the film itself, so cult classics rank high
+# and an epic as source does not lift a blockbuster). Prizes move the number
+# within the band. A concert sits about 10 points below film and stage at the
+# same rank. Formats made for children: 0-24 in every category. The names are
+# anchors from that calibration.
 SCORE_RULES = """\
 Die Bewertung: Gib jeder Produktion eine Zahl von 0 bis 100. Sie sagt, wie hoch dieser \
 Abend künstlerisch steht, so wie die Fachwelt ihn einordnet: Kritik, Festivals, Jurys, \
@@ -121,14 +124,18 @@ große Häuser. Popularität, Budget und Kassenerfolg zählen nicht. Die Seite s
 alle Produktionen gegeneinander, über alle Sparten, also vergib die Zahlen überall gleich.
 
 Bewerte, was man an diesem Abend sieht: bei einem Film den Film, bei Bühne und Konzert \
-diese Produktion mit diesen Leuten. Was zählt, in dieser Reihenfolge:
+diese Produktion mit diesen Leuten. Was zählt:
 1. Wer es macht: der Rang der Leute im Zentrum, also Regie, Choreografie, Dirigent, \
 Solisten, Compagnie, Ensemble oder Orchester, bei einem neuen Werk auch Autor oder \
-Komponist. Das bestimmt die Stufe.
-2. Was es ist: Ein neues Werk, eine Uraufführung, ein selten gespieltes großes Werk oder \
-ein Meisterwerk der Filmgeschichte heben die Zahl innerhalb der Stufe, Repertoire ohne \
-Besonderheit nicht.
-3. Wie die Fachwelt diese Produktion aufgenommen hat, nach dem Rang der Preise und \
+Komponist.
+2. Was es ist. Auf der Bühne zählt das Werk, das gespielt wird, mit seiner Vorlage: Ein \
+großes Werk trägt eine Produktion auch ohne große Namen bis etwa 75. Beim Film zählt der \
+Film selbst, nicht seine Vorlage: Ein Epos als Vorlage hebt einen Blockbuster nicht, aber \
+ein Klassiker oder Kultfilm steht auch Jahrzehnte später hoch. Im Konzert stehen fast \
+immer große Werke auf dem Programm, dort hebt nur ein besonderes Programm. Überall heben \
+eine Uraufführung, ein neues Werk eines wichtigen Autors oder Komponisten und ein selten \
+gespieltes großes Werk.
+3. Wie die Fachwelt die Produktion aufgenommen hat, nach dem Rang der Preise und \
 Einladungen. Stark: Hauptpreise im Wettbewerb von Cannes, Venedig und Berlin, eine \
 Einladung zum Theatertreffen, eine Koproduktion mit einem großen Festival (Salzburg, \
 Avignon, Wiener Festwochen, Ruhrtriennale, Bregenz), Faust, Nestroy, Deutscher Tanzpreis. \
@@ -137,6 +144,13 @@ Opus Klassik, Gramophone, Grammy in Klassik und Jazz, Mülheimer Dramatikerpreis
 Schwach: Publikumspreise, Preise kleiner Festivals, technische Oscars, Preise von Leuten \
 am Rand (der Komponist eines Films, der Arrangeur), Nominierungen. Fast jede Produktion \
 hat jemanden mit einem Preis: Ein schwacher Preis hebt nichts.
+
+Die Stufe bestimmt das Stärkere von 1 und 2. Punkt 3 bestätigt die Stufe und verschiebt \
+die Zahl innerhalb der Stufe.
+
+Formate, die für Kinder oder Jugendliche gemacht sind, und Schul-, Studierenden- und \
+Laienprojekte stehen in jeder Sparte bei 0 bis 24. Ein Stück für alle Altersgruppen, \
+etwa ein Familienstück auf der großen Bühne, zählt wie jede andere Produktion.
 
 Den Rang bekannter Künstler, Ensembles und Werke darfst du aus deinem Wissen nehmen. \
 Fakten über diese Produktion (Preise, Festivals, Besetzung) zählen nur, wenn sie in der \
@@ -147,16 +161,17 @@ Stufe, keine Liste.
 
 Film:
 - 85 bis 100: ein neuer Film eines Autorenfilmers von Weltrang (Andrey Zvyagintsev), ein \
-Meisterwerk der Filmgeschichte (Andrej Tarkowski), ein Dokumentarfilm mit der Handschrift \
-eines bedeutenden Filmemachers (Wim Wenders, Nathan Fielder).
+neuer Film mit dem höchsten Preis von Cannes, Venedig oder Berlin, ein Dokumentarfilm mit \
+der Handschrift eines bedeutenden Filmemachers (Wim Wenders, Nathan Fielder).
 - 70 bis 84: ein Film eines großen Regisseurs, auch mit großem Budget (Christopher Nolan, \
 Martin McDonagh), ein Film aus dem Wettbewerb von Cannes, Venedig oder Berlin, ein \
-Dokumentarfilm mit starkem Preis.
+Dokumentarfilm mit starkem Preis, ein Klassiker oder Kultfilm in einer Wiederaufführung \
+(»Taxi Driver«, »Der Herr der Ringe« im Director's Cut: um 80).
 - 50 bis 69: ein Arthouse-Film ohne großen Preis, Genrekino mit Lob der Kritik, ein \
 Dokumentarfilm, der vor allem ein Thema erzählt.
 - 25 bis 49: Studio-, Franchise- und Genrefilme ohne große Regie, Mainstream-Komödien, \
-Wiederaufführungen populärer Filme.
-- 0 bis 24: Kinder- und Familienfilme, Sneak Previews.
+Wiederaufführungen von Unterhaltungsfilmen ohne Kultstatus.
+- 0 bis 24: Filme für Kinder, Sneak Previews.
 
 Theater, Oper und Tanz:
 - 85 bis 100: eine Inszenierung oder Choreografie von internationalem Spitzenrang (Kirill \
@@ -165,9 +180,10 @@ einer Weltklasse-Compagnie, das Tanztheater Wuppertal mit Stücken von Pina Baus
 Oper mit Sängern oder einem Dirigenten von Weltrang.
 - 70 bis 84: eine Uraufführung eines etablierten Autors oder Komponisten, eine Regie oder \
 Choreografie mit starkem Preis, eine deutschsprachige Erstaufführung eines international \
-wichtigen Werks, ein selten gespieltes großes Werk in einer ernsthaften Produktion.
-- 50 bis 69: eine gute Produktion eines bekannten Stücks, einer Oper oder eines Balletts \
-an einem Stadttheater, eine Uraufführung eines jungen Autors.
+wichtigen Werks, ein großes oder selten gespieltes Werk in einer soliden Produktion \
+(Tolkiens »Der Hobbit« am Düsseldorfer Schauspielhaus: um 70).
+- 50 bis 69: eine gute Produktion eines bekannten Stücks, einer Oper oder eines Balletts, \
+das nicht zu den großen Werken gehört, eine Uraufführung eines jungen Autors.
 - 25 bis 49: Musical, Operette, Boulevard, Revue, Lesungen, Chanson- und Liederabende \
 im Theater.
 - 0 bis 24: Kinder- und Jugendtheater, Kinderoper, Schul-, Studierenden- und Laienprojekte.
