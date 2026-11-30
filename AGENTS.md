@@ -36,7 +36,7 @@ kulturprogramm/
   as one hit area (`data-lane`) and one `<path>` per mark style, never elements per performance (thousands made each
   click slow); `hitAt()` finds the performance from the pointer's x. The lists it gets are cached (`useMemo` in
   `guide.tsx`): a new array on each render makes it lay out again. Picks are saved under the day of
-  each performance; "Mein Abend" (`plan-panel.tsx`) lists all of them from today on, by day, each as a
+  each performance; "Merkzettel" (`plan-panel.tsx`) lists all of them from today on, by day, each as a
   short event card (title: the full card, "+N": the card with its dates drawer open).
   Touch screens get a one-time tap hint (`tap-hint.tsx`) under the top bar in view with a note (else the top bar); "Alles klar" or any bar
   tap closes it for good (localStorage `kulturprogramm.hint.v1`).
@@ -63,7 +63,7 @@ kulturprogramm/
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
 - "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
   entry per production (`productions()`) at its first performance (time: that one only); in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
-  Abend" large left with "Tickets" and "Mein Abend", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row; not on phones, there they join the list),
+  Abend" large left with "Tickets" and "Merkzettel", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row; not on phones, there they join the list),
   "Auch heute" (or "morgen", the weekday; "later": one section per month, "Dezember 2026"): the rest and the unscored,
   by time, a two-column list). The first two show the whole note; the list cuts it to three lines plus "Weiterlesen", and opens the card on
   "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab (yellow, black
@@ -165,7 +165,7 @@ with good taste say it like this, out loud?
 
 - Spoken German, not office German: „nichts los", not „läuft nichts mehr"; „Probier's", „Verschieb"
   are fine. Verbs, not nouns. Flat and correct is not enough: a line may have attitude or a joke.
-- Concrete: an instruction says where and how („Mit dem Lesezeichen landet sie in ‚Mein Abend'").
+- Concrete: an instruction says where and how („Mit dem Lesezeichen landet sie in ‚Merkzettel'").
 - One word per thing, one verb per action, everywhere.
 - Address the reader as "du". English is its own idiomatic text with the same attitude, never a
   word-for-word translation.

@@ -236,7 +236,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     const it = itemById.get(id)
     if (it) setPlans(ps => ({ ...ps, [it.day]: toggle(planFor(it.day).map(i => i.id), id) }))
   }
-  /** "Mein Abend": every saved performance from today on, in date and time order, whatever day is selected. */
+  /** "Merkzettel": every saved performance from today on, in date and time order, whatever day is selected. */
   const picks = Object.keys(plans).sort().flatMap(planFor)
   const showPicks = () => document.getElementById('my-evening')?.scrollIntoView({ behavior: 'smooth' })
 
@@ -353,7 +353,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
       </>}
       <SiteFooter lang={lang} />
 
-      {/* the event card of the overview, "In focus", the context cards and "Mein Abend"; the timelines show the same card in a popover */}
+      {/* the event card of the overview, "In focus", the context cards and "Merkzettel"; the timelines show the same card in a popover */}
       <dialog ref={dialog} className="x-carddialog" aria-label={detail?.it.ev.title || t.details} onCancel={() => setDetail(null)} onClick={e => { if (e.target === dialog.current) setDetail(null) }}>
         {detail && <EventCard key={detail.it.id} it={detail.it} open={detail.open} onToggle={id => { onToggle(id); setDetail(null) }} onClose={() => setDetail(null)} />}
       </dialog>

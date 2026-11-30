@@ -64,7 +64,7 @@ export type TimelineProps = {
 /** One line that says how an item relates to the picks of its day, or null if there is nothing to say. */
 export function relation(it: Item, plan: Item[], planIds: Set<string>, nowMin: number | null, t: Dict): { text: string; strong: boolean } | null {
   const overlap = overlapText(it, clashes(it, plan), t)
-  if (planIds.has(it.id)) return { text: overlap ? `${t.inYourEvening} · ${overlap}` : t.inYourEvening, strong: true }
+  if (planIds.has(it.id)) return { text: overlap ? `${t.onYourList} · ${overlap}` : t.onYourList, strong: true }
   // say only what is sure: an unannounced end may or may not have passed
   if (!upcoming(it, nowMin)) return { text: it.endKnown && nowMin !== null && nowMin >= it.e ? t.alreadyOver : t.startedAt(fmt(it.s)), strong: false }
   if (overlap) return { text: t.clashWithPlan(overlap), strong: false }
