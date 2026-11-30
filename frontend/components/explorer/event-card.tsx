@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, Check, Share, X } from 'lucide-react'
 import { spanLabel, type Item } from '@/lib/plan'
 import { dayLabel, fmt, shiftDate, weekday } from '@/lib/time'
@@ -44,6 +44,21 @@ const CAL_MONTHS = 7
  * fewer dates in total needs all of them in the day grid.
  */
 const MIN_IN_DAYS = 3
+/** Screens up to this width (phones) open a drawer inside the card; wider ones beside or over it. Same as explorer.css. */
+const IN_CARD = '(max-width: 700px)'
+
+/** True on screens that open the drawers inside the card (`IN_CARD`); follows changes, such as a phone turned on its side. */
+function useInCard() {
+  const [inCard, setInCard] = useState(false)
+  useEffect(() => {
+    const mq = matchMedia(IN_CARD)
+    const update = () => setInCard(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
+  return inCard
+}
 
 /**
  * The detail card of one event, the same everywhere: the timelines show it in a popover beside
@@ -76,6 +91,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
     if (drawer !== d) track(d === 'dates' ? 'card-dates' : 'card-kontext', shown)
     setDrawer(open => open === d ? null : d)
   }
+  const inCard = useInCard()
   const anchor = over(it) ? (all.find(d => !over(d))?.day ?? it.day) : it.day
   const [copied, setCopied] = useState(false)
   /** Phones open their share menu; elsewhere the link is copied. */
@@ -110,12 +126,51 @@ export function EventCard({ it, onToggle, onClose, open }: {
     })
     return () => cancelAnimationFrame(id)
   }, [drawer])
+  /** The open drawer's content, the same inside the card (phones) and beside it. */
+  const body = drawer === 'dates' && data && others.length > 0
+    ? { label: t.otherDates, close: t.closeDates, content: <OtherDates shown={shown} all={all} anchor={anchor} over={over} onShow={setShown} /> }
+    : drawer === 'context' && context
+      ? { label: t.context, close: t.closeContext, content: <ContextNote context={context} category={shown.category} productionId={shown.ev.productionId} /> }
+      : null
+
+  // Phones: a drawer opens inside the card, between the details and the buttons, which stay at the card's bottom edge
+  // (sticky, explorer.css). The card then scrolls to its kicker line: the details and the drawer come into view, the
+  // poster is one scroll up. The first time without animation (the card opens on a drawer), later smoothly.
+  const card = useRef<HTMLDivElement>(null), kicker = useRef<HTMLElement>(null)
+  const inset = useRef<HTMLElement>(null), btns = useRef<HTMLDivElement>(null)
+  const scrolled = useRef(false)
+  useEffect(() => {
+    if (!inCard || !drawer) return
+    const id = requestAnimationFrame(() => {
+      const c = card.current, k = kicker.current
+      if (!c || !k) return
+      const smooth = scrolled.current && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      c.scrollTo({ top: k.offsetTop - 13, behavior: smooth ? 'smooth' : 'instant' })
+      scrolled.current = true
+    })
+    return () => cancelAnimationFrame(id)
+  }, [inCard, drawer])
+  /**
+   * The perforation's two notches (explorer.css, `--cut`): a mask on the card cuts a half circle at each end of the
+   * drawer's dashed top line. The line moves when the card scrolls, so this runs after each render and on each scroll.
+   * A line out of view (above the card, or behind the buttons) gets no notches.
+   */
+  const placeCut = () => {
+    const c = card.current, i = inset.current
+    if (!c) return
+    if (!i) { c.style.removeProperty('--cut'); return }
+    const y = i.offsetTop - c.scrollTop + 0.75 // the middle of the 1.5 px line
+    const bottom = c.clientHeight - (btns.current?.offsetHeight ?? 0)
+    c.style.setProperty('--cut', y > 0 && y < bottom ? `${y}px` : '-20px')
+  }
+  useLayoutEffect(placeCut)
+
   return (
     <div className="x-cardwrap" ref={wrap}>
-      <div className="x-card">
+      <div className="x-card" ref={card} onScroll={placeCut}>
         <button className="x-popclose" aria-label={t.close} onClick={() => { track('card-close', shown); onClose() }}><X size={15} /></button>
         <div className="x-popphoto"><Picture image={shown.ev.image} category={shown.category} seed={shown.ev.title} key={it.id} peek={shown.ev.title} onPeek={() => track('card-preview', shown)} /></div>
-        <small>{t.cat[shown.category].tag} / {t.dateline(t.wdl[weekday(shown.day)].toUpperCase(), dayLabel(shown.day))}</small>
+        <small ref={kicker}>{t.cat[shown.category].tag} / {t.dateline(t.wdl[weekday(shown.day)].toUpperCase(), dayLabel(shown.day))}</small>
         <div className="x-tt">{shown.ev.title}</div>
         <div className="x-tm">{spanLabel(shown, t)}<br />{shown.venue.organizer}<br />{shown.venue.name} · {shown.venue.city}{shown.ev.price && <> · {shown.ev.price}</>}</div>
         {(others.length > 0 || context) && (
@@ -136,7 +191,9 @@ export function EventCard({ it, onToggle, onClose, open }: {
         {over(shown)
           ? <p className="x-rel">{others.length ? t.overNextDates : t.over}</p>
           : rel && <p className={rel.strong ? 'x-rel' : 'x-rel x-rel-muted'}>{rel.text}</p>}
-        <div className="x-popbtns">
+        {/* phones: the open drawer, inside the card behind a perforation (`placeCut`) */}
+        {inCard && body && <section className="x-inset" ref={inset} aria-label={body.label}>{body.content}</section>}
+        <div className="x-popbtns" ref={btns}>
           {!over(shown) && (
             <button onClick={() => { track(picked ? 'card-remove' : 'card-add', shown); onToggle(shown.id) }}>
               <Bookmark size={15} fill={picked ? 'currentColor' : 'none'} />{later ? (picked ? t.removeShort : t.save) : picked ? t.remove : t.add}
@@ -150,16 +207,11 @@ export function EventCard({ it, onToggle, onClose, open }: {
           </button>
         </div>
       </div>
-      {data && drawer === 'dates' && others.length > 0 && (
-        <section className={onTop ? 'x-drawer x-drawer-over' : 'x-drawer'} aria-label={t.otherDates}>
-          <button className="x-popclose" ref={closeBtn} aria-label={t.closeDates} onClick={() => setDrawer(null)}><X size={15} /></button>
-          <OtherDates shown={shown} all={all} anchor={anchor} over={over} onShow={setShown} />
-        </section>
-      )}
-      {drawer === 'context' && context && (
-        <section className={onTop ? 'x-drawer x-drawer-note x-drawer-over' : 'x-drawer x-drawer-note'} aria-label={t.context} style={{ '--room': `${room}px` } as React.CSSProperties}>
-          <button className="x-popclose" ref={closeBtn} aria-label={t.closeContext} onClick={() => setDrawer(null)}><X size={15} /></button>
-          <ContextNote context={context} category={shown.category} productionId={shown.ev.productionId} />
+      {!inCard && body && (
+        <section className={['x-drawer', drawer === 'context' && 'x-drawer-note', onTop && 'x-drawer-over'].filter(Boolean).join(' ')}
+          aria-label={body.label} style={drawer === 'context' ? { '--room': `${room}px` } as React.CSSProperties : undefined}>
+          <button className="x-popclose" ref={closeBtn} aria-label={body.close} onClick={() => setDrawer(null)}><X size={15} /></button>
+          {body.content}
         </section>
       )}
     </div>
