@@ -37,7 +37,7 @@ export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props)
     <section className="x-plan" id="my-evening">
       {heading}
       <p className="x-sum">{t.empty}</p>
-      <p className="x-emptyplan">{t.emptyStart}{suggestion && <>{t.emptyExample}<button onClick={() => onToggle(suggestion.id)}>{t.at(suggestion.ev.title, fmt(suggestion.s))}</button></>}{t.emptyEnd}</p>
+      <p className="x-emptyplan">{t.emptyText}{suggestion && <>{t.emptyTry}<button onClick={() => onToggle(suggestion.id)}>{t.at(suggestion.ev.title, fmt(suggestion.s))}</button>{t.emptyTryEnd}</>}</p>
     </section>
   )
 
