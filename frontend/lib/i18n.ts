@@ -198,10 +198,10 @@ const en = {
 
   // plan panel
   empty: 'EMPTY',
-  emptyStart: 'Bookmark what you want to see',
-  emptyExample: ' — for example ',
+  emptyText: 'Save events with the bookmark. They show up here, sorted by day, with ticket links.',
+  emptyTry: ' For example: ',
+  emptyTryEnd: '',
   at: (title: string, time: string) => `${title} at ${time}`,
-  emptyEnd: '. Your picks show up here by day and time, with their ticket links.',
   overlapsBy: (min: number) => `overlaps by ${min} min`,
   backToBack: 'back to back',
   breakOf: (min: number) => `${min} min break`,
@@ -375,10 +375,10 @@ const de: Dict = {
   seeOnTimeline: 'in der Timeline ansehen',
 
   empty: 'LEER',
-  emptyStart: 'Merk dir vor, was du sehen willst',
-  emptyExample: ' – zum Beispiel ',
+  emptyText: 'Merk dir Events mit dem Lesezeichen. Sie erscheinen hier, nach Tagen sortiert und mit Ticket-Link.',
+  emptyTry: ' Zum Beispiel: ',
+  emptyTryEnd: '',
   at: (title, time) => `${title} um ${time}`,
-  emptyEnd: '. Hier stehen dann deine Abende der Reihe nach, mit Ticket-Links.',
   overlapsBy: min => `${min} Min. Überschneidung`,
   backToBack: 'direkt nacheinander',
   breakOf: min => `${min} Min. Pause`,
