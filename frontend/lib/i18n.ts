@@ -198,9 +198,9 @@ const en = {
 
   // plan panel
   empty: 'EMPTY',
-  emptyText: 'Quiet, like the house before doors open. Hit the bookmark on any event and it lands here, sorted by day, ticket link included.',
-  emptyTry: ' How about ',
-  emptyTryEnd: '?',
+  emptyText: 'Save events with the bookmark. They show up here, sorted by day, with ticket links.',
+  emptyTry: ' For example: ',
+  emptyTryEnd: '',
   at: (title: string, time: string) => `${title} at ${time}`,
   overlapsBy: (min: number) => `overlaps by ${min} min`,
   backToBack: 'back to back',
@@ -375,9 +375,9 @@ const de: Dict = {
   seeOnTimeline: 'in der Timeline ansehen',
 
   empty: 'LEER',
-  emptyText: 'Noch still, wie im Saal vor dem Einlass. Setz bei einem Event das Lesezeichen – dann landet es hier, nach Tagen sortiert, mit Ticket-Link.',
-  emptyTry: ' Wie wär’s mit ',
-  emptyTryEnd: '?',
+  emptyText: 'Merk dir Events mit dem Lesezeichen. Sie erscheinen hier, nach Tagen sortiert und mit Ticket-Link.',
+  emptyTry: ' Zum Beispiel: ',
+  emptyTryEnd: '',
   at: (title, time) => `${title} um ${time}`,
   overlapsBy: min => `${min} Min. Überschneidung`,
   backToBack: 'direkt nacheinander',
