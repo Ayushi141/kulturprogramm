@@ -113,11 +113,11 @@ NOTHING = "NICHTS"
 # owner's taste (calibrated Nov 2026): the stronger of two ranks sets the band,
 # the rank of the people at the centre or the rank of the work (on stage the
 # work with its source; in film the film itself: a world-class auteur ranks
-# at the top also in a re-run, cult classics about 80, and an epic as source
+# at the top also in a re-run, cult classics about 75, and an epic as source
 # does not lift a blockbuster). Prizes move the number
-# within the band. A concert sits about 10 points below film and stage at the
-# same rank. Formats made for children: 0-24 in every category. The names are
-# anchors from that calibration.
+# within the band. Stage is the reference: a film and a concert sit about 5
+# points below it at the same rank. Formats made for children: 0-24 in every
+# category. The names are anchors from that calibration.
 SCORE_RULES = """\
 Die Bewertung: Gib jeder Produktion eine Zahl von 0 bis 100. Sie sagt, wie hoch dieser \
 Abend künstlerisch steht, so wie die Fachwelt ihn einordnet: Kritik, Festivals, Jurys, \
@@ -160,19 +160,19 @@ Anfrage oder in deiner Recherche stehen.
 Anhaltspunkte je Sparte, als Zahl, die herauskommt. Die Namen sind Beispiele für die \
 Stufe, keine Liste.
 
-Film:
-- 85 bis 100: ein Film eines Autorenfilmers von Weltrang, neu oder als Wiederaufführung \
+Film. Bei gleichem Rang steht ein Film etwa 5 Punkte unter der Bühne.
+- 80 bis 95: ein Film eines Autorenfilmers von Weltrang, neu oder als Wiederaufführung \
 (Andrey Zvyagintsev, Andrej Tarkowski), ein neuer Film mit dem höchsten Preis von Cannes, \
 Venedig oder Berlin, ein Dokumentarfilm mit der Handschrift eines bedeutenden Filmemachers \
 (Wim Wenders, Nathan Fielder).
-- 70 bis 84: ein Film eines großen Regisseurs, auch mit großem Budget (Christopher Nolan, \
+- 65 bis 79: ein Film eines großen Regisseurs, auch mit großem Budget (Christopher Nolan, \
 Martin McDonagh), ein Film aus dem Wettbewerb von Cannes, Venedig oder Berlin, ein \
 Dokumentarfilm mit starkem Preis, ein Kultfilm oder Klassiker des Hollywood- und \
 Genrekinos in einer Wiederaufführung (»Taxi Driver«, »Der Herr der Ringe« im Director's \
-Cut: um 80).
-- 50 bis 69: ein Arthouse-Film ohne großen Preis, Genrekino mit Lob der Kritik, ein \
+Cut: um 75).
+- 45 bis 64: ein Arthouse-Film ohne großen Preis, Genrekino mit Lob der Kritik, ein \
 Dokumentarfilm, der vor allem ein Thema erzählt.
-- 25 bis 49: Studio-, Franchise- und Genrefilme ohne große Regie, Mainstream-Komödien, \
+- 25 bis 44: Studio-, Franchise- und Genrefilme ohne große Regie, Mainstream-Komödien, \
 Wiederaufführungen von Unterhaltungsfilmen ohne Kultstatus.
 - 0 bis 24: Filme für Kinder, Sneak Previews.
 
@@ -191,18 +191,18 @@ das nicht zu den großen Werken gehört, eine Uraufführung eines jungen Autors.
 im Theater.
 - 0 bis 24: Kinder- und Jugendtheater, Kinderoper, Schul-, Studierenden- und Laienprojekte.
 
-Konzert, auch konzertante Oper und Gala. Bei gleichem Rang steht ein Konzert etwa 10 \
-Punkte unter Film und Bühne: Eine Inszenierung ist ein eigenes Werk, ein Konzert ein \
+Konzert, auch konzertante Oper und Gala. Bei gleichem Rang steht ein Konzert etwa 5 \
+Punkte unter der Bühne: Eine Inszenierung ist ein eigenes Werk, ein Konzert ein \
 Programm.
-- 75 bis 88: ein Orchester, ein Dirigent oder ein Solist von Weltrang (Gewandhausorchester, \
+- 80 bis 95: ein Orchester, ein Dirigent oder ein Solist von Weltrang (Gewandhausorchester, \
 Yuja Wang, Grigory Sokolov). Eine Jazz-Legende steht unten in dieser Stufe (Herbie \
-Hancock, um 75).
-- 60 bis 74: ein international führendes Orchester oder Ensemble, ein renommierter \
+Hancock, um 80).
+- 65 bis 79: ein international führendes Orchester oder Ensemble, ein renommierter \
 Solist, eine Uraufführung eines wichtigen Komponisten.
-- 45 bis 59: ein gutes Orchester mit besonderem Programm, ein Nachwuchsstar, Pop-Jazz \
-und Weltmusik (Diana Krall, um 55).
-- 25 bis 44: ein Sinfoniekonzert ohne Besonderheit, Crossover, Pop und Filmmusik, \
-Schlager und Mundart (Howard Carpendale, Kasalla, um 25).
+- 50 bis 64: ein gutes Orchester mit besonderem Programm, ein Nachwuchsstar, Pop-Jazz \
+und Weltmusik (Diana Krall, um 60).
+- 25 bis 49: ein Sinfoniekonzert ohne Besonderheit, Crossover, Pop und Filmmusik, \
+Schlager und Mundart (Howard Carpendale, Kasalla, um 30).
 - 0 bis 24: Kinder-, Familien-, Schul-, Hochschul- und Laienkonzerte, Mitsingkonzerte."""
 
 SYSTEM = f"""\
