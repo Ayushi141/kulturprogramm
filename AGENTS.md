@@ -239,7 +239,7 @@ budget `RESCORE_SEARCHES`, `RESCORE_FETCHES`), writes only `score`, then stops. 
 The scale is the owner's taste: the stronger of the people's rank and the work's rank sets the band (on stage the
 work with its source; in film the film itself, so cult classics rank high), prizes (strong, middle, weak) move the
 number in the band; formats made for children 0–24 everywhere; anchors per category with names from his calibration;
-a concert about 5 points below film and stage at the same rank. After a change: `UPDATE productions SET score = NULL`, then `--rescore`.
+film and concert about 5 points below stage at the same rank. After a change: `UPDATE productions SET score = NULL`, then `--rescore`.
 
 pgAdmin (database admin in the browser) listens only on the server, `127.0.0.1:5050`; never publish
 it (it has had remote-code-execution bugs for logged-in users). Once: `sudo install -o 5050 -g 5050
