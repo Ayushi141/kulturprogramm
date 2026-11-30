@@ -70,6 +70,8 @@ const en = {
   viewGroup: 'View',
   timeline: 'Timeline',
   overview: 'Overview',
+  topOnly: 'Only',
+  topLabel: 'Only the standouts',
   readAi: 'Researched and written by AI.',
   readNew: 'NEW',
   // the context cards under the blue bar (context-cards.tsx)
@@ -265,6 +267,8 @@ const de: Dict = {
   viewGroup: 'Ansicht',
   timeline: 'Timeline',
   overview: 'Übersicht',
+  topOnly: 'Nur',
+  topLabel: 'Nur die Glanzstücke',
   readAi: 'Recherchiert und geschrieben von einer KI.',
   readNew: 'NEU',
   cardsLabel: 'Kontext zu deiner Auswahl',

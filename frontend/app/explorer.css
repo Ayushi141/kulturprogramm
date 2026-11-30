@@ -93,7 +93,17 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* room for the buttons' 2px offset shadow, which the scroll container would clip */
 .x-cats{flex-wrap:nowrap;overflow-x:auto;padding:0 2px 2px 0}
 .x-star{flex:none;width:16px;height:16px;background:var(--yellow);clip-path:polygon(50% 0%,57% 33%,82% 8%,67% 40%,100% 35%,72% 53%,98% 72%,65% 65%,78% 98%,54% 73%,43% 100%,41% 69%,10% 89%,31% 60%,0% 55%,32% 46%,9% 18%,41% 34%)}
-.x-band .x-views{margin-left:auto}
+.x-band .x-top{margin-left:auto}
+/* "Nur ★" switch: a light button with a pill switch; on, the knob moves right and fills red */
+.x-top{display:flex;align-items:center;gap:8px;flex:none;font:400 18px var(--display);letter-spacing:.5px;text-transform:uppercase;
+  padding:8px 13px;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px var(--ink)}
+.x-top:hover{filter:none;background:color-mix(in oklab,var(--paper),var(--ink) 8%)}
+.x-switch{position:relative;width:34px;height:18px;border:2px solid var(--ink);border-radius:9px}
+.x-switch::after{content:'';position:absolute;top:2px;left:2px;width:10px;height:10px;border-radius:50%;background:var(--ink);transition:left .15s}
+.x-top[aria-checked=true] .x-switch{background:var(--red)}
+.x-top[aria-checked=true] .x-switch::after{left:18px;background:var(--paper)}
+.x-top>i{width:15px;height:15px;background:currentColor;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+@media(prefers-reduced-motion:reduce){.x-switch::after{transition:none}}
 
 /* view toggle */
 /* the same rule as the category buttons: white is the selected view, the other one keeps the dark look */
@@ -303,7 +313,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   .x-bandrow{gap:8px;flex-wrap:wrap}
   /* globals.css gives .filters a 13px top margin on phones; the band's padding is enough */
   .x-cats{width:100%;margin-top:0}
-  .x-band .x-views{margin-left:0}
+  .x-band .x-top{margin-left:0;font-size:15px;padding:7px 10px}
   .x-star{display:none}
   .x-band .filters button{padding:6px 8px}
 
