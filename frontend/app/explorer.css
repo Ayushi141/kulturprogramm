@@ -463,7 +463,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
    Fixed sizes, as the day cards below them (not the page-wide --zs scale): kicker and label mono 11px,
    title Poster 17px, note IBM Plex Mono 12px, head line mono 12px. */
 .x-ctx{margin:0 0 18px}
-.x-ctxhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.x-ctxhead{display:flex;align-items:center;gap:10px;min-height:28px;margin-bottom:8px}  /* min-height: the arrows' height (.x-ctxnav), so the head does not grow when they appear */
 .x-ctxhead b{padding:2px 7px;background:var(--ink);color:var(--yellow);font:700 11px/1.3 var(--mono);letter-spacing:.08em}
 .x-ctxhead p{margin:0;color:var(--grey);font:400 12px/1.4 var(--mono)}
 .x-ctxnav{display:flex;gap:6px;margin-left:auto}
