@@ -314,6 +314,8 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   /* globals.css gives .filters a 13px top margin on phones; the band's padding is enough */
   .x-cats{width:100%;margin-top:0}
   .x-band .x-top{margin-left:0;font-size:15px;padding:7px 10px}
+  /* phones: the switch on the left, the view toggle on the right edge */
+  .x-band .x-views{margin-left:auto}
   .x-star{display:none}
   .x-band .filters button{padding:6px 8px}
 
