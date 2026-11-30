@@ -308,10 +308,6 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   .x-day[aria-pressed=true]{box-shadow:3px 3px var(--red)}
   /* "BIS 19.05." / "UNTIL 19.05." is longer than a date and the double rule takes 5px */
   .x-later strong{font-size:clamp(13px,3.9vw,20px)}
-  /* both drawers leave the card: a sheet along the bottom of the screen, as tall as its content
-     needs, at most the screen (then the note or the date rows scroll); 8px margins plus the 5px shadow */
-  .x-drawer{position:fixed;top:auto;left:8px;right:13px;bottom:calc(13px + env(safe-area-inset-bottom));width:auto;
-    max-height:calc(100dvh - 21px - env(safe-area-inset-top) - env(safe-area-inset-bottom));border-left:0}
   .x-bandrow{gap:8px;flex-wrap:wrap}
   /* globals.css gives .filters a 13px top margin on phones; the band's padding is enough */
   .x-cats{width:100%;margin-top:0}
@@ -535,3 +531,20 @@ small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday
 /* secondary text is grey, never smaller or lighter */
 .x-updated,.x-note,.x-ovplace,.x-ovdates span,.x-key,.x-gc,.x-sum,.x-step p,footer>span:not(.brand),.x-legalnote,.x-footlinks a{color:var(--grey)}
 
+
+/* Phones: a drawer opens inside the card (`.x-inset`, event-card.tsx), between the details and the buttons. Its top
+   line runs edge to edge like a ticket's perforation, with a half-circle notch at each end: a mask on the card cuts
+   them at --cut (the line's position in view, set by `placeCut()`). The mask also cuts the card's box-shadow, so on
+   phones the shadow is a drop-shadow on the wrapper, which follows the notches. The buttons stay at the card's
+   bottom edge (sticky): the card scrolls behind them. */
+@media(max-width:700px){
+  .x-inset{margin:14px -14px 0;padding:12px 14px 0;border-top:1.5px dashed var(--paper)}
+  .x-inset>small{display:block;margin-bottom:10px}
+  .x-inset .x-daterows{margin:0;padding:0;overflow:visible}
+  .x-card .x-popbtns{position:sticky;bottom:-14px;z-index:2;background:var(--ink);margin:12px -14px -14px;padding:10px 14px 14px;border-top:1.5px solid var(--paper)}
+  .x-card{box-shadow:none}
+  .x-cardwrap{filter:drop-shadow(5px 5px 0 var(--red))}
+  .x-card:has(>.x-inset){
+    mask:radial-gradient(circle 9px at 0 var(--cut,-20px),#0000 8.5px,#000 9px),radial-gradient(circle 9px at 100% var(--cut,-20px),#0000 8.5px,#000 9px);
+    mask-composite:intersect}
+}
