@@ -122,7 +122,9 @@ page has not changed.
 ### Deutsche Oper am Rhein (Düsseldorf and Duisburg)
 - `…/spielplan/kalender/<city>/` per `HOUSES` entry: `div.performance` at the main house (Opernhaus
   Düsseldorf, Theater Duisburg) with a `.performance__category` (tours have none), default `TANZ` for
-  `Ballett`, else `OPER`. Cards give title/link, start, optional end.
+  `Ballett`, else `OPER`. Cards give title/link, start, optional end. Title: `[itemprop=name]` in
+  `.performance__title` (the block also holds kicker and subtitle); specials with only a small headline
+  have no `[itemprop=name]`, then the whole block.
 
 ### Theater Krefeld-Mönchengladbach
 - `https://theater-kr-mg.de/kalender/` (`article.performance`): the first branch in `LABELS` order

@@ -40,7 +40,12 @@ class OperAmRhein(Source):
             label = category_tag.get_text(" ", strip=True)
 
             link = performance.select_one("a.performance__link")
-            title_tag = link.select_one(".performance__title [itemprop=name]")
+            # The title block can also hold a kicker ("Ab 8 Jahren") and a
+            # subtitle; [itemprop=name] is the title only. Some specials
+            # ("OPER SPEZIAL: ...") have only a small headline and no
+            # [itemprop=name]: then the whole block is the title.
+            title_block = link.select_one(".performance__title")
+            title_tag = title_block.select_one("[itemprop=name]") or title_block
             title = title_tag.get_text(" ", strip=True).replace("\xad", "")
             # badges, e.g. "Schulvorstellung"
             attributes = [
