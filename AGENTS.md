@@ -44,6 +44,8 @@ kulturprogramm/
   localStorage (`kulturprogramm.cities.v1`, a list; no entry: all cities, so new cities show up). One
   predicate, `shown` in `guide.tsx`, applies cities and categories everywhere; picks always stay visible.
   Category buttons work like shop filters: none pressed shows all; pressed ones show only themselves (`cats`).
+  "Nur ★" switch (`top`, not saved): only starred productions (`starred`): per category the best 15 % of the loaded
+  programme's scored productions (`STAR_SHARE`), each with `score` 65 or more (`STAR_MIN`); unscored ones hide too.
   "In focus" (both views, so the header does not change with the view): the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
   earlier one; nothing scored left: no card. It ignores the categories but not the cities. With a note, it shows the note's start under the title
   (`teaser()`, two lines) and opens the event card with the context drawer open.

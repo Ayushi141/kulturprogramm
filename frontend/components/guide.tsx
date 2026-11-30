@@ -41,6 +41,13 @@ const EVENING: Window = [17 * 60, 25 * 60]
 const SCROLL_CLOSE = 60
 /** What the timeline shows after a page load: afternoon to evening, 15:00–21:30. */
 const DEFAULT_WIN: Window = [15 * 60, 21 * 60 + 30]
+/**
+ * The "Nur ★" switch shows the best `STAR_SHARE` of each category's scored productions in the loaded programme
+ * (`Context.score`), each with a score of at least `STAR_MIN`. Per category: the scale puts concerts lower than film and
+ * stage (`SCORE_RULES` in the enricher), so one cut-off for all would show mostly films.
+ */
+const STAR_SHARE = 0.15
+const STAR_MIN = 65
 
 /** `sharedId`: a shared link's performance (`/e/<id>`); the page opens on its day with its card open. */
 export default function Guide({ programme, lang, sharedId }: { programme: Programme; lang: Lang; sharedId?: string }) {
@@ -50,6 +57,27 @@ export default function Guide({ programme, lang, sharedId }: { programme: Progra
 function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: Lang; sharedId?: string }) {
   const t = DICTS[lang]
   const byDay = useMemo(() => indexProgramme(programme), [programme])
+  /**
+   * The starred productions (IDs): per category, the best `STAR_SHARE` of the scored productions in the whole loaded
+   * programme, rounded up, with a score of at least `STAR_MIN`. A tie with the last one is starred too. It does not
+   * depend on the day, cities or categories, so a production keeps its star everywhere.
+   */
+  const starred = useMemo(() => {
+    const byCat = new Map<Category, Map<string, number>>()
+    for (const it of [...byDay.values()].flat()) {
+      const score = programme.contexts?.[it.ev.productionId]?.score
+      if (score == null) continue
+      if (!byCat.has(it.category)) byCat.set(it.category, new Map())
+      byCat.get(it.category)!.set(it.ev.productionId, score)
+    }
+    const out = new Set<string>()
+    for (const prods of byCat.values()) {
+      const scores = [...prods.values()].sort((a, b) => b - a)
+      const cut = Math.max(scores[Math.ceil(scores.length * STAR_SHARE) - 1], STAR_MIN)
+      for (const [id, score] of prods) if (score >= cut) out.add(id)
+    }
+    return out
+  }, [byDay, programme.contexts])
   const itemById = useMemo(() => new Map([...byDay.values()].flat().map(i => [i.id, i])), [byDay])
   /** All performances of each production (same title at the same venue), keyed by performance ID. */
   const datesById = useMemo(() => new Map(productions([...byDay.values()].flat()).flatMap(pr => pr.dates.map(d => [d.id, pr.dates]))), [byDay])
@@ -61,6 +89,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
    * it, a second adds it, pressing a pressed one takes it away. Releasing the last one shows everything again.
    */
   const [cats, setCats] = useState<Set<Category>>(new Set())
+  /** The "Nur ★" switch: on, the programme shows only the starred productions (`starred`). */
+  const [top, setTop] = useState(false)
   /** Every city in the programme, in timeline order (getProgramme() sorts the venues by city). */
   const allCities = useMemo(() => [...new Set(programme.venues.map(v => v.city))], [programme.venues])
   const [cities, setCities] = useState<Set<string>>(() => new Set(allCities))
@@ -146,8 +176,13 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const laterFrom = now ? shiftDate(now.day, STRIP_DAYS) : '', laterTo = now ? shiftDate(now.day, HORIZON_DAYS - 1) : ''
   const isLater = day === LATER
   const nowMin = now && day === now.day ? now.min : null
-  /** What the programme shows: the chosen categories in the chosen cities. Picks always stay visible. */
+  const scoreOf = (i: Item) => programme.contexts?.[i.ev.productionId]?.score ?? null
+  /**
+   * What the programme shows: the chosen categories in the chosen cities; with "Nur ★" on, only the starred
+   * productions (`starred`; unscored ones are hidden). Picks always stay visible.
+   */
   const shown = (it: Item) => (cats.size === 0 || cats.has(it.category)) && cities.has(it.venue.city)
+    && (!top || starred.has(it.ev.productionId))
   /** Picked items of one day, in time order. */
   const planFor = (d: string) => (plans[d] ?? []).map(id => itemById.get(id)).filter((i): i is Item => !!i && i.day === d).sort(byStart)
   /* the "later" range: everything after the strip, up to the horizon */
@@ -155,10 +190,10 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   // Cached (useMemo): these lists hold months of performances, and the season views cache their layout by
   // the list's identity. A new array on each render (the clock ticks every minute) made them lay out again.
   // Each list names everything it reads in its dependency array; a missing one shows stale data.
-  const laterPool = useMemo(() => laterItems.filter(shown), [laterItems, cats, cities])
+  const laterPool = useMemo(() => laterItems.filter(shown), [laterItems, cats, cities, top, starred])
   const laterPicks = useMemo(() => Object.keys(plans).filter(d => d >= laterFrom).sort().flatMap(planFor), [plans, laterFrom, itemById])
   const laterIds = useMemo(() => new Set(laterPicks.map(i => i.id)), [laterPicks])
-  const laterVisible = useMemo(() => [...laterPool, ...laterPicks.filter(i => !shown(i))], [laterPool, laterPicks, cats, cities])
+  const laterVisible = useMemo(() => [...laterPool, ...laterPicks.filter(i => !shown(i))], [laterPool, laterPicks, cats, cities, top, starred])
   const laterWeekly = useMemo(() => laterFrom ? Array.from({ length: Math.ceil((HORIZON_DAYS - STRIP_DAYS) / 7) }, (_, w) => {
     const a = shiftDate(laterFrom, w * 7), b = shiftDate(laterFrom, w * 7 + 6)
     return laterPool.filter(i => i.day >= a && i.day <= b).length
@@ -175,7 +210,6 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   // or in the "later" range. Ties: the earlier one. It ignores the selected categories (it is a
   // recommendation), but not the cities: a city the visitor turned off is one they will not go to.
   // Nothing scored left on the day: no card.
-  const scoreOf = (i: Item) => programme.contexts?.[i.ev.productionId]?.score ?? null
   const focus = !now ? undefined : (isLater ? laterItems : dayItems)
     .filter(i => scoreOf(i) !== null && cities.has(i.venue.city) && upcoming(i, i.day === now.day ? now.min : null))
     .sort((a, b) => scoreOf(b)! - scoreOf(a)! || a.day.localeCompare(b.day) || byStart(a, b))[0]
@@ -284,6 +318,9 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
               })}
             </div>
             <i className="x-star" aria-hidden="true" />
+            <button className="x-top" role="switch" aria-checked={top} onClick={() => setTop(v => !v)} aria-label={t.topLabel}>
+              <span className="x-switch" aria-hidden="true" />{t.topOnly}<i aria-hidden="true" />
+            </button>
             <div className="x-views" role="group" aria-label={t.viewGroup}>
               <button aria-pressed={view === 'timeline'} onClick={() => setView('timeline')}><ChartGantt size={16} />{t.timeline}</button>
               <button aria-pressed={view === 'overview'} onClick={() => setView('overview')}><Newspaper size={16} />{t.overview}</button>
