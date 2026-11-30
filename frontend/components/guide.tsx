@@ -214,18 +214,20 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     .filter(i => scoreOf(i) !== null && cities.has(i.venue.city) && upcoming(i, i.day === now.day ? now.min : null))
     .sort((a, b) => scoreOf(b)! - scoreOf(a)! || a.day.localeCompare(b.day) || byStart(a, b))[0]
   const focusNote = focus && programme.contexts?.[focus.ev.productionId]?.[lang]
-  /** The upcoming performances of the selection in time order: the selected day, or the later range. The context cards show their notes. */
+  /**
+   * The performances of the selection in time order: the whole selected day, also those that already started or
+   * ended (the timeline shows which are still on), or the later range. The context cards show their notes.
+   */
   const readItems = isLater
     ? [...laterPool].sort((a, b) => a.day.localeCompare(b.day) || byStart(a, b))
-    : pool.filter(i => upcoming(i, nowMin)).sort(byStart)
+    : [...pool].sort(byStart)
   /**
-   * The context cards, as "In focus": the notes of `readItems`; when it has none (late in the day, or a day
-   * without notes), the next day after it that has some, from its upcoming performances. `cardsNext`: they are from that day.
-   * The production "In focus" shows no card: it is already on the page.
+   * The context cards: the notes of `readItems`; when it has none (a day without notes), the next day after it that
+   * has some. `cardsNext`: they are from that day. The production "In focus" shows no card: it is already on the page.
    */
   const noted = (i: Item) => !!programme.contexts?.[i.ev.productionId]?.[lang] && i.ev.productionId !== focus?.ev.productionId
   const nextNoted = !now || readItems.some(noted) ? [] : [...byDay.keys()].filter(d => d > (isLater ? laterTo : day)).sort()
-    .map(d => (byDay.get(d) ?? []).filter(i => shown(i) && noted(i) && upcoming(i, d === now.day ? now.min : null)).sort(byStart))
+    .map(d => (byDay.get(d) ?? []).filter(i => shown(i) && noted(i)).sort(byStart))
     .find(its => its.length) ?? []
   const cardsNext = nextNoted.length > 0
   const cardItems = cardsNext ? nextNoted : readItems.filter(noted)
