@@ -115,7 +115,7 @@ NOTHING = "NICHTS"
 # work with its source; in film the film itself: a world-class auteur ranks
 # at the top also in a re-run, cult classics about 80, and an epic as source
 # does not lift a blockbuster). Prizes move the number
-# within the band. A concert sits about 10 points below film and stage at the
+# within the band. A concert sits about 5 points below film and stage at the
 # same rank. Formats made for children: 0-24 in every category. The names are
 # anchors from that calibration.
 SCORE_RULES = """\
@@ -191,18 +191,18 @@ das nicht zu den großen Werken gehört, eine Uraufführung eines jungen Autors.
 im Theater.
 - 0 bis 24: Kinder- und Jugendtheater, Kinderoper, Schul-, Studierenden- und Laienprojekte.
 
-Konzert, auch konzertante Oper und Gala. Bei gleichem Rang steht ein Konzert etwa 10 \
+Konzert, auch konzertante Oper und Gala. Bei gleichem Rang steht ein Konzert etwa 5 \
 Punkte unter Film und Bühne: Eine Inszenierung ist ein eigenes Werk, ein Konzert ein \
 Programm.
-- 75 bis 88: ein Orchester, ein Dirigent oder ein Solist von Weltrang (Gewandhausorchester, \
+- 80 bis 95: ein Orchester, ein Dirigent oder ein Solist von Weltrang (Gewandhausorchester, \
 Yuja Wang, Grigory Sokolov). Eine Jazz-Legende steht unten in dieser Stufe (Herbie \
-Hancock, um 75).
-- 60 bis 74: ein international führendes Orchester oder Ensemble, ein renommierter \
+Hancock, um 80).
+- 65 bis 79: ein international führendes Orchester oder Ensemble, ein renommierter \
 Solist, eine Uraufführung eines wichtigen Komponisten.
-- 45 bis 59: ein gutes Orchester mit besonderem Programm, ein Nachwuchsstar, Pop-Jazz \
-und Weltmusik (Diana Krall, um 55).
-- 25 bis 44: ein Sinfoniekonzert ohne Besonderheit, Crossover, Pop und Filmmusik, \
-Schlager und Mundart (Howard Carpendale, Kasalla, um 25).
+- 50 bis 64: ein gutes Orchester mit besonderem Programm, ein Nachwuchsstar, Pop-Jazz \
+und Weltmusik (Diana Krall, um 60).
+- 25 bis 49: ein Sinfoniekonzert ohne Besonderheit, Crossover, Pop und Filmmusik, \
+Schlager und Mundart (Howard Carpendale, Kasalla, um 30).
 - 0 bis 24: Kinder-, Familien-, Schul-, Hochschul- und Laienkonzerte, Mitsingkonzerte."""
 
 SYSTEM = f"""\
