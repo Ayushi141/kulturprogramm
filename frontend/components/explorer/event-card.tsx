@@ -57,7 +57,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
   /** Adds or removes a performance (the shown one, which can differ from `it`). */
   onToggle: (id: string) => void
   onClose: () => void
-  /** The drawer to open with the card: `dates` ("+N" in "Mein Abend"), `context` (the context cards). */
+  /** The drawer to open with the card: `dates` ("+N" in "Merkzettel"), `context` (the context cards). */
   open?: Drawer
 }) {
   const t = useT(), lang = useLang()

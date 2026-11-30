@@ -46,7 +46,7 @@ type Props = {
  * opens the card on it (the card's "+N" lists the others).
  *
  * - "Ganz oben": the `TOP` productions with the highest score (`Context.score`). The best one large on the
- *   left ("Der Abend", with "Tickets" and "Mein Abend"), the next two on the right.
+ *   left ("Der Abend", with "Tickets" and "Merkzettel"), the next two on the right.
  * - "Lohnt sich": the next `WORTH` by score, as cards in a row. Not on phones (`PHONE`): there these
  *   productions are in the list, so the page stays short and nothing is lost.
  * - "Auch heute" (or "morgen", the weekday): all others in time order, as a list. Later: one such list per
@@ -156,7 +156,7 @@ type Size = 'lead' | 'side' | 'worth'
 /**
  * An entry of the first two sections: image, kicker, title, the whole note. Its cover button (invisible,
  * in the title) spans the whole entry (::after): a tap anywhere opens the event card. The lead also has
- * "Tickets" and "Mein Abend", above the cover.
+ * "Tickets" and "Merkzettel", above the cover.
  */
 function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
   pr: Production; size: Size; mode: 'day' | 'later'; strip: Strip
@@ -192,7 +192,7 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
             {it.ev.url && <a className="x-ovbtn x-ovbtn-ink" href={it.ev.url} target="_blank" rel="noopener noreferrer"
               onClick={() => track('card-tickets', it)}>{t.ovTickets} <ArrowUpRight size={13} strokeWidth={2.5} /></a>}
             <button className="x-ovbtn" aria-pressed={!!picked} onClick={() => onToggle((picked ?? it).id)}>
-              {picked ? <Check size={13} strokeWidth={2.5} /> : <Plus size={13} strokeWidth={2.5} />}{t.myEvening}
+              {picked ? <Check size={13} strokeWidth={2.5} /> : <Plus size={13} strokeWidth={2.5} />}{t.pickList}
             </button>
           </div>
         )}

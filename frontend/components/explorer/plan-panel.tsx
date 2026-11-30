@@ -8,7 +8,7 @@ import { CAT } from '@/lib/colors'
 import { CardContext } from './event-card'
 
 /**
- * "Mein Abend": every saved performance from today on, whatever day is selected, grouped by day.
+ * "Merkzettel": every saved performance from today on, whatever day is selected, grouped by day.
  * Within a day the steps show the breaks and overlaps between them. `picks` is in date and time
  * order; `suggestion` (a performance of the selected day) fills the empty panel.
  * A step is a short form of the event card, in the same order: kicker, title, place, "+N" button,
@@ -31,7 +31,7 @@ export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props)
   const byDay = new Map<string, Item[]>()
   picks.forEach(it => byDay.set(it.day, [...(byDay.get(it.day) ?? []), it]))
   const dayName = (d: string) => (d === today ? t.today : t.wd[weekday(d)].toUpperCase()) + ' ' + dayLabel(d)
-  const heading = <h2>{t.myEvening}<span className="period">.</span></h2>
+  const heading = <h2>{t.pickList}<span className="period">.</span></h2>
 
   if (!picks.length) return (
     <section className="x-plan" id="my-evening">

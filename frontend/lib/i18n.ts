@@ -17,7 +17,7 @@ const en = {
   description: 'Theatre, opera, dance, concerts and movies in NRW on one timeline. Pick a day, plan your evening, get tickets.',
   toTop: 'Kulturprogramm — to the top',
   language: 'Language',
-  myEvening: 'My evening',
+  pickList: 'Shortlist',
   citiesButton: (which: string) => `Cities: ${which}. Change`,
   citiesGroup: 'Show events from these cities (choose one or more)',
   citiesHint: 'Show me events from …',
@@ -82,8 +82,8 @@ const en = {
   cardsNext: 'Next card',
   cardsPause: 'Stop the cards moving',
   cardsPlay: 'Let them move again',
-  inEvening: (n: number) => `${n} IN YOUR EVENING`,
-  hintTimeline: 'Tap an event for details, tickets or to add it to your evening.',
+  inEvening: (n: number) => `${n} ON YOUR SHORTLIST`,
+  hintTimeline: 'Tap an event for details, tickets or to add it to your shortlist.',
   // the one-time hint on touch screens (tap-hint.tsx), under one bar of the timeline
   tapHintHead: 'PSST!',
   tapHintBody: 'Every event has a story. Tap one and we’ll tell it – and point you to the tickets.',
@@ -109,8 +109,8 @@ const en = {
   details: 'Programme details',
   close: 'Close',
   tickets: 'Tickets & details',
-  add: 'Add to my evening',
-  remove: 'Remove from my evening',
+  add: 'Add to shortlist',
+  remove: 'Remove from shortlist',
   removeShort: 'Remove',
   from: 'from',
   endNotAnnounced: 'end not announced',
@@ -147,7 +147,7 @@ const en = {
   ],
 
   // how an event relates to the plan
-  inYourEvening: 'In your evening',
+  onYourList: 'On your shortlist',
   /** An event whose announced end has passed. */
   alreadyOver: 'Already over',
   /** A shared link to a performance on a past day. */
@@ -159,7 +159,7 @@ const en = {
   startedAt: (time: string) => `Started at ${time}`,
   overlaps: (names: string) => `overlaps ${names}`,
   mayOverlap: (names: string) => `may overlap ${names}`,
-  clashWithPlan: (text: string) => `${cap(text)} in your evening`,
+  clashWithPlan: (text: string) => `${cap(text)} with your shortlist`,
 
   // timeline
   timelineLabel: 'Timeline of events by venue',
@@ -191,8 +191,8 @@ const en = {
   // sticker on the popover photo
   peek: 'Preview',
   posterAlt: (title: string) => `Poster: ${title}`,
-  addTo: (title: string) => `Add to my evening: ${title}`,
-  removeFrom: (title: string) => `Remove from my evening: ${title}`,
+  addTo: (title: string) => `Add to shortlist: ${title}`,
+  removeFrom: (title: string) => `Remove from shortlist: ${title}`,
   startedToday: (n: number) => `${n} more already started today — `,
   seeOnTimeline: 'see them on the timeline',
 
@@ -218,7 +218,7 @@ const de: Dict = {
   description: 'Theater, Oper, Tanz, Konzerte und Kino in NRW auf einer Timeline. Tag wählen, Abend planen, Tickets holen.',
   toTop: 'Kulturprogramm – nach oben',
   language: 'Sprache',
-  myEvening: 'Mein Abend',
+  pickList: 'Merkzettel',
   citiesButton: which => `Städte: ${which}. Ändern`,
   citiesGroup: 'Events aus diesen Städten zeigen (Mehrfachauswahl)',
   citiesHint: 'Zeig mir Events aus …',
@@ -278,8 +278,8 @@ const de: Dict = {
   cardsNext: 'Nächste Karte',
   cardsPause: 'Karten anhalten',
   cardsPlay: 'Karten weiterlaufen lassen',
-  inEvening: n => `${n} FÜR DEINEN ABEND`,
-  hintTimeline: 'Event antippen für Details und Tickets – oder gleich zu deinem Abend hinzufügen.',
+  inEvening: n => `${n} AUF DEINEM MERKZETTEL`,
+  hintTimeline: 'Event antippen für Details und Tickets – oder gleich auf deinen Merkzettel setzen.',
   tapHintHead: 'PSST!',
   tapHintBody: 'Hinter jedem Event steckt eine Geschichte. Tipp drauf – wir erzählen sie dir und sagen, wo’s Tickets gibt.',
   tapHintOk: 'Alles klar',
@@ -302,8 +302,8 @@ const de: Dict = {
   details: 'Programmdetails',
   close: 'Schließen',
   tickets: 'Tickets & Details',
-  add: 'Zu meinem Abend hinzufügen',
-  remove: 'Aus meinem Abend entfernen',
+  add: 'Auf den Merkzettel',
+  remove: 'Vom Merkzettel streichen',
   removeShort: 'Entfernen',
   from: 'ab',
   endNotAnnounced: 'Ende nicht angegeben',
@@ -331,7 +331,7 @@ const de: Dict = {
     'Keine Preise, keine Skandale, keine Anekdoten. Manchmal ist ein Abend einfach ein Abend.',
   ],
 
-  inYourEvening: 'In deinem Abend',
+  onYourList: 'Auf deinem Merkzettel',
   alreadyOver: 'Schon vorbei',
   over: 'Diese Vorstellung ist vorbei.',
   overNextDates: 'Diese Vorstellung ist vorbei. Nächste Termine →',
@@ -340,7 +340,7 @@ const de: Dict = {
   startedAt: time => `Hat um ${time} begonnen`,
   overlaps: names => `überschneidet sich mit ${names}`,
   mayOverlap: names => `überschneidet sich vielleicht mit ${names}`,
-  clashWithPlan: text => `${cap(text)} in deinem Abend`,
+  clashWithPlan: text => `${cap(text)} mit deinem Merkzettel`,
 
   timelineLabel: 'Timeline der Events nach Spielstätte',
   wholeDay: 'DEN GANZEN TAG',
@@ -369,8 +369,8 @@ const de: Dict = {
   detailsFor: title => `Details zu ${title}`,
   peek: 'Vorschau',
   posterAlt: title => `Plakat: ${title}`,
-  addTo: title => `Zu meinem Abend hinzufügen: ${title}`,
-  removeFrom: title => `Aus meinem Abend entfernen: ${title}`,
+  addTo: title => `Auf den Merkzettel: ${title}`,
+  removeFrom: title => `Vom Merkzettel streichen: ${title}`,
   startedToday: n => `${n} ${n === 1 ? 'weiteres hat' : 'weitere haben'} heute schon begonnen – `,
   seeOnTimeline: 'in der Timeline ansehen',
 

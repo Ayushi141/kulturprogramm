@@ -45,7 +45,7 @@ tracker is not loaded (Do Not Track, an ad blocker), `track()` does nothing.
 | `card-preview` | The "Vorschau" poster opens (tap or hold) | – |
 | `card-dates` | The dates drawer opens (not when it closes) | – |
 | `card-kontext` | The "Kontext" drawer opens (not when it closes) | – |
-| `card-add` | The bookmark button adds the event to "Mein Abend" | – |
+| `card-add` | The bookmark button adds the event to "Merkzettel" | – |
 | `card-remove` | The bookmark button removes it | – |
 | `card-tickets` | "Tickets & Details" | – |
 | `card-share` | "Teilen" | – |

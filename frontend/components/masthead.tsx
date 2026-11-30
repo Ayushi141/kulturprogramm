@@ -35,7 +35,7 @@ export function Masthead({ count, showPicks, cities }: {
                 onClick={e => { e.preventDefault(); location.href = HOME[l] + location.hash }}>{l.toUpperCase()}</a>
             ))}
           </nav>
-          <button className="saves" onClick={showPicks} aria-label={`${t.myEvening} (${count})`}><Bookmark size={15} /><span className="x-saves-label">{t.myEvening}</span><b>{count}</b></button>
+          <button className="saves" onClick={showPicks} aria-label={`${t.pickList} (${count})`}><Bookmark size={15} /><span className="x-saves-label">{t.pickList}</span><b>{count}</b></button>
         </div>
       </div>
     </header>
