@@ -100,7 +100,8 @@ page has not changed.
   URL: its `href`. Venue `span.meta-theater-logo` (`Metropol`, `Bambi`, `Cinema`, `Atelier`) in
   Düsseldorf. Each `time[datetime]` is a screening labelled `+00:00` but local: replace the timezone,
   do not convert. End: start plus `.movie-small--meta p.meta` (`100 Min`, without trailers). Labels:
-  the genres before its first `•`.
+  the genres before its first `•`. The meta line is optional: a Sneak Preview (secret film) has none,
+  so no end and no labels.
 
 ### Dhaus (Düsseldorfer Schauspielhaus)
 - `https://www.dhaus.de/programm/spielplan/schauspiel`: one `div.performance` each. Title

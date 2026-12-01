@@ -30,11 +30,12 @@ class Filmkunstkinos(Source):
             poster = article.select_one("figure img[src]")
             image_url = str(response.url.join(poster["src"])) if poster else None
 
-            # e.g. "Biografie, Musik • GB, DE 1994 • 100 Min • Regie: ..."
-            meta = article.select_one(".movie-small--meta p.meta").get_text()
-            runtime = timedelta(
-                minutes=int(re.search(r"(\d+)\s*Min", meta).group(1))
-            )
+            # e.g. "Biografie, Musik • GB, DE 1994 • 100 Min • Regie: ..."; optional,
+            # as at the other cinemas: a Sneak Preview (secret film) has none
+            meta_line = article.select_one(".movie-small--meta p.meta")
+            meta = meta_line.get_text() if meta_line else ""
+            match = re.search(r"(\d+)\s*Min", meta)
+            runtime = timedelta(minutes=int(match[1])) if match else None
             # the genres before the first "•" ("Oper", "Ballett" for broadcasts)
             category = self.screening_category(title, meta.split("•")[0])
 
@@ -50,7 +51,7 @@ class Filmkunstkinos(Source):
                         venue=venue,
                         category=category,
                         starts_at=starts_at,
-                        ends_at=starts_at + runtime,
+                        ends_at=starts_at + runtime if runtime else None,
                         url=url,
                         image_url=image_url,
                         organizer=venue.name,
