@@ -165,10 +165,13 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     if (next.has(c)) next.delete(c); else next.add(c)
     return next
   })
+  /* Cities work like the category buttons: all cities on is "nothing chosen", so the first tap shows only that city;
+     later taps add or remove cities; turning off the last one shows all again. */
   const flipCity = (c: string) => setCities(cs => {
+    if (cs.size === allCities.length) return new Set([c])
     const next = new Set(cs)
     if (next.has(c)) next.delete(c); else next.add(c)
-    return next.size ? next : cs // at least one city stays on
+    return next.size ? next : new Set(allCities)
   })
 
   /* derived state */

@@ -8,6 +8,8 @@ import { useT } from './i18n'
  * ("NRW", "Köln", "Köln +1") and opens a short list of toggle buttons.
  * The choice is a setting, not a filter of the moment: the guide keeps it in
  * localStorage, so the next visit opens with the same cities.
+ * The buttons work like the category buttons: with all cities on, none is pressed, and the first tap
+ * shows only that city (`flipCity` in `guide.tsx`).
  */
 export function CityPicker({ cities, selected, onFlip, onAll }: {
   /** All cities in the programme, in timeline order. */
@@ -46,7 +48,7 @@ export function CityPicker({ cities, selected, onFlip, onAll }: {
       {open && (
         <div id={listId} className="x-citylist" role="group" aria-label={t.citiesGroup}>
           <p>{t.citiesHint}</p>
-          {cities.map(c => <button key={c} aria-pressed={selected.has(c)} onClick={() => onFlip(c)}>{c}</button>)}
+          {cities.map(c => <button key={c} aria-pressed={!all && selected.has(c)} onClick={() => onFlip(c)}>{c}</button>)}
           <button className="x-cityall" disabled={all} onClick={onAll}>{t.allCities}</button>
         </div>
       )}
