@@ -326,6 +326,9 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   .x-city>button span{display:none}
   .x-city>button b{display:inline}
   .navwrap .saves b{display:inline}
+  /* "Nur ★" and the view toggle share one line: the view toggle drops its icons (the words carry it) */
+  .x-views svg{display:none}
+  .x-top{gap:6px}
 }
 
 
