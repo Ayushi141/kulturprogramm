@@ -1,7 +1,7 @@
 'use client'
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark, Check, Share, X } from 'lucide-react'
-import { spanLabel, type Item } from '@/lib/plan'
+import { ownName, spanLabel, type Item } from '@/lib/plan'
 import { dayLabel, fmt, shiftDate, weekday } from '@/lib/time'
 import { shareLine, sharePath } from '@/lib/share'
 import { useLang, useT } from '../i18n'
@@ -172,7 +172,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
         <div className="x-popphoto"><Picture image={shown.ev.image} category={shown.category} seed={shown.ev.title} key={it.id} peek={shown.ev.title} onPeek={() => track('card-preview', shown)} /></div>
         <small ref={kicker}>{t.cat[shown.category].tag} / {t.dateline(t.wdl[weekday(shown.day)].toUpperCase(), dayLabel(shown.day))}</small>
         <div className="x-tt">{shown.ev.title}</div>
-        <div className="x-tm">{spanLabel(shown, t)}<br />{shown.venue.organizer}<br />{shown.venue.name} · {shown.venue.city}{shown.ev.price && <> · {shown.ev.price}</>}</div>
+        <div className="x-tm">{spanLabel(shown, t)}<br />{ownName(shown.venue) && <>{shown.venue.organizer}<br /></>}{shown.venue.name} · {shown.venue.city}{shown.ev.price && <> · {shown.ev.price}</>}</div>
         {(others.length > 0 || context) && (
           <div className="x-tags">
             {others.length > 0 && (

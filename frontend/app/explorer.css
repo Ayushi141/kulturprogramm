@@ -133,7 +133,9 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* the date's line box ends at its baseline and a fixed margin follows, so the gap to the count
    below is the same for every size of date ("BIS 24.05." is smaller on phones) and every browser */
 .x-day strong{font:400 24px/1.1 var(--display);letter-spacing:-.02em;text-box:trim-end cap alphabetic;margin-bottom:3px}
-.x-day small{font:700 11px var(--mono);letter-spacing:.08em;opacity:.75}
+/* secondary text: grey, never lighter (on the pressed card the card's own text colour) */
+.x-day small{font:700 11px var(--mono);letter-spacing:.08em;color:var(--grey)}
+.x-day[aria-pressed=true] small{color:inherit}
 .x-day span{font:11px var(--mono)}
 .x-day svg{display:block;margin-top:6px;width:100%;height:22px}
 
@@ -175,7 +177,8 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-empty{border:1.5px dashed var(--ink);padding:28px;text-align:center;margin-top:18px}
 
 /* plan panel */
-.x-plan{margin-top:30px;border:2px solid var(--ink);padding:18px 20px;box-shadow:5px 5px var(--red);scroll-margin-top:20px}
+/* paper: the print-shop grid (main#top) stays out of the panel */
+.x-plan{background:var(--paper);margin-top:30px;border:2px solid var(--ink);padding:18px 20px;box-shadow:5px 5px var(--red);scroll-margin-top:20px}
 
 .x-sum{color:var(--grey);margin:4px 0 14px}
 .x-emptyplan{margin:0}
@@ -302,8 +305,6 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   .x-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:0 4px 4px 0}
   .x-day{padding:6px 7px}
   .x-day strong{font-size:clamp(15px,4.6vw,22px);white-space:nowrap}
-  .x-day small{font-size:9px}
-  .x-day span{font-size:10px}
   .x-day svg{display:none}
   .x-day[aria-pressed=true]{box-shadow:3px 3px var(--red)}
   /* "BIS 19.05." / "UNTIL 19.05." is longer than a date and the double rule takes 5px */
@@ -410,7 +411,8 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-ovtag{position:absolute;top:10px;left:10px;z-index:1;padding:3px 6px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);transform:rotate(-3deg)}
 /* the list: two columns, a hairline under each row, a small poster on the left */
 .x-ovrows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(440 * var(--zs))),1fr));column-gap:32px}
-.x-ovrow{--h:calc(82 * var(--zs));position:relative;display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid color-mix(in oklab,var(--ink) 25%,transparent)}
+/* paper: the print-shop grid (main#top) does not cross the rows and their date strips */
+.x-ovrow{--h:calc(82 * var(--zs));position:relative;background:var(--paper);display:flex;align-items:flex-start;gap:14px;padding:14px 0;border-bottom:1px solid color-mix(in oklab,var(--ink) 25%,transparent)}
 .x-ovthumb{flex:none;height:var(--h);box-shadow:3px 3px var(--ink)}
 .x-ovrt{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 .x-ovrt h3,.x-ovplace{margin:0}
