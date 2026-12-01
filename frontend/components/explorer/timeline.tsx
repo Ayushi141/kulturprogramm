@@ -2,7 +2,7 @@
 import { useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Venue } from '@/lib/types'
 import { CATEGORIES } from '@/lib/types'
-import { clashes, groupVenues, spanLabel, surelyOverlap, upcoming, type Item, type Window } from '@/lib/plan'
+import { clashes, groupVenues, ownName, spanLabel, surelyOverlap, upcoming, type Item, type Window } from '@/lib/plan'
 import { DAY0, DAY1, fmt } from '@/lib/time'
 import type { Dict } from '@/lib/i18n'
 import { useLang, useT } from '../i18n'
@@ -25,6 +25,8 @@ export const BASE_W = 1000, MAX_ZOOM = 1.15, MIN_W = 960
 /** Up to this container width (phones) the chart fits the screen, without the label gutter. */
 export const NARROW = 700
 const VENUE_HEAD = 18, ORG_H = 22
+/** Phones: the hour labels and the city labels share the left edge, so the rows start one label line lower. */
+const AXIS_ROOM = 12
 const { ink: INK, paper: PAPER, card: CARD, red: RED, grey: GREY, rule: RULE, ruleFaint: RULE_FAINT } = PALETTE
 /** Event id usable inside an SVG id and url(#…). */
 const safeId = (id: string) => id.replace(/[^a-zA-Z0-9_-]/g, '_')
@@ -32,7 +34,7 @@ const snap = (t: number) => Math.max(DAY0, Math.min(DAY1, Math.round(t / 30) * 3
 
 type OpenEnd = { xm: number; xe: number; fill: string; dots: string; outline: string }
 /** Everything needed to draw one bar. `open` is set when the end was not announced. */
-type BarGeo = { it: Item; y: number; x0: number; w: number; sw: number; planned: boolean; lpad: number; time: string; labelW: number; avail: number; open?: OpenEnd }
+type BarGeo = { it: Item; y: number; x0: number; w: number; sw: number; lpad: number; time: string; labelW: number; avail: number; open?: OpenEnd }
 
 /** "overlaps A · may overlap B", or "" when nothing overlaps. */
 function overlapText(it: Item, clash: Item[], t: Dict) {
@@ -41,7 +43,7 @@ function overlapText(it: Item, clash: Item[], t: Dict) {
   return [sure.length ? t.overlaps(names(sure)) : '', maybe.length ? t.mayOverlap(names(maybe)) : ''].filter(Boolean).join(' · ')
 }
 
-type Row = { kind: 'city' | 'organizer' | 'venue'; label: string; y: number; h: number; alt: boolean }
+type Row = { kind: 'city' | 'organizer' | 'venue'; label: string; y: number; h: number }
 type Float = { x: number; y: number } | null
 
 export type TimelineProps = {
@@ -157,27 +159,27 @@ export function Timeline(p: TimelineProps) {
   const layout = useMemo(() => {
     const inWin = p.items.filter(it => it.s < p.win[1] && it.e > p.win[0])
     const rows: Row[] = [], ys = new Map<string, number>()
-    let y = TOP
+    let y = TOP + (narrow ? AXIS_ROOM : 0)
     for (const { city, organizers } of groupVenues(p.venues)) {
       const os = organizers
         .map(o => ({ o, vs: o.venues.map(({ v, label }) => ({ v, label, its: inWin.filter(i => i.venue.id === v.id) })).filter(r => r.its.length) }))
         .filter(r => r.vs.length)
       if (!os.length) continue
-      rows.push({ kind: 'city', label: city, y, h: 22, alt: false }); y += 22
+      rows.push({ kind: 'city', label: city, y, h: 22 }); y += 22
       for (const { o, vs } of os) {
-        rows.push({ kind: 'organizer', label: o.organizer, y, h: ORG_H, alt: false }); y += ORG_H
-        vs.forEach(({ v, label, its }, i) => {
+        rows.push({ kind: 'organizer', label: o.organizer, y, h: ORG_H }); y += ORG_H
+        vs.forEach(({ v, label, its }) => {
           // phones: the venue's name is a heading above its lanes, when it has one
           const vh = label ? head : 0
           its.forEach(it => ys.set(it.id, y + vh + AIR + lanes.lane.get(it.id)! * LANE))
           const h = vh + (lanes.count.get(v.id)! - 1) * LANE + BAR + 2 * AIR
-          rows.push({ kind: 'venue', label, y, h, alt: i % 2 === 1 }); y += h
+          rows.push({ kind: 'venue', label, y, h }); y += h
         })
       }
       y += 2
     }
     return { rows, ys, inWin, H: Math.max(y + 24, TOP + 120) }
-  }, [p.items, p.venues, p.win, head, lanes])
+  }, [p.items, p.venues, p.win, head, narrow, lanes])
   const H = layout.H
 
   /* Bar geometry. Memoised so hover (which re-renders for the tooltip) does not rebuild the halftone paths. */
@@ -190,14 +192,14 @@ export function Timeline(p: TimelineProps) {
       const labelW = width(it.ev.title, F.title) + 7 + width(time, F.mark)
       if (it.endKnown) {
         const w = Math.max(4, x(it.e) - 1 - x0)
-        geo.set(it.id, { it, y, x0, w, sw, planned, lpad, time, labelW, avail: w - lpad - 8 })
+        geo.set(it.id, { it, y, x0, w, sw, lpad, time, labelW, avail: w - lpad - 8 })
         continue
       }
       // the estimated end is not clamped to the view; the drawing is clipped to the plot area instead
       const xe = Math.max(x0 + 4, L + (it.e - A) * k - 1), vx1 = W - R
       const xm = splitPoint(x0, xe, x0 + lpad + labelW + 12)
       geo.set(it.id, {
-        it, y, x0, w: xe - x0, sw, planned, lpad, time, labelW, avail: xm - x0 - lpad - 12,
+        it, y, x0, w: xe - x0, sw, lpad, time, labelW, avail: xm - x0 - lpad - 12,
         open: { xm, xe, fill: halftone(xm, xe, y, BAR, L, vx1), dots: edgeDots(xm, xe, y, BAR, sw, L, vx1), outline: openOutline(x0, xm, y, BAR) },
       })
     }
@@ -227,7 +229,7 @@ export function Timeline(p: TimelineProps) {
     const r = relation(it, p.plan, p.planIds, p.nowMin, t)
     return <>
       <div className="x-tt">{it.ev.title}</div>
-      <div className="x-tm">{t.cat[it.category].label} · {spanLabel(it, t)}<br />{it.venue.organizer}<br />{it.venue.name} · {it.venue.city}{it.ev.price && <> · {it.ev.price}</>}
+      <div className="x-tm">{t.cat[it.category].label} · {spanLabel(it, t)}<br />{ownName(it.venue) && <>{it.venue.organizer}<br /></>}{it.venue.name} · {it.venue.city}{it.ev.price && <> · {it.ev.price}</>}
         {r && <><br /><span className={r.strong ? 'x-hl' : undefined}>{r.text}</span></>}</div>
     </>
   }
@@ -410,7 +412,6 @@ export function Timeline(p: TimelineProps) {
               </g>
             : r.kind === 'organizer' ? null
             : <g key={i}>
-                {r.alt && <rect x={0} y={r.y} width={W} height={r.h} fill={INK} opacity={0.035} />}
                 {!narrow && <GutterLabel label={r.label} y={r.y + AIR + BAR / 2} max={L - 30} type={{ T, F }} />}
               </g>)}
         </g>
@@ -430,7 +431,7 @@ export function Timeline(p: TimelineProps) {
         {/* bars */}
         <g>
           {layout.inWin.map(it => {
-            const g = bars.get(it.id)!, { y, x0, w, sw, planned, lpad, time, labelW, avail, open } = g, cat = CAT[it.category]
+            const g = bars.get(it.id)!, { y, x0, w, sw, lpad, time, labelW, avail, open } = g, cat = CAT[it.category]
             const showTime = labelW <= avail
             // the › marker sits on the halftone (paper) when the solid part ends inside the view
             const moreInk = open && open.xm < W - R ? INK : cat.ink
@@ -444,7 +445,6 @@ export function Timeline(p: TimelineProps) {
                 onClick={e => { setTip(null); dismissHint('bar', it); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
                 {open ? (
                   <g clipPath={`url(#${uid}plot)`}>
-                    {planned && <path d={wedge(x0, open.xm, open.xe, y, BAR)} transform="translate(4,4)" fill={RED} />}
                     {/* hit area: the gaps between dots still belong to the bar */}
                     <rect x={x0} y={y} width={w} height={BAR} fill="transparent" />
                     {open.fill && <>
@@ -458,7 +458,6 @@ export function Timeline(p: TimelineProps) {
                     {open.dots && <path d={open.dots} fill={INK} />}
                   </g>
                 ) : <>
-                  {planned && <rect x={x0 + 4} y={y + 4} width={w} height={BAR} fill={RED} />}
                   <rect x={x0} y={y} width={w} height={BAR} fill={cat.color} stroke={INK} strokeWidth={sw} />
                 </>}
                 {it.s < A && <text x={x0 + 4} y={y + 17} {...T.label} fill={cat.ink}>‹</text>}
@@ -474,8 +473,9 @@ export function Timeline(p: TimelineProps) {
           })}
         </g>
 
-        {/* the planned evening: thick line under each pick. With an open end it is a wedge
-            that tapers to a point, and there is no end dot. */}
+        {/* the planned evening: thick line under each pick, the only mark that says "picked" (the 3 px
+            outline also marks the bar whose card is open). With an open end it is a wedge that tapers
+            to a point, and there is no end dot. */}
         <g pointerEvents="none">
           {p.plan.filter(s => layout.ys.has(s.id)).map(s => {
             const yb = layout.ys.get(s.id)! + BAR + 0.5, open = bars.get(s.id)?.open

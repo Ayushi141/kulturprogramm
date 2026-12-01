@@ -94,8 +94,8 @@ export type VenueGroup = { city: string; organizers: { organizer: string; venues
 
 /**
  * Groups the timeline rows: city → organizer → venue. A venue's label is empty when it only
- * repeats the organizer ("Oper Köln" at "Oper Köln"). Scrapers decide this by the name: a source
- * whose venue is simply the organizer's house names it like the organizer.
+ * repeats the organizer ("Oper Köln" at "Oper Köln", `ownName`). Scrapers decide this by the name: a
+ * source whose venue is simply the organizer's house names it like the organizer.
  */
 export function groupVenues(venues: Venue[]): VenueGroup[] {
   const out: VenueGroup[] = []
@@ -104,9 +104,14 @@ export function groupVenues(venues: Venue[]): VenueGroup[] {
     if (!c) out.push(c = { city: v.city, organizers: [] })
     let o = c.organizers.find(g => g.organizer === v.organizer)
     if (!o) c.organizers.push(o = { organizer: v.organizer, venues: [] })
-    o.venues.push({ v, label: v.name })
+    o.venues.push({ v, label: ownName(v) ? v.name : '' })
   }
-  for (const c of out) for (const o of c.organizers)
-    for (const r of o.venues) if (r.v.name === o.organizer) r.label = ''
   return out
 }
+
+/**
+ * True when the venue's name says more than its organizer's name. A venue named like its organizer
+ * ("Kom(m)ödchen" at "Kom(m)ödchen") gets no line of its own: not in the timelines' rows, not on the
+ * event card, not in the tooltips.
+ */
+export const ownName = (v: Venue) => v.name !== v.organizer

@@ -169,13 +169,13 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
   const picked = pr.dates.find(d => planIds.has(d.id))
   const tag = t.cat[it.category].tag
   const kicker = size === 'lead' ? `${t.wdl[weekday(it.day)]}, ${dayLabel(it.day)} · ${times} · ${place}`
-    : size === 'side' ? `★ ${tag} · ${when} · ${place}`
+    : size === 'side' ? `${tag} · ${when} · ${place}`
     : `${when} · ${place}`  // "Lohnt sich": its category is on the tag over the poster
   return (
     <article className={`x-oventry x-ov-${size}${picked ? ' x-planned' : ''}`} style={{ '--cat': CAT[it.category].color } as React.CSSProperties}>
       <div className="x-ovimg">
         <div className="x-ovposter"><Picture image={it.ev.image} category={it.category} seed={it.ev.title} lazy={size === 'worth'} /></div>
-        {size === 'lead' && <b className="x-ovsticker">★ {mode === 'day' ? t.ovLeadDay : t.ovLeadLater} · {tag}</b>}
+        {size === 'lead' && <b className="x-ovsticker">{mode === 'day' ? t.ovLeadDay : t.ovLeadLater} · {tag}</b>}
         {size === 'worth' && <b className="x-ovtag">{tag}</b>}
       </div>
       <div className="x-ovtext">

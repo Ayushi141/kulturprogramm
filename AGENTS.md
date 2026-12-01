@@ -37,7 +37,10 @@ kulturprogramm/
   click slow); `hitAt()` finds the performance from the pointer's x. The lists it gets are cached (`useMemo` in
   `guide.tsx`): a new array on each render makes it lay out again. Picks are saved under the day of
   each performance; "Merkzettel" (`plan-panel.tsx`) lists all of them from today on, by day, each as a
-  short event card (title: the full card, "+N": the card with its dates drawer open).
+  short event card (title: the full card, "+N": the card with its dates drawer open). One mark says "picked": in the
+  day timeline an ink line under the bar (start dot, hollow end dot), in the season timeline an ink square; the
+  thicker outline marks the open card. The print-shop grid (`main#top`) shows only where an element has no
+  background: the Merkzettel and the overview's list rows have one.
   Touch screens get a one-time tap hint (`tap-hint.tsx`) under the top bar in view with a note (else the top bar); "Alles klar" or any bar
   tap closes it for good (localStorage `kulturprogramm.hint.v1`).
 - Cities: a setting in the header (`city-picker.tsx`), which cities' events the page shows. It is saved in

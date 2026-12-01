@@ -1,7 +1,7 @@
 'use client'
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Venue } from '@/lib/types'
-import { groupVenues, productions, timeRange, type Item } from '@/lib/plan'
+import { groupVenues, ownName, productions, timeRange, type Item } from '@/lib/plan'
 import { dayLabel, daysBetween, shiftDate, weekday } from '@/lib/time'
 import { useT } from '../i18n'
 import { CAT, PALETTE } from '@/lib/colors'
@@ -14,7 +14,7 @@ import { BASE_W, MAX_ZOOM, MIN_W, NARROW } from './timeline'
 const GUTTER = 200, R = 20, TOP = 52, LANE = 24, MARK_H = 11
 /** Phones: the title sits on its own row above the marks, and each day gets at least DAY_PX. */
 const TITLE_ROW = 17, DAY_PX = 5
-const { ink: INK, red: RED, grey: GREY, card: CARD, rule: RULE, ruleFaint: RULE_FAINT } = PALETTE
+const { ink: INK, grey: GREY, card: CARD, rule: RULE, ruleFaint: RULE_FAINT } = PALETTE
 
 type Float = { x: number; y: number }
 /** `text`: the label shortened to its room; `back`: the width of a heading's backing. */
@@ -188,18 +188,18 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
         {layout.prods.map(pr => {
           const y = layout.laneY.get(pr.key)! + LANE / 2, cat = CAT[pr.category]
           const first = daysBetween(p.from, pr.dates[0].day), last = daysBetween(p.from, pr.dates[pr.dates.length - 1].day)
-          let plain = '', strong = '', red = ''
+          // picked: solid ink (the lane already names the category); open card: a 2 px outline; else plain
+          let plain = '', strong = '', picked = ''
           for (const it of pr.dates) {
             const x = xd(it.day), planned = p.planIds.has(it.id)
-            if (planned) red += box(x + 2, y + 2)
-            if (planned || it.id === selId) strong += box(x, y); else plain += box(x, y)
+            if (planned) picked += box(x, y); else if (it.id === selId) strong += box(x, y); else plain += box(x, y)
           }
           return <Fragment key={pr.key}>
             <rect data-lane={pr.key} x={L + first * k} y={y - LANE / 2} width={(last - first + 1) * k} height={LANE} fill="transparent" />
             <line x1={xd(pr.dates[0].day)} x2={xd(pr.dates[pr.dates.length - 1].day)} y1={y} y2={y} stroke={INK} strokeWidth={1} opacity={0.45} pointerEvents="none" />
-            {red && <path d={red} fill={RED} pointerEvents="none" />}
             {plain && <path d={plain} fill={cat.color} stroke={INK} strokeWidth={1} pointerEvents="none" />}
             {strong && <path d={strong} fill={cat.color} stroke={INK} strokeWidth={2} pointerEvents="none" />}
+            {picked && <path d={picked} fill={INK} stroke={INK} strokeWidth={2} pointerEvents="none" />}
           </Fragment>
         })}
       </svg>
@@ -224,7 +224,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
   })
   const summary = (it: Item) => <>
     <div className="x-tt">{it.ev.title}</div>
-    <div className="x-tm">{t.wd[weekday(it.day)]} {dayLabel(it.day)} · {timeRange(it, t)}<br />{it.venue.organizer}<br />{it.venue.name} · {it.venue.city}{it.ev.price && <> · {it.ev.price}</>}
+    <div className="x-tm">{t.wd[weekday(it.day)]} {dayLabel(it.day)} · {timeRange(it, t)}<br />{ownName(it.venue) && <>{it.venue.organizer}<br /></>}{it.venue.name} · {it.venue.city}{it.ev.price && <> · {it.ev.price}</>}
       {p.planIds.has(it.id) && <><br /><span className="x-hl">{t.inLater}</span></>}</div>
   </>
   const popItem = pop ? p.items.find(i => i.id === pop.id) : undefined
