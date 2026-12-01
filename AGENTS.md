@@ -30,7 +30,11 @@ kulturprogramm/
   Without `PGPASSWORD_FILE` it shows a demo programme. Data contract: `frontend/lib/types.ts`.
 - Timeline rows: city → organizer → venue (`groupVenues` in `lib/plan.ts`); a frontend `Venue` is one
   organizer at one venue. A venue named like its organizer gets no line of its own. The day strip shows
-  7 days plus a "later" button for days 8–183; the 7 hour sparklines share one scale. The page opens on today; with nothing left today in the saved cities, on
+  7 days plus a "later" button for days 8–183; the 7 hour sparklines share one scale. Phones (chart ≤ 700 px,
+  `NARROW`): the day timeline is the whole day at a fixed scale (`PX_PER_H`, 80 px per hour) that the reader swipes
+  sideways (native scrolling, `.x-tlscroll`); the row labels lie over it in an SVG of their own (`.x-tllabels`, no
+  pointer events). There the whole-day strip only shows and moves the view: a tap or drag jumps to that time; it
+  never sets the view's length. The view goes to the page (`onWindow`) when the scrolling stops. The page opens on today; with nothing left today in the saved cities, on
   tomorrow (a shared link opens on its own day). "Later": one line per production with one square per performance
   (`season-timeline.tsx`) or the overview by month. The season timeline draws each production
   as one hit area (`data-lane`) and one `<path>` per mark style, never elements per performance (thousands made each

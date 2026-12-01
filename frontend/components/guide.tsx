@@ -348,9 +348,6 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
           ) : <>
             <Timeline venues={programme.venues} items={visible} overviewItems={pool} win={win} nowMin={nowMin}
               plan={plan} planIds={planIds} onToggle={onToggle} onWindow={setWin} />
-            <div className="x-key">
-              <span>{t.keyZoom}</span>
-            </div>
           </>}
 
           {now && <PlanPanel picks={picks} today={now.day} suggestion={isLater ? undefined : suggestion} onToggle={onToggle} onOpen={setDetail} />}

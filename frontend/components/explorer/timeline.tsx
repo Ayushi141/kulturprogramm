@@ -22,8 +22,11 @@ const GUTTER = 200, R = 20, OV_Y = 38, OV_H = 44, TOP = 134, LANE = 28, BAR = 24
  */
 /** MAX_ZOOM is also the upper end of --zs in explorer.css: change both together. */
 export const BASE_W = 1000, MAX_ZOOM = 1.15, MIN_W = 960
-/** Up to this container width (phones) the chart fits the screen, without the label gutter. */
-export const NARROW = 700
+/** Up to this container width (phones) the chart has no label gutter and shows the whole day at a fixed
+    scale, PX_PER_H, swiped sideways with native scrolling. The whole-day strip then only shows and moves the view. */
+export const NARROW = 700, PX_PER_H = 80
+/** Phones: height of the part above the scrolling chart (the whole-day strip and its zoom lines). */
+const HEAD = 120
 const VENUE_HEAD = 18, ORG_H = 22
 /** Phones: the hour labels and the city labels share the left edge, so the rows start one label line lower. */
 const AXIS_ROOM = 12
@@ -81,6 +84,9 @@ export function Timeline(p: TimelineProps) {
   const uid = 'x' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const box = useRef<HTMLDivElement>(null)
   const svg = useRef<SVGSVGElement>(null)
+  // phones: the element that scrolls sideways, and the last window it reported (see the sync effect)
+  const scroller = useRef<HTMLDivElement>(null)
+  const reported = useRef<Window | null>(null)
   const popRef = useRef<HTMLDivElement>(null)
   const [cw, setCw] = useState(1100) // CSS px available for the chart
   const [narrow, setNarrow] = useState(false)
@@ -120,7 +126,7 @@ export function Timeline(p: TimelineProps) {
     const down = (e: PointerEvent) => { if (!popRef.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[data-bar]')) setPop(null) }
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPop(null) }
     // close only on a real scroll; small or late scroll events (e.g. after a click) keep it open
-    const b = box.current, y0 = window.scrollY, x0 = b?.scrollLeft ?? 0
+    const b = scroller.current ?? box.current, y0 = window.scrollY, x0 = b?.scrollLeft ?? 0
     const close = () => { if (Math.abs(window.scrollY - y0) > 60 || Math.abs((b?.scrollLeft ?? 0) - x0) > 60) setPop(null) }
     document.addEventListener('pointerdown', down)
     document.addEventListener('keydown', key)
@@ -133,8 +139,10 @@ export function Timeline(p: TimelineProps) {
   const L = narrow ? 12 : GUTTER, head = narrow ? VENUE_HEAD : 0
   const Z = Math.min(MAX_ZOOM, Math.max(1, cw / BASE_W)), W = cw / Z // zoom and logical width
   const { T, F } = typeAt(Z)
-  const [A, B] = p.win
-  const k = (W - L - R) / (B - A), ko = (W - L - R) / (DAY1 - DAY0)
+  // phones: the chart is the whole day at PX_PER_H, PW wide, and the screen shows a part of it
+  const [A, B] = narrow ? [DAY0, DAY1] : p.win
+  const PW = narrow ? L + (DAY1 - DAY0) * PX_PER_H / 60 + R : W
+  const k = (PW - L - R) / (B - A), ko = (W - L - R) / (DAY1 - DAY0)
   const x = (m: number) => L + (Math.max(A, Math.min(B, m)) - A) * k
   const xo = (m: number) => L + (Math.max(DAY0, Math.min(DAY1, m)) - DAY0) * ko
   const fromXo = (px: number) => DAY0 + (px - L) / ko
@@ -157,7 +165,8 @@ export function Timeline(p: TimelineProps) {
 
   /* Rows: city → organizer → venue; a venue is shown when it has an item in the view */
   const layout = useMemo(() => {
-    const inWin = p.items.filter(it => it.s < p.win[1] && it.e > p.win[0])
+    // phones: every item of the day, so rows do not come and go while the view moves
+    const inWin = narrow ? p.items : p.items.filter(it => it.s < p.win[1] && it.e > p.win[0])
     const rows: Row[] = [], ys = new Map<string, number>()
     let y = TOP + (narrow ? AXIS_ROOM : 0)
     for (const { city, organizers } of groupVenues(p.venues)) {
@@ -196,7 +205,7 @@ export function Timeline(p: TimelineProps) {
         continue
       }
       // the estimated end is not clamped to the view; the drawing is clipped to the plot area instead
-      const xe = Math.max(x0 + 4, L + (it.e - A) * k - 1), vx1 = W - R
+      const xe = Math.max(x0 + 4, L + (it.e - A) * k - 1), vx1 = PW - R
       const xm = splitPoint(x0, xe, x0 + lpad + labelW + 12)
       geo.set(it.id, {
         it, y, x0, w: xe - x0, sw, lpad, time, labelW, avail: xm - x0 - lpad - 12,
@@ -204,7 +213,7 @@ export function Timeline(p: TimelineProps) {
       })
     }
     return geo
-  }, [layout, A, k, W, L, p.planIds, popId])
+  }, [layout, A, k, PW, L, p.planIds, popId])
 
   /* Whole-day overview: stacked counts per 15 minutes */
   const overview = useMemo(() => {
@@ -234,13 +243,42 @@ export function Timeline(p: TimelineProps) {
     </>
   }
 
-  /* Overview brush: drag draws a new window, a click moves the current one */
+  /* Phones: the view is the scroll position. span: minutes on screen; viewAt: the window at a scroll position. */
+  const span = (cw - L - R) * 60 / PX_PER_H
+  // in whole 5 minutes: the window is only shown as a label (and on the day strip on wider screens)
+  const viewAt = (left: number): Window => { const a = DAY0 + left * 60 / PX_PER_H; return [Math.round(a / 5) * 5, Math.round((a + span) / 5) * 5] }
+  // let the view start at a time (on a quarter hour), at the chart's limits as near as possible
+  const viewFrom = (a: number, smooth: boolean) =>
+    scroller.current?.scrollTo({ left: (Math.round(a / 15) * 15 - DAY0) * PX_PER_H / 60, behavior: smooth ? 'smooth' : 'auto' })
+  const jumpTo = (m: number, smooth: boolean) => viewFrom(m - span / 2, smooth)
+  // a window from outside (first render, or a resize from desktop width): all of it if it fits, else its
+  // last hours (the default 15:00–21:30 opens on the evening)
+  useLayoutEffect(() => {
+    if (!narrow || !scroller.current || p.win === reported.current) return
+    reported.current = p.win
+    viewFrom(Math.max(p.win[0], p.win[1] - span), false)
+  })
+  // tell the page where the view is when the scrolling stops (it keeps the window when the width changes)
+  const settle = useRef(0)
+  const onScroll = () => {
+    clearTimeout(settle.current)
+    settle.current = window.setTimeout(() => {
+      const el = scroller.current
+      if (!el) return
+      const w = viewAt(el.scrollLeft)
+      reported.current = w
+      live.current.onWindow(w)
+    }, 150)
+  }
+
+  /* Overview brush: drag draws a new window, a click moves the current one; on phones both only move the view */
   // pointer position in chart units (the SVG is scaled by Z)
   const localX = (e: React.PointerEvent | React.MouseEvent) => (e.clientX - (svg.current?.getBoundingClientRect().left ?? 0)) / Z
   const onDown = (e: React.PointerEvent) => { drag.current = { p0: localX(e), moved: false }; (e.target as Element).setPointerCapture(e.pointerId); setTip(null); setPop(null) }
   const onMove = (e: React.PointerEvent) => {
     const px = localX(e), d = drag.current
     if (d) {
+      if (narrow) { if (Math.abs(px - d.p0) > 5) d.moved = true; if (d.moved) jumpTo(fromXo(px), false); return }
       if (Math.abs(px - d.p0) > 5) {
         d.moved = true
         let a = snap(fromXo(Math.min(px, d.p0))), b = snap(fromXo(Math.max(px, d.p0)))
@@ -261,6 +299,7 @@ export function Timeline(p: TimelineProps) {
     const d = drag.current
     drag.current = null
     if (!d) return
+    if (narrow) { if (!d.moved) jumpTo(fromXo(localX(e)), true); return }
     if (d.moved && preview) p.onWindow(preview)
     else {
       const w = B - A
@@ -273,8 +312,8 @@ export function Timeline(p: TimelineProps) {
 
   /* Panning: a sideways drag on the chart or a horizontal scroll (trackpad, shift + wheel)
      moves the view through the day; the window keeps its length. */
-  const live = useRef({ win: p.win, k, Z, onWindow: p.onWindow })
-  useLayoutEffect(() => { live.current = { win: p.win, k, Z, onWindow: p.onWindow } })
+  const live = useRef({ win: p.win, k, Z, narrow, onWindow: p.onWindow })
+  useLayoutEffect(() => { live.current = { win: p.win, k, Z, narrow, onWindow: p.onWindow } })
   // minutes as a float, so slow scrolling adds up; the view itself moves in whole minutes
   const panTo = (a: number) => {
     const { win: [a0, b0], onWindow } = live.current, w = b0 - a0
@@ -287,7 +326,7 @@ export function Timeline(p: TimelineProps) {
   const panned = useRef(false) // swallow the click that ends a drag
   const onPanDown = (e: React.PointerEvent) => {
     panned.current = false
-    if (e.button !== 0 || (e.target as Element).closest('.x-brush, .x-pop, .x-taphint')) return
+    if (narrow || e.button !== 0 || (e.target as Element).closest('.x-brush, .x-pop, .x-taphint')) return
     pan.current = { cx: e.clientX, cy: e.clientY, a: p.win[0], moved: false }
   }
   const onPanMove = (e: React.PointerEvent) => {
@@ -309,8 +348,8 @@ export function Timeline(p: TimelineProps) {
     let acc: number | null = null, t0 = 0
     const wheel = (e: WheelEvent) => {
       const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0
-      const { win: [a, b], k, Z } = live.current
-      if (!dx || b - a >= DAY1 - DAY0) return // nothing to pan: leave the event to the page
+      const { win: [a, b], k, Z, narrow } = live.current
+      if (narrow || !dx || b - a >= DAY1 - DAY0) return // phones scroll natively; nothing to pan: leave the event to the page
       e.preventDefault()
       setTip(null); setPop(null)
       if (acc === null || e.timeStamp - t0 > 200) acc = a
@@ -335,200 +374,240 @@ export function Timeline(p: TimelineProps) {
   const nowText = p.nowMin !== null ? `${t.now} ${fmt(p.nowMin)}` : ''
   const nowW = width(nowText, F.label) + 12, nowX = nowOnAxis ? x(p.nowMin!) : 0
   // centred on the now line, but kept inside the chart area
-  const nowLeft = Math.max(L, Math.min(W - R - nowW, nowX - nowW / 2))
+  const nowLeft = Math.max(L, Math.min(PW - R - nowW, nowX - nowW / 2))
   const AXIS_LABEL_W = 42 // "00:00" at 11.5px bold mono, plus a little air
   const underNow = (m: number) => nowOnAxis && x(m) + AXIS_LABEL_W / 2 > nowLeft && x(m) - AXIS_LABEL_W / 2 < nowLeft + nowW
   /* labels at the chart edges start or end there instead of hanging over the divider */
   const anchorAt = (px: number, x0: number, x1: number) => (px <= x0 + 1 ? 'start' : px >= x1 - 1 ? 'end' : 'middle')
 
-  const frame = preview ?? p.win
-  const fa = xo(frame[0]), fb = xo(frame[1])
-  const frameLabel = `${fmt(frame[0])}–${fmt(frame[1])}`, flw = frameLabel.length * 6.6 + 12
-  const flx = Math.max(L + flw / 2, Math.min(W - R - flw / 2, (fa + fb) / 2))
 
   const popItem = pop ? p.items.find(i => i.id === pop.id) : undefined
 
   /* The tap hint (touch screens, once): at the top bar in view, a production with a note first,
      so the first tap shows the context. It follows the view and the day until it is dismissed. */
   const hintTarget = !hintDue ? undefined : (() => {
-    const live = layout.inWin.filter(it => upcoming(it, p.nowMin)).map(it => bars.get(it.id)!)
+    // phones: a bar that starts on screen, with some of it in view
+    const live = layout.inWin.filter(it => upcoming(it, p.nowMin) && (!narrow || (it.s >= p.win[0] && it.s <= p.win[1] - 45))).map(it => bars.get(it.id)!)
       .sort((a, b) => a.y - b.y || a.x0 - b.x0)
     return live.find(g => cards?.context(g.it)?.[lang]) ?? live[0]
   })()
 
-  return (
-    <div className={'x-chart' + (overflow ? ' x-overflow' : '')} ref={box}
-      onPointerDown={onPanDown} onPointerMove={onPanMove} onPointerUp={onPanEnd} onPointerCancel={onPanEnd}
-      onClickCapture={e => { if (panned.current) { e.stopPropagation(); panned.current = false } }}>
-      <svg ref={svg} width={cw} height={H * Z} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.timelineLabel}>
-        <defs>
-          {/* open-end bars may reach past the view; they are clipped to the plot area */}
-          <clipPath id={`${uid}plot`}><rect x={L} y={0} width={W - L - R} height={H} /></clipPath>
-        </defs>
-        {/* overview */}
-        <g>
-          {overview.cols.map(col => {
-            let y = OV_Y + OV_H
-            return CATEGORIES.map(c => {
-              const h = (col.cnt[c] ?? 0) * OV_H / overview.max
-              if (!h) return null
-              y -= h
-              return <rect key={col.t + c} x={xo(col.t) + 0.3} y={y} width={Math.max(1, overview.step * ko - 0.8)} height={Math.max(0, h - 0.8)} fill={CAT[c].color} />
-            })
-          })}
-          <line x1={L} x2={W - R} y1={OV_Y + OV_H + 0.5} y2={OV_Y + OV_H + 0.5} stroke={INK} strokeWidth={1.5} />
-          {(narrow ? [0, 1, 2, 3, 4].map(i => DAY0 + i * 360) : Array.from({ length: 9 }, (_, i) => DAY0 + i * 180)).map(m => (
-            <g key={m}>
-              <line x1={xo(m)} x2={xo(m)} y1={OV_Y + OV_H} y2={OV_Y + OV_H + 4} stroke={INK} />
-              <text x={xo(m)} y={OV_Y + OV_H + 16} textAnchor={anchorAt(xo(m), L, W - R)} {...T.mark} fill={GREY}>{fmt(m)}</text>
-            </g>
-          ))}
-          {!narrow && <>
-            <text x={12} y={OV_Y + 14} {...T.label} letterSpacing={TRACK}>{t.wholeDay}</text>
-            <text x={12} y={OV_Y + 29} {...T.mark} fill={GREY}>{t.onAtOnce}</text>
-            <text x={12} y={OV_Y + 43} {...T.mark} fill={GREY}>{t.dragToZoom}</text>
-          </>}
-          {p.nowMin !== null && <>
-            {/* the label sits above the window frame (whose top edge is at OV_Y - 8) */}
-            <line x1={xo(p.nowMin)} x2={xo(p.nowMin)} y1={OV_Y - 22} y2={OV_Y + OV_H} stroke={RED} strokeWidth={2} />
-            {(() => {
-              const nx = xo(p.nowMin!), right = nx > W - R - 50
-              return <text x={right ? nx - 4 : nx + 4} y={OV_Y - 13} textAnchor={right ? 'end' : 'start'} {...T.label} fill={RED}>{t.now}</text>
-            })()}
-          </>}
-          <rect x={L} y={OV_Y - 8} width={Math.max(0, fa - L)} height={OV_H + 8} fill={CARD} opacity={0.72} />
-          <rect x={fb} y={OV_Y - 8} width={Math.max(0, W - R - fb)} height={OV_H + 8} fill={CARD} opacity={0.72} />
-          <rect x={fa} y={OV_Y - 8} width={fb - fa} height={OV_H + 8} fill="none" stroke={RED} strokeWidth={2.5} />
-          <path d={`M${fa},${OV_Y + OV_H} L${L},${TOP - 14} M${fb},${OV_Y + OV_H} L${W - R},${TOP - 14}`} stroke={RED} strokeWidth={1} opacity={0.55} fill="none" />
-          <rect x={flx - flw / 2} y={OV_Y + OV_H + 21} width={flw} height={17} fill={RED} />
-          <text x={flx} y={OV_Y + OV_H + 33} textAnchor="middle" {...T.label} fill="#fff">{frameLabel}</text>
+  const defs = (
+    <defs>
+      {/* open-end bars may reach past the view; they are clipped to the plot area */}
+      <clipPath id={`${uid}plot`}><rect x={L} y={0} width={PW - L - R} height={H} /></clipPath>
+    </defs>
+  )
+  const strip = <>
+    {/* overview */}
+    <g>
+      {overview.cols.map(col => {
+        let y = OV_Y + OV_H
+        return CATEGORIES.map(c => {
+          const h = (col.cnt[c] ?? 0) * OV_H / overview.max
+          if (!h) return null
+          y -= h
+          return <rect key={col.t + c} x={xo(col.t) + 0.3} y={y} width={Math.max(1, overview.step * ko - 0.8)} height={Math.max(0, h - 0.8)} fill={CAT[c].color} />
+        })
+      })}
+      <line x1={L} x2={W - R} y1={OV_Y + OV_H + 0.5} y2={OV_Y + OV_H + 0.5} stroke={INK} strokeWidth={1.5} />
+      {(narrow ? [0, 1, 2, 3, 4].map(i => DAY0 + i * 360) : Array.from({ length: 9 }, (_, i) => DAY0 + i * 180)).map(m => (
+        <g key={m}>
+          <line x1={xo(m)} x2={xo(m)} y1={OV_Y + OV_H} y2={OV_Y + OV_H + 4} stroke={INK} />
+          <text x={xo(m)} y={OV_Y + OV_H + 16} textAnchor={anchorAt(xo(m), L, W - R)} {...T.mark} fill={GREY}>{fmt(m)}</text>
         </g>
-
-        {/* rows */}
-        <g>
-          {layout.rows.map((r, i) => r.kind === 'city'
-            ? <g key={i}>
-                <line x1={12} x2={W - R} y1={r.y + 20} y2={r.y + 20} stroke={INK} strokeWidth={1.5} />
-              </g>
-            : r.kind === 'organizer' ? null
-            : <g key={i}>
-                {!narrow && <GutterLabel label={r.label} y={r.y + AIR + BAR / 2} max={L - 30} type={{ T, F }} />}
-              </g>)}
-        </g>
-
-        {/* main axis */}
-        <g>
-          {ticks.map(m => {
-            const major = m % labelEvery === 0
-            return <g key={m}>
-              <line x1={x(m)} x2={x(m)} y1={TOP + 10} y2={H - 14} stroke={major ? RULE : RULE_FAINT} strokeDasharray={major ? undefined : '2 3'} />
-              {major && !underNow(m) && <text x={x(m)} y={TOP + 4} textAnchor={anchorAt(x(m), L, W - R)} {...T.label}>{fmt(m)}</text>}
-            </g>
-          })}
-          {!narrow && <line x1={L - 10} x2={L - 10} y1={OV_Y} y2={H - 14} stroke={INK} />}
-        </g>
-
-        {/* bars */}
-        <g>
-          {layout.inWin.map(it => {
-            const g = bars.get(it.id)!, { y, x0, w, sw, lpad, time, labelW, avail, open } = g, cat = CAT[it.category]
-            const showTime = labelW <= avail
-            // the › marker sits on the halftone (paper) when the solid part ends inside the view
-            const moreInk = open && open.xm < W - R ? INK : cat.ink
-            return (
-              // the hover tooltip is for a mouse only: phones fire hover on a long press, and a tap opens the card
-              <g key={it.id} data-bar="" opacity={opacity(it)} style={{ cursor: 'pointer' }}
-                onPointerEnter={e => { if (e.pointerType === 'mouse' && !pop) setTip({ ...near(e.clientX, e.clientY)!, body: itemSummary(it) }) }}
-                onPointerMove={e => { if (e.pointerType === 'mouse' && !pop) setTip({ ...near(e.clientX, e.clientY)!, body: itemSummary(it) }) }}
-                onPointerLeave={() => setTip(null)}
-                onContextMenu={e => e.preventDefault()}
-                onClick={e => { setTip(null); dismissHint('bar', it); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
-                {open ? (
-                  <g clipPath={`url(#${uid}plot)`}>
-                    {/* hit area: the gaps between dots still belong to the bar */}
-                    <rect x={x0} y={y} width={w} height={BAR} fill="transparent" />
-                    {open.fill && <>
-                      <clipPath id={`${uid}b${safeId(it.id)}`}><rect x={open.xm} y={y} width={open.xe - open.xm} height={BAR} /></clipPath>
-                      <rect x={open.xm} y={y} width={open.xe - open.xm} height={BAR} fill={CARD} />
-                    </>}
-                    {/* the solid part reaches 1 px under the full-size dots, so anti-aliasing shows no seam */}
-                    <rect x={x0} y={y} width={Math.max(0, Math.min(open.xm + 1, open.xe) - x0)} height={BAR} fill={cat.color} />
-                    {open.fill && <path d={open.fill} fill={cat.color} clipPath={`url(#${uid}b${safeId(it.id)})`} />}
-                    <path d={open.outline} fill="none" stroke={INK} strokeWidth={sw} />
-                    {open.dots && <path d={open.dots} fill={INK} />}
-                  </g>
-                ) : <>
-                  <rect x={x0} y={y} width={w} height={BAR} fill={cat.color} stroke={INK} strokeWidth={sw} />
-                </>}
-                {it.s < A && <text x={x0 + 4} y={y + 17} {...T.label} fill={cat.ink}>‹</text>}
-                {it.e > B && <text x={(open ? W - R : x0 + w) - 4} y={y + 17} textAnchor="end" {...T.label} fill={moreInk}>›</text>}
-                {avail > 16 && (
-                  <text x={x0 + lpad} y={y + 17.5} {...T.title} fill={cat.ink}>
-                    {showTime ? it.ev.title : fitText(it.ev.title, avail, F.title)}
-                    {showTime && <tspan {...T.mark} dx={7} opacity={0.85}>{time}</tspan>}
-                  </text>
-                )}
-              </g>
-            )
-          })}
-        </g>
-
-        {/* the planned evening: thick line under each pick, the only mark that says "picked" (the 3 px
-            outline also marks the bar whose card is open). With an open end it is a wedge that tapers
-            to a point, and there is no end dot. */}
-        <g pointerEvents="none">
-          {p.plan.filter(s => layout.ys.has(s.id)).map(s => {
-            const yb = layout.ys.get(s.id)! + BAR + 0.5, open = bars.get(s.id)?.open
-            return <g key={s.id}>
-              {open
-                ? <path d={wedge(x(s.s), open.xm, open.xe, yb - 2.5, 5)} fill={INK} clipPath={`url(#${uid}plot)`} />
-                : <line x1={x(s.s)} x2={x(s.e)} y1={yb} y2={yb} stroke={INK} strokeWidth={5} />}
-              <circle cx={x(s.s)} cy={yb} r={4.5} fill={INK} />
-              {!open && <circle cx={x(s.e)} cy={yb} r={4.5} fill={PAPER} stroke={INK} strokeWidth={2} />}
-            </g>
-          })}
-        </g>
-
-        {/* past part of today */}
-        {p.nowMin !== null && p.nowMin > A && (
-          <g pointerEvents="none">
-            <rect x={L} y={TOP + 12} width={x(p.nowMin) - L} height={H - TOP - 26} fill={PAPER} opacity={0.6} />
-            {p.nowMin < B && <>
-              <line x1={x(p.nowMin)} x2={x(p.nowMin)} y1={TOP + 12} y2={H - 14} stroke={RED} strokeWidth={2} />
-              <rect x={nowLeft} y={TOP - 11} width={nowW} height={17} fill={RED} />
-              <text x={nowLeft + nowW / 2} y={TOP + 1} textAnchor="middle" {...T.label} fill="#fff">{nowText}</text>
-            </>}
+      ))}
+      {!narrow && <>
+        <text x={12} y={OV_Y + 14} {...T.label} letterSpacing={TRACK}>{t.wholeDay}</text>
+        <text x={12} y={OV_Y + 29} {...T.mark} fill={GREY}>{t.onAtOnce}</text>
+        <text x={12} y={OV_Y + 43} {...T.mark} fill={GREY}>{t.dragToZoom}</text>
+      </>}
+      {p.nowMin !== null && <>
+        {/* the label sits above the window frame (whose top edge is at OV_Y - 8) */}
+        <line x1={xo(p.nowMin)} x2={xo(p.nowMin)} y1={OV_Y - 22} y2={OV_Y + OV_H} stroke={RED} strokeWidth={2} />
+        {(() => {
+          const nx = xo(p.nowMin!), right = nx > W - R - 50
+          return <text x={right ? nx - 4 : nx + 4} y={OV_Y - 13} textAnchor={right ? 'end' : 'start'} {...T.label} fill={RED}>{t.now}</text>
+        })()}
+      </>}
+    </g>
+    <ViewFrame win={preview ?? p.win} scroller={narrow ? scroller : undefined} viewAt={viewAt} xo={xo} L={L} W={W} R={R} T={T} />
+  </>
+  const rows = <>
+    {/* rows */}
+    <g>
+      {layout.rows.map((r, i) => r.kind === 'city'
+        ? <g key={i}>
+            <line x1={12} x2={W - R} y1={r.y + 20} y2={r.y + 20} stroke={INK} strokeWidth={1.5} />
           </g>
-        )}
-
-        {/* Labels in the chart area: city, organizer and (phones) venue names. Above the axis lines and
-            the past-time overlay, so neither crosses nor fades them; their rows hold no bars. */}
-        <g pointerEvents="none">
-          {layout.rows.map((r, i) => r.kind === 'city'
-            ? <text key={i} x={12} y={r.y + 15} {...T.label} letterSpacing={TRACK}>{r.label.toUpperCase()}</text>
-            : r.kind === 'organizer'
-            ? <g key={i}>
-                <rect x={8} y={r.y + 2} width={Math.min(width(r.label, F.ui), W - 24) + 8} height={ORG_H - 4} fill={CARD} />
-                <text x={12} y={r.y + 15} {...T.ui}>{fitText(r.label, W - 24, F.ui)}</text>
-              </g>
-            : narrow && r.label
-            ? <text key={i} x={12} y={r.y + 13} {...T.text} fill={GREY}>{fitText(r.label, W - 24, F.text)}</text>
-            : null)}
+        : r.kind === 'organizer' ? null
+        : <g key={i}>
+            {!narrow && <GutterLabel label={r.label} y={r.y + AIR + BAR / 2} max={L - 30} type={{ T, F }} />}
+          </g>)}
+    </g>
+  </>
+  const axis = <>
+    {/* main axis */}
+    <g>
+      {ticks.map(m => {
+        const major = m % labelEvery === 0
+        return <g key={m}>
+          <line x1={x(m)} x2={x(m)} y1={TOP + 10} y2={H - 14} stroke={major ? RULE : RULE_FAINT} strokeDasharray={major ? undefined : '2 3'} />
+          {major && !underNow(m) && <text x={x(m)} y={TOP + 4} textAnchor={anchorAt(x(m), L, PW - R)} {...T.label}>{fmt(m)}</text>}
         </g>
+      })}
+      {!narrow && <line x1={L - 10} x2={L - 10} y1={OV_Y} y2={H - 14} stroke={INK} />}
+    </g>
+  </>
+  const barMarks = <>
+    {/* bars */}
+    <g>
+      {layout.inWin.map(it => {
+        const g = bars.get(it.id)!, { y, x0, w, sw, lpad, time, labelW, avail, open } = g, cat = CAT[it.category]
+        const showTime = labelW <= avail
+        // the › marker sits on the halftone (paper) when the solid part ends inside the view
+        const moreInk = open && open.xm < PW - R ? INK : cat.ink
+        return (
+          // the hover tooltip is for a mouse only: phones fire hover on a long press, and a tap opens the card
+          <g key={it.id} data-bar="" opacity={opacity(it)} style={{ cursor: 'pointer' }}
+            onPointerEnter={e => { if (e.pointerType === 'mouse' && !pop) setTip({ ...near(e.clientX, e.clientY)!, body: itemSummary(it) }) }}
+            onPointerMove={e => { if (e.pointerType === 'mouse' && !pop) setTip({ ...near(e.clientX, e.clientY)!, body: itemSummary(it) }) }}
+            onPointerLeave={() => setTip(null)}
+            onContextMenu={e => e.preventDefault()}
+            onClick={e => { setTip(null); dismissHint('bar', it); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
+            {open ? (
+              <g clipPath={`url(#${uid}plot)`}>
+                {/* hit area: the gaps between dots still belong to the bar */}
+                <rect x={x0} y={y} width={w} height={BAR} fill="transparent" />
+                {open.fill && <>
+                  <clipPath id={`${uid}b${safeId(it.id)}`}><rect x={open.xm} y={y} width={open.xe - open.xm} height={BAR} /></clipPath>
+                  <rect x={open.xm} y={y} width={open.xe - open.xm} height={BAR} fill={CARD} />
+                </>}
+                {/* the solid part reaches 1 px under the full-size dots, so anti-aliasing shows no seam */}
+                <rect x={x0} y={y} width={Math.max(0, Math.min(open.xm + 1, open.xe) - x0)} height={BAR} fill={cat.color} />
+                {open.fill && <path d={open.fill} fill={cat.color} clipPath={`url(#${uid}b${safeId(it.id)})`} />}
+                <path d={open.outline} fill="none" stroke={INK} strokeWidth={sw} />
+                {open.dots && <path d={open.dots} fill={INK} />}
+              </g>
+            ) : <>
+              <rect x={x0} y={y} width={w} height={BAR} fill={cat.color} stroke={INK} strokeWidth={sw} />
+            </>}
+            {it.s < A && <text x={x0 + 4} y={y + 17} {...T.label} fill={cat.ink}>‹</text>}
+            {it.e > B && <text x={(open ? PW - R : x0 + w) - 4} y={y + 17} textAnchor="end" {...T.label} fill={moreInk}>›</text>}
+            {avail > 16 && (
+              <text x={x0 + lpad} y={y + 17.5} {...T.title} fill={cat.ink}>
+                {showTime ? it.ev.title : fitText(it.ev.title, avail, F.title)}
+                {showTime && <tspan {...T.mark} dx={7} opacity={0.85}>{time}</tspan>}
+              </text>
+            )}
+          </g>
+        )
+      })}
+    </g>
 
-        {/* nothing in view: centred in the chart area, wrapped to fit, above the past-time overlay */}
-        {!layout.rows.length && (
-          <text x={L + (W - L - R) / 2} y={TOP + 60} textAnchor="middle" {...T.text} fill={GREY}>
-            {wrapText(t.nothingInView, W - L - R - 40, F.text).map((line, i) => <tspan key={i} x={L + (W - L - R) / 2} dy={i ? 19 : 0}>{line}</tspan>)}
-          </text>
+    {/* the planned evening: thick line under each pick, the only mark that says "picked" (the 3 px
+        outline also marks the bar whose card is open). With an open end it is a wedge that tapers
+        to a point, and there is no end dot. */}
+    <g pointerEvents="none">
+      {p.plan.filter(s => layout.ys.has(s.id)).map(s => {
+        const yb = layout.ys.get(s.id)! + BAR + 0.5, open = bars.get(s.id)?.open
+        return <g key={s.id}>
+          {open
+            ? <path d={wedge(x(s.s), open.xm, open.xe, yb - 2.5, 5)} fill={INK} clipPath={`url(#${uid}plot)`} />
+            : <line x1={x(s.s)} x2={x(s.e)} y1={yb} y2={yb} stroke={INK} strokeWidth={5} />}
+          <circle cx={x(s.s)} cy={yb} r={4.5} fill={INK} />
+          {!open && <circle cx={x(s.e)} cy={yb} r={4.5} fill={PAPER} stroke={INK} strokeWidth={2} />}
+        </g>
+      })}
+    </g>
+
+  </>
+  const past = <>
+    {/* past part of today */}
+    {p.nowMin !== null && p.nowMin > A && (
+      <g pointerEvents="none">
+        <rect x={L} y={TOP + 12} width={x(p.nowMin) - L} height={H - TOP - 26} fill={PAPER} opacity={0.6} />
+        {p.nowMin < B && <>
+          <line x1={x(p.nowMin)} x2={x(p.nowMin)} y1={TOP + 12} y2={H - 14} stroke={RED} strokeWidth={2} />
+          <rect x={nowLeft} y={TOP - 11} width={nowW} height={17} fill={RED} />
+          <text x={nowLeft + nowW / 2} y={TOP + 1} textAnchor="middle" {...T.label} fill="#fff">{nowText}</text>
+        </>}
+      </g>
+    )}
+
+  </>
+  const labels = <>
+    {/* Labels in the chart area: city, organizer and (phones) venue names. Above the axis lines and
+        the past-time overlay, so neither crosses nor fades them; their rows hold no bars. */}
+    <g pointerEvents="none">
+      {layout.rows.map((r, i) => r.kind === 'city'
+        ? <text key={i} x={12} y={r.y + 15} {...T.label} letterSpacing={TRACK}>{r.label.toUpperCase()}</text>
+        : r.kind === 'organizer'
+        ? <g key={i}>
+            <rect x={8} y={r.y + 2} width={Math.min(width(r.label, F.ui), W - 24) + 8} height={ORG_H - 4} fill={CARD} />
+            <text x={12} y={r.y + 15} {...T.ui}>{fitText(r.label, W - 24, F.ui)}</text>
+          </g>
+        : narrow && r.label
+        ? <text key={i} x={12} y={r.y + 13} {...T.text} fill={GREY}>{fitText(r.label, W - 24, F.text)}</text>
+        : null)}
+    </g>
+
+    {/* nothing in view: centred in the chart area, wrapped to fit, above the past-time overlay */}
+    {!layout.rows.length && (
+      <text x={L + (W - L - R) / 2} y={TOP + 60} textAnchor="middle" {...T.text} fill={GREY}>
+        {wrapText(narrow ? t.overviewEmpty : t.nothingInView, W - L - R - 40, F.text).map((line, i) => <tspan key={i} x={L + (W - L - R) / 2} dy={i ? 19 : 0}>{line}</tspan>)}
+      </text>
+    )}
+
+  </>
+
+  /* Phones: the strip on top; under it the day as a sideways scroller (its own SVG, the whole day wide); over
+     the scroller the row labels in a third SVG that does not scroll and lets taps through. All three use
+     the chart's coordinates; the lower two start at y = HEAD. */
+  if (narrow) return <>
+    <div className="x-chart x-swipe" ref={box}>
+      <svg ref={svg} width={cw} height={HEAD} viewBox={`0 0 ${W} ${HEAD}`} aria-hidden="true">{strip}</svg>
+      <div className="x-tlscroll" ref={scroller} onScroll={onScroll}>
+        <svg width={PW} height={H - HEAD} viewBox={`0 ${HEAD} ${PW} ${H - HEAD}`} role="img" aria-label={t.timelineLabel}>
+          {defs}{axis}{barMarks}{past}
+        </svg>
+        {hintTarget && (
+          <TapHint it={hintTarget.it} chartW={(p.win[0] - DAY0) * PX_PER_H / 60 + cw} onOk={() => dismissHint('button', hintTarget.it)}
+            bar={{ x: hintTarget.x0, y: hintTarget.y - HEAD, w: Math.min(hintTarget.w, PW - R - hintTarget.x0), h: BAR }} />
         )}
-
-        {/* brush hit area on the overview (on top, so it gets the pointer) */}
+      </div>
+      <svg className="x-tllabels" style={{ top: HEAD }} width={cw} height={H - HEAD} viewBox={`0 ${HEAD} ${W} ${H - HEAD}`} aria-hidden="true">
+        {rows}{labels}
       </svg>
 
       {/* Brush hit area over the whole-day strip. An HTML element, not an SVG one: mobile browsers
           honour touch-action only on HTML elements. pan-y keeps vertical page scrolling; a sideways
-          drag draws the window instead of scrolling the chart. */}
+          drag draws the window (phones: moves the view) instead of scrolling the chart. */}
+      <div className="x-brush" style={{ left: L * Z, top: (OV_Y - 12) * Z, width: (W - L - R) * Z, height: (OV_H + 32) * Z }}
+        onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}
+        onMouseLeave={() => { if (!drag.current) setTip(null) }} />
+
+      {tip && !pop && <div className="x-tip" style={{ left: tip.x, top: tip.y }}>{tip.body}</div>}
+      {pop && popItem && (
+        <div className="x-pop" ref={popRef} role="dialog" aria-label={popItem.ev.title} style={{ left: pop.x, top: pop.y }}>
+          <EventCard key={popItem.id} it={popItem} onToggle={id => { p.onToggle(id); setPop(null) }} onClose={() => setPop(null)} />
+        </div>
+      )}
+    </div>
+    <div className="x-key"><span>{t.keySwipe}</span></div>
+  </>
+
+  return <>
+    <div className={'x-chart' + (overflow ? ' x-overflow' : '')} ref={box}
+      onPointerDown={onPanDown} onPointerMove={onPanMove} onPointerUp={onPanEnd} onPointerCancel={onPanEnd}
+      onClickCapture={e => { if (panned.current) { e.stopPropagation(); panned.current = false } }}>
+      <svg ref={svg} width={cw} height={H * Z} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t.timelineLabel}>
+        {defs}{strip}{rows}{axis}{barMarks}{past}{labels}
+      </svg>
+
+      {/* Brush hit area over the whole-day strip. An HTML element, not an SVG one: mobile browsers
+          honour touch-action only on HTML elements. pan-y keeps vertical page scrolling; a sideways
+          drag draws the window (phones: moves the view) instead of scrolling the chart. */}
       <div className="x-brush" style={{ left: L * Z, top: (OV_Y - 12) * Z, width: (W - L - R) * Z, height: (OV_H + 32) * Z }}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel}
         onMouseLeave={() => { if (!drag.current) setTip(null) }} />
@@ -544,7 +623,42 @@ export function Timeline(p: TimelineProps) {
         </div>
       )}
     </div>
-  )
+    <div className="x-key"><span>{t.keyZoom}</span></div>
+  </>
+}
+
+/** The view's frame on the whole-day strip, with its zoom lines and time label. On phones it follows the
+    scroll position by itself, so that scrolling re-renders only the frame, not the bars. */
+function ViewFrame({ win, scroller, viewAt, xo, L, W, R, T }: {
+  win: Window
+  scroller?: React.RefObject<HTMLDivElement | null>
+  viewAt: (left: number) => Window
+  xo: (m: number) => number
+  L: number; W: number; R: number
+  T: ReturnType<typeof typeAt>['T']
+}) {
+  const [left, setLeft] = useState<number | null>(null)
+  useEffect(() => {
+    const el = scroller?.current
+    if (!el) { setLeft(null); return }
+    let raf = 0
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setLeft(el.scrollLeft)) }
+    on()
+    el.addEventListener('scroll', on, { passive: true })
+    return () => { el.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [scroller])
+  const frame = scroller && left !== null ? viewAt(left) : win
+  const fa = xo(frame[0]), fb = xo(frame[1])
+  const frameLabel = `${fmt(frame[0])}–${fmt(frame[1])}`, flw = frameLabel.length * 6.6 + 12
+  const flx = Math.max(L + flw / 2, Math.min(W - R - flw / 2, (fa + fb) / 2))
+  return <g pointerEvents="none">
+    <rect x={L} y={OV_Y - 8} width={Math.max(0, fa - L)} height={OV_H + 8} fill={CARD} opacity={0.72} />
+    <rect x={fb} y={OV_Y - 8} width={Math.max(0, W - R - fb)} height={OV_H + 8} fill={CARD} opacity={0.72} />
+    <rect x={fa} y={OV_Y - 8} width={fb - fa} height={OV_H + 8} fill="none" stroke={RED} strokeWidth={2.5} />
+    <path d={`M${fa},${OV_Y + OV_H} L${L},${TOP - 14} M${fb},${OV_Y + OV_H} L${W - R},${TOP - 14}`} stroke={RED} strokeWidth={1} opacity={0.55} fill="none" />
+    <rect x={flx - flw / 2} y={OV_Y + OV_H + 21} width={flw} height={17} fill={RED} />
+    <text x={flx} y={OV_Y + OV_H + 33} textAnchor="middle" {...T.label} fill="#fff">{frameLabel}</text>
+  </g>
 }
 
 /** A venue's name in the gutter: up to two lines, centred on the first lane. */
