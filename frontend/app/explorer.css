@@ -133,7 +133,8 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* the date's line box ends at its baseline and a fixed margin follows, so the gap to the count
    below is the same for every size of date ("BIS 24.05." is smaller on phones) and every browser */
 .x-day strong{font:400 24px/1.1 var(--display);letter-spacing:-.02em;text-box:trim-end cap alphabetic;margin-bottom:3px}
-.x-day small{font:700 11px var(--mono);letter-spacing:.08em;opacity:.75}
+.x-day small{font:700 11px var(--mono);letter-spacing:.08em;opacity:.75;display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
+.x-day small>span+span{letter-spacing:0}  /* the "★ n" mark: untracked, so it fits the narrow phone cards */
 .x-day span{font:11px var(--mono)}
 .x-day svg{display:block;margin-top:6px;width:100%;height:22px}
 
