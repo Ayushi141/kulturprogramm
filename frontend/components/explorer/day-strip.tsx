@@ -20,17 +20,23 @@ type Props = {
 /**
  * Seven day buttons, each with a 24-bar sparkline of how much is on per hour (the red band marks
  * the part the timeline shows), and one "later" button for the months after them, with one bar per week.
+ * The seven sparklines share one scale (the busiest hour of the seven days), so a quiet day looks quiet next
+ * to a full one. The "later" sparkline counts per week, a different unit, so it keeps its own scale.
  */
 export function DayStrip({ days, selected, win, itemsOf, countOf, onSelect, later }: Props) {
   const t = useT()
   const wmax = Math.max(1, ...later.weekly), bw = 96 / Math.max(1, later.weekly.length)
   const wa = (win[0] - DAY0) / 60 * 4, wb = (win[1] - DAY0) / 60 * 4
+  // shows running at the middle of each hour, per day; one maximum for all seven days
+  const counts = days.map(d => {
+    const items = itemsOf(d)
+    return Array.from({ length: 24 }, (_, h) => { const t = DAY0 + h * 60 + 30; return items.filter(it => it.s <= t && it.e > t).length })
+  })
+  const max = Math.max(1, ...counts.flat())
   return (
     <div className="x-days" role="group" aria-label={t.dayGroup}>
       {days.map((d, i) => {
-        const items = itemsOf(d)
-        const cnt = Array.from({ length: 24 }, (_, h) => { const t = DAY0 + h * 60 + 30; return items.filter(it => it.s <= t && it.e > t).length })
-        const max = Math.max(1, ...cnt)
+        const cnt = counts[i]
         return (
           <button key={d} className="x-day" aria-pressed={d === selected} onClick={() => onSelect(d)}>
             {/* days without a label keep an empty line, so all dates line up */}
