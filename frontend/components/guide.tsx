@@ -209,9 +209,6 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   const ahead = visible.filter(i => upcoming(i, nowMin) || planIds.has(i.id))
   const started = visible.length - ahead.length
   const countOf = (d: string) => (byDay.get(d) ?? []).filter(i => shown(i) && upcoming(i, d === now?.day ? now.min : null)).length
-  /** The day cards' "★ n": of the performances `countOf` counts, the starred ones. */
-  const isStarred = (i: Item) => starred.has(i.ev.productionId)
-  const starsOf = (d: string) => (byDay.get(d) ?? []).filter(i => shown(i) && isStarred(i) && upcoming(i, d === now?.day ? now.min : null)).length
   // "In focus": the upcoming performance with the highest score (`Context.score`) on the selected day,
   // or in the "later" range. Ties: the earlier one. It ignores the selected categories (it is a
   // recommendation), but not the cities: a city the visitor turned off is one they will not go to.
@@ -309,8 +306,8 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
             </div>
             {/* the context notes of the selected day as small cards, above the day strip (both views, as "In focus") */}
             <ContextCards items={cardItems} day={day} next={cardsNext} contexts={programme.contexts ?? {}} onOpen={it => setDetail(it, 'context')} />
-            <DayStrip days={days} selected={day} win={win} onSelect={setDay} countOf={countOf} starsOf={starsOf} itemsOf={d => (byDay.get(d) ?? []).filter(shown)}
-              later={{ key: LATER, until: laterTo, count: laterPool.length, stars: laterPool.filter(isStarred).length, weekly: laterWeekly }} />
+            <DayStrip days={days} selected={day} win={win} onSelect={setDay} countOf={countOf} itemsOf={d => (byDay.get(d) ?? []).filter(shown)}
+              later={{ key: LATER, until: laterTo, count: laterPool.length, weekly: laterWeekly }} />
             <span className="x-colorbar" aria-hidden="true"><i /><i /><i /><i /><i /><i /><i /></span>
           </div>
         </section>

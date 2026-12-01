@@ -12,11 +12,9 @@ type Props = {
   itemsOf: (day: string) => Item[]
   /** How many items are still to come on that day. */
   countOf: (day: string) => number
-  /** How many of those are starred ("Nur ★"). */
-  starsOf: (day: string) => number
   onSelect: (day: string) => void
-  /** The "later" button: everything after the seven days. `weekly` = performances per week; `stars` = starred ones in all. */
-  later: { key: string; until: string; count: number; stars: number; weekly: number[] }
+  /** The "later" button: everything after the seven days. `weekly` = performances per week. */
+  later: { key: string; until: string; count: number; weekly: number[] }
 }
 
 /**
@@ -25,9 +23,8 @@ type Props = {
  * The seven sparklines share one scale (the busiest hour of the seven days), so a quiet day looks quiet next
  * to a full one. The "later" sparkline counts per week, a different unit, so it keeps its own scale.
  * The bars are one colour, the text colour.
- * The top line of each card shows "★ n", the starred performances still to come (none: no mark).
  */
-export function DayStrip({ days, selected, win, itemsOf, countOf, starsOf, onSelect, later }: Props) {
+export function DayStrip({ days, selected, win, itemsOf, countOf, onSelect, later }: Props) {
   const t = useT()
   const wmax = Math.max(1, ...later.weekly), bw = 96 / Math.max(1, later.weekly.length)
   const wa = (win[0] - DAY0) / 60 * 4, wb = (win[1] - DAY0) / 60 * 4
@@ -37,7 +34,6 @@ export function DayStrip({ days, selected, win, itemsOf, countOf, starsOf, onSel
     return Array.from({ length: 24 }, (_, h) => { const t = DAY0 + h * 60 + 30; return items.filter(it => it.s <= t && it.e > t).length })
   })
   const max = Math.max(1, ...counts.flat())
-  const stars = (n: number) => n > 0 && <span title={t.starCount(n)} aria-label={t.starCount(n)}>★{n}</span>
   return (
     <div className="x-days" role="group" aria-label={t.dayGroup}>
       {days.map((d, i) => {
@@ -45,7 +41,7 @@ export function DayStrip({ days, selected, win, itemsOf, countOf, starsOf, onSel
         return (
           <button key={d} className="x-day" aria-pressed={d === selected} onClick={() => onSelect(d)}>
             {/* days without a label keep an empty line, so all dates line up */}
-            <small><span>{i === 0 ? t.today : i === 1 ? t.tomorrow : ' '}</span>{stars(starsOf(d))}</small>
+            <small>{i === 0 ? t.today : i === 1 ? t.tomorrow : ' '}</small>
             <strong>{t.wd[weekday(d)]} {dayLabel(d)}</strong>
             <span>{t.events(countOf(d))}</span>
             <svg viewBox="0 0 96 22" preserveAspectRatio="none" aria-hidden="true">
@@ -57,7 +53,7 @@ export function DayStrip({ days, selected, win, itemsOf, countOf, starsOf, onSel
         )
       })}
       <button className="x-day x-later" aria-pressed={selected === later.key} onClick={() => onSelect(later.key)}>
-        <small><span>{t.later}</span>{stars(later.stars)}</small>
+        <small>{t.later}</small>
         <strong>{t.until(dayLabel(later.until))}</strong>
         <span>{t.shows(later.count)}</span>
         <svg viewBox="0 0 96 22" preserveAspectRatio="none" aria-hidden="true">
