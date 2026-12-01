@@ -1,9 +1,8 @@
 'use client'
 import type { Item, Window } from '@/lib/plan'
-import { CATEGORIES } from '@/lib/types'
 import { DAY0, dayLabel, weekday } from '@/lib/time'
 import { useT } from '../i18n'
-import { CAT, PALETTE } from '@/lib/colors'
+import { PALETTE } from '@/lib/colors'
 
 type Props = {
   days: string[]
@@ -24,38 +23,25 @@ type Props = {
  * Seven day buttons, each with a 24-bar sparkline of how much is on per hour (the red band marks
  * the part the timeline shows), and one "later" button for the months after them, with one bar per week.
  * The seven sparklines share one scale (the busiest hour of the seven days), so a quiet day looks quiet next
- * to a full one. Each bar is stacked by category (in `CATEGORIES` order, from the bottom), so a card also shows
- * what is on. The "later" sparkline counts per week, a different unit: one colour, its own scale.
+ * to a full one. The "later" sparkline counts per week, a different unit, so it keeps its own scale.
+ * The bars are one colour, the text colour.
  * The top line of each card shows "★ n", the starred performances still to come (none: no mark).
  */
 export function DayStrip({ days, selected, win, itemsOf, countOf, starsOf, onSelect, later }: Props) {
   const t = useT()
   const wmax = Math.max(1, ...later.weekly), bw = 96 / Math.max(1, later.weekly.length)
   const wa = (win[0] - DAY0) / 60 * 4, wb = (win[1] - DAY0) / 60 * 4
-  // shows running at the middle of each hour, per day and category; one maximum (of the hour totals) for all seven days
+  // shows running at the middle of each hour, per day; one maximum for all seven days
   const counts = days.map(d => {
     const items = itemsOf(d)
-    return Array.from({ length: 24 }, (_, h) => {
-      const t = DAY0 + h * 60 + 30, on = items.filter(it => it.s <= t && it.e > t)
-      return CATEGORIES.map(c => on.filter(it => it.category === c).length)
-    })
+    return Array.from({ length: 24 }, (_, h) => { const t = DAY0 + h * 60 + 30; return items.filter(it => it.s <= t && it.e > t).length })
   })
-  const max = Math.max(1, ...counts.flat().map(cs => cs.reduce((a, b) => a + b, 0)))
+  const max = Math.max(1, ...counts.flat())
   const stars = (n: number) => n > 0 && <span title={t.starCount(n)} aria-label={t.starCount(n)}>★{n}</span>
   return (
     <div className="x-days" role="group" aria-label={t.dayGroup}>
       {days.map((d, i) => {
         const cnt = counts[i]
-        // stacked segments of one hour: y from the baseline (22) up, 20 units for the busiest hour of the week
-        const segs = (cs: number[], h: number) => {
-          let y = 22
-          return CATEGORIES.map((c, k) => {
-            if (!cs[k]) return null
-            const ht = cs[k] / max * 20
-            y -= ht
-            return <rect key={`${h}-${c}`} x={h * 4 + 0.4} y={y} width={3.2} height={ht} fill={CAT[c].color} />
-          })
-        }
         return (
           <button key={d} className="x-day" aria-pressed={d === selected} onClick={() => onSelect(d)}>
             {/* days without a label keep an empty line, so all dates line up */}
@@ -64,7 +50,7 @@ export function DayStrip({ days, selected, win, itemsOf, countOf, starsOf, onSel
             <span>{t.events(countOf(d))}</span>
             <svg viewBox="0 0 96 22" preserveAspectRatio="none" aria-hidden="true">
               <rect x={wa} y={0} width={wb - wa} height={22} fill={PALETTE.red} opacity={0.28} />
-              {cnt.map(segs)}
+              {cnt.map((c, h) => c ? <rect key={h} x={h * 4 + 0.4} y={22 - c / max * 20} width={3.2} height={c / max * 20} fill="currentColor" /> : null)}
               <line x1={0} x2={96} y1={21.6} y2={21.6} stroke="currentColor" strokeWidth={0.8} />
             </svg>
           </button>
