@@ -30,8 +30,7 @@ kulturprogramm/
   Without `PGPASSWORD_FILE` it shows a demo programme. Data contract: `frontend/lib/types.ts`.
 - Timeline rows: city → organizer → venue (`groupVenues` in `lib/plan.ts`); a frontend `Venue` is one
   organizer at one venue. A venue named like its organizer gets no line of its own. The day strip shows
-  7 days plus a "later" button for days 8–183; the 7 hour sparklines share one scale and are stacked by category,
-  each card shows "★n" (starred performances still to come). The page opens on today; with nothing left today in the saved cities, on
+  7 days plus a "later" button for days 8–183; the 7 hour sparklines share one scale. The page opens on today; with nothing left today in the saved cities, on
   tomorrow (a shared link opens on its own day). "Later": one line per production with one square per performance
   (`season-timeline.tsx`) or the overview by month. The season timeline draws each production
   as one hit area (`data-lane`) and one `<path>` per mark style, never elements per performance (thousands made each
