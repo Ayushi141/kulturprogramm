@@ -129,8 +129,8 @@ export function EventCard({ it, onToggle, onClose, open }: {
       : null
 
   // Phones: a drawer opens inside the card, between the details and the buttons, which stay at the card's bottom edge
-  // (sticky, explorer.css). The card then scrolls to its kicker line: the details and the drawer come into view, the
-  // poster is one scroll up. The first time without animation (the card opens on a drawer), later smoothly.
+  // (sticky, explorer.css). The card then scrolls: for the dates to its kicker line (details and drawer in view, the poster
+  // one scroll up), for Kontext to its bottom (the whole note in view, no scrolling by hand). The first time without animation (the card opens on a drawer), later smoothly.
   const card = useRef<HTMLDivElement>(null), kicker = useRef<HTMLElement>(null)
   const inset = useRef<HTMLElement>(null), btns = useRef<HTMLDivElement>(null)
   const scrolled = useRef(false)
@@ -140,7 +140,8 @@ export function EventCard({ it, onToggle, onClose, open }: {
       const c = card.current, k = kicker.current
       if (!c || !k) return
       const smooth = scrolled.current && !matchMedia('(prefers-reduced-motion: reduce)').matches
-      c.scrollTo({ top: k.offsetTop - 13, behavior: smooth ? 'smooth' : 'instant' })
+      // Kontext: to the bottom, so the whole note and its narrator are in view; dates: to the kicker
+      c.scrollTo({ top: drawer === 'context' ? c.scrollHeight : k.offsetTop - 13, behavior: smooth ? 'smooth' : 'instant' })
       scrolled.current = true
     })
     return () => cancelAnimationFrame(id)
@@ -169,16 +170,16 @@ export function EventCard({ it, onToggle, onClose, open }: {
         <div className="x-tt">{shown.ev.title}</div>
         <div className="x-tm">{spanLabel(shown, t)}<br />{ownName(shown.venue) && <>{shown.venue.organizer}<br /></>}{shown.venue.name} · {shown.venue.city}{shown.ev.price && <> · {shown.ev.price}</>}</div>
         {/* the dates block (always: its label says how many dates, the last one, or the only one) and the Kontext door.
-            Long runs: a row of tiny months, a door to the month calendars; short runs: the two-week grid in place */}
+            Long runs: the next three months, a door to the month calendars; short runs and a single date: the two-week grid */}
         {data && (
           <div className="x-doors">
             {all.length < 2
-              ? <div className="x-door x-doorstill"><small>{runLabel}</small></div>
+              ? <div className="x-door x-doorstill"><small>{runLabel}</small><DayGrid shown={shown} all={all} onShow={setShown} /></div>
               : short
                 ? <div className="x-door x-doorstill"><small>{runLabel}</small><DayGrid shown={shown} all={all} onShow={setShown} /></div>
-                : <button className="x-door x-doormini" onClick={() => toggle('dates')} aria-expanded={drawer === 'dates'}>
+                : <button className="x-door" onClick={() => toggle('dates')} aria-expanded={drawer === 'dates'}>
                     <small>{runLabel}</small>
-                    <MiniMonths shown={shown} all={all} />
+                    <ThreeMonths shown={shown} all={all} />
                     <span className="x-ovgo" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
                   </button>}
             {note && (
@@ -222,36 +223,34 @@ export function EventCard({ it, onToggle, onClose, open }: {
 }
 
 /**
- * The long run's preview: one tiny calendar per month from the first date to the last, side by side, its name below;
- * a square per day (Monday first), filled in the category colour (lifted for the dark card) where there is a
- * performance, in paper for the shown one. The calendar is its own time axis: a row is a week.
+ * The long run's preview, in the style of the two-week grid: the next three months from the first date, a framed cell
+ * each (name on top), a square per day (Monday first), filled where there is a performance; the shown day's month is
+ * the light cell, the shown day an ink square. The door opens the drawer with all months.
  */
-function MiniMonths({ shown, all }: { shown: Item; all: Item[] }) {
+function ThreeMonths({ shown, all }: { shown: Item; all: Item[] }) {
   const t = useT(), on = new Set(all.map(d => d.day))
-  const first = all[0].day, last = all[all.length - 1].day
-  const months: string[] = []
-  for (let m = first.slice(0, 7); m <= last.slice(0, 7); m = shiftDate(`${m}-28`, 7).slice(0, 7)) months.push(m)
+  const next = (m: string) => shiftDate(`${m}-28`, 7).slice(0, 7)
+  const m0 = all[0].day.slice(0, 7), months = [m0, next(m0), next(next(m0))]
   return (
-    <div className="x-minis" aria-hidden="true" style={{ '--cat': `var(--cat-${shown.category})` } as React.CSSProperties}>
+    <div className="x-cal x-cal2" aria-hidden="true" style={{ '--cat': `var(--cat-${shown.category})` } as React.CSSProperties}>
       {months.map(m => {
         const [y, mm] = m.split('-').map(Number)
         const lead = (weekday(`${m}-01`) + 6) % 7, length = new Date(Date.UTC(y, mm, 0)).getUTCDate()
-        return <div key={m} className="x-mini">
-          <div>
+        const days = Array.from({ length }, (_, i) => `${m}-${String(i + 1).padStart(2, '0')}`)
+        const cls = shown.day.startsWith(m) ? 'x-calsel' : days.some(d => on.has(d)) ? 'x-calon' : undefined
+        return <div key={m} className={cls}>
+          <span>{t.months[mm - 1]}</span>
+          <span className="x-calm">
             {Array.from({ length: lead }, (_, i) => <b key={'e' + i} />)}
-            {Array.from({ length }, (_, i) => {
-              const day = `${m}-${String(i + 1).padStart(2, '0')}`
-              return <i key={day} className={day === shown.day ? 'x-minisel' : on.has(day) ? 'x-minion' : undefined} />
-            })}
-          </div>
-          <small>{t.months[mm - 1]}</small>
+            {days.map(day => <i key={day} className={day === shown.day ? 'x-minisel' : on.has(day) ? 'x-minion' : undefined} />)}
+          </span>
         </div>
       })}
     </div>
   )
 }
 
-/** Days in the short run's grid. A production whose dates all fit in it shows the grid in the card, else tiny months and a drawer. */
+/** Days in the short run's grid. A production whose dates all fit in it shows the grid in the card, else three months and a drawer. */
 const SHORT_DAYS = 14
 
 /**

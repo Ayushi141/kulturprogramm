@@ -59,12 +59,12 @@ kulturprogramm/
   (`teaser()`, two lines) and opens the event card with the context drawer open.
 - Event card: framed blocks (`.x-door`: a label, a preview; a door to a drawer has the overview's yellow arrow tab). Dates
   (`CardContext`, `guide.tsx`), always shown; the label: „N Termine", „· zum letzten Mal" on the last, „Nur dieser Termin".
-  All dates within 14 days (`SHORT_DAYS`, most films): the two-week grid in the card (`DayGrid`), no drawer. Longer: tiny
-  months (`MiniMonths`), a door to the drawer with the times as one rule (`timeRule()`: the usual time, differing weekdays,
+  All dates within 14 days (`SHORT_DAYS`, most films) or one date: the two-week grid in the card (`DayGrid`), no drawer.
+  Longer: the next three months in the grid's style (`ThreeMonths`, a square per day), a door to the drawer with the times as one rule (`timeRule()`: the usual time, differing weekdays,
   at most 3 single dates) and one small calendar per month (an even number). A tap on a day switches the card in place. Kontext (only with a note): the note's first sentences (`teaser()`); the drawer shows the note as a whispered
   speech bubble: its narrator speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Buttons, in this order also in the
   overview: "Tickets" (filled), "Merken" (bookmark; "Entfernen" when picked), "Teilen". Phones (`IN_CARD`, ≤ 700 px): a drawer opens inside the card (`.x-inset`) between
-  details and buttons, the card scrolls to its kicker (poster one scroll up), the buttons stay at its bottom edge (sticky); the drawer's
+  details and buttons, the card scrolls to its kicker (poster one scroll up; Kontext: to the card's bottom), the buttons stay at its bottom edge (sticky); the drawer's
   dashed top line is a ticket perforation, two notches cut by a mask at `--cut` (`placeCut()`), shadow as `drop-shadow` on `.x-cardwrap`.
   The photo is a square cut from the poster's centre (at most 62 % of the screen height); its sticker „Anzeigen" (tap icon) shows the whole poster. More than 60 px of page scrolling closes
   the card, in the dialog (`SCROLL_CLOSE`, `guide.tsx`) as in the timelines' popover.

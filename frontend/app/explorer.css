@@ -224,7 +224,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-card .x-rel{margin:10px 0 0;color:var(--ink)}
 .x-card .x-rel-muted{color:var(--paper);border-color:var(--paper)}
 .x-pop{position:fixed;z-index:21}
-.x-carddialog{width:fit-content;max-height:none;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
+.x-carddialog{width:fit-content;max-width:none;max-height:none;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
 .x-popclose{position:absolute;top:8px;right:8px;z-index:1;color:var(--paper);background:var(--ink);border:1px solid #fff5;padding:3px;display:flex}
 /* thumbnail on click (hover shows only the text tooltip); the close button sits on it */
 /* a square cut from the poster's centre, so the details and the drawer doors stay in view; "Anzeigen" (hold or tap)
@@ -276,16 +276,22 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* a block that is not a door (a short run's grid, the only date): no arrow tab, no press effect */
 .x-doorstill{cursor:default;padding-right:11px}.x-doorstill:hover{border-color:#fff5}.x-doorstill:active{translate:none}
 .x-doorstill .x-cal{margin:4px 0 0}
-/* a long run's tiny months: side by side, the name on top, a square per day; filled: the category colour lifted to at
-   least 68 % lightness (OKLCH) for the dark card, as the filter icons; the shown day in paper. The names sit on one
-   line under the grids (the tallest month sets it), beside the arrow tab */
-.x-minis{display:flex;gap:8px;width:100%;margin-top:4px}
-.x-mini{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
-.x-mini>div{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
-.x-mini i{aspect-ratio:1;background:#fff2}
-.x-mini i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
-.x-mini i.x-minisel{background:var(--paper);outline:1px solid var(--paper)}
-.x-card .x-mini>small{margin:0}
+/* a long run's preview: three month cells in the two-week grid's style (.x-cal); each day is the grid's square (8 px, a
+   frame), filled where there is a performance; a month with dates
+   gets the light frame of a tappable day, the shown day's month is the light cell, the shown day an ink square */
+.x-doors .x-cal2{grid-template-columns:repeat(3,max-content);justify-content:space-between;margin:4px 0 0}
+/* each month cell hugs its squares (the day cell's padding 3px 4px and gap 4px, the name right above the squares); the
+   three cells spread with equal gaps over the door's text width, as wide as the Kontext text: the arrow tab has its
+   own column. On 320 px phones the squares' gap shrinks to 1 px and the cells' side padding to 2 px, so the three fit */
+.x-doors{container-type:inline-size}
+.x-cal2>*{min-height:0;justify-content:flex-start}
+.x-cal .x-calon{border-color:var(--paper)}
+/* div>span.x-calm: beats `.x-cal span:last-child` (the day cells' row of squares), which comes later */
+.x-cal>div>span.x-calm{display:grid;grid-template-columns:repeat(7,8px);gap:2px}
+@container (max-width:290px){ .x-cal>div>span.x-calm{gap:1px} .x-cal.x-cal2>*{padding:3px 2px} }
+.x-cal .x-calm i{background:none}
+.x-cal .x-calm i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
+.x-cal .x-calm i.x-minisel{background:var(--ink)}
 .x-door .x-ovgo{border-color:var(--paper)}
 .x-doornote>span:not(.x-ovgo){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* the note as a whispered speech bubble (dashed), its tail pointing at the narrator's mouth */
