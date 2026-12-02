@@ -224,7 +224,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-card .x-rel{margin:10px 0 0;color:var(--ink)}
 .x-card .x-rel-muted{color:var(--paper);border-color:var(--paper)}
 .x-pop{position:fixed;z-index:21}
-.x-carddialog{width:fit-content;max-height:none;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
+.x-carddialog{width:fit-content;max-width:none;max-height:none;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
 .x-popclose{position:absolute;top:8px;right:8px;z-index:1;color:var(--paper);background:var(--ink);border:1px solid #fff5;padding:3px;display:flex}
 /* thumbnail on click (hover shows only the text tooltip); the close button sits on it */
 /* a square cut from the poster's centre, so the details and the drawer doors stay in view; "Anzeigen" (hold or tap)
@@ -276,13 +276,16 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* a block that is not a door (a short run's grid, the only date): no arrow tab, no press effect */
 .x-doorstill{cursor:default;padding-right:11px}.x-doorstill:hover{border-color:#fff5}.x-doorstill:active{translate:none}
 .x-doorstill .x-cal{margin:4px 0 0}
-/* a long run's preview: two month cells in the two-week grid's style (.x-cal); each day is the grid's square (8 px, a
+/* a long run's preview: three month cells in the two-week grid's style (.x-cal); each day is the grid's square (8 px, a
    frame), filled where there is a performance; a month with dates
    gets the light frame of a tappable day, the shown day's month is the light cell, the shown day an ink square */
-.x-doors .x-cal2{grid-template-columns:repeat(2,max-content);margin:4px 0 0}
+.x-doors .x-cal2{grid-template-columns:repeat(3,max-content);margin:4px 0 0}
 /* each month cell hugs its squares: the day cell's padding (3px 4px) and gap (4px), the name right above the squares; the
    free width to the right holds the arrow tab, so the door needs no reserved column */
 .x-door:has(.x-cal2){padding-right:11px}
+/* too narrow for the three cells and the tab side by side (320 px phones): the tab gets its own strip below */
+.x-doors{container-type:inline-size}
+@container (max-width:290px){ .x-door:has(.x-cal2){padding-bottom:36px} }
 .x-cal2>*{min-height:0;justify-content:flex-start}
 .x-cal .x-calon{border-color:var(--paper)}
 /* div>span.x-calm: beats `.x-cal span:last-child` (the day cells' row of squares), which comes later */
