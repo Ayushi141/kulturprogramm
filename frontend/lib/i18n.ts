@@ -191,7 +191,7 @@ const en = {
   ovLast: 'Only this date announced',
   detailsFor: (title: string) => `Details for ${title}`,
   // sticker on the popover photo
-  peek: 'Preview',
+  peek: 'Show',
   posterAlt: (title: string) => `Poster: ${title}`,
   addTo: (title: string) => `Add to shortlist: ${title}`,
   removeFrom: (title: string) => `Remove from shortlist: ${title}`,
@@ -370,7 +370,7 @@ const de: Dict = {
   ovDates: (n, until) => `${n} Termine bis ${until}`,
   ovLast: 'Nur dieser Termin angekündigt',
   detailsFor: title => `Details zu ${title}`,
-  peek: 'Vorschau',
+  peek: 'Anzeigen',
   posterAlt: title => `Plakat: ${title}`,
   addTo: title => `Auf den Merkzettel: ${title}`,
   removeFrom: title => `Vom Merkzettel streichen: ${title}`,

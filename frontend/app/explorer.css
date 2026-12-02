@@ -227,9 +227,9 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-carddialog{width:fit-content;max-height:none;padding:0;border:0;background:none;box-shadow:none;overflow:visible}
 .x-popclose{position:absolute;top:8px;right:8px;z-index:1;color:var(--paper);background:var(--ink);border:1px solid #fff5;padding:3px;display:flex}
 /* thumbnail on click (hover shows only the text tooltip); the close button sits on it */
-/* the whole poster, in the overview's format (portrait DIN A, 1 : √2); at most 62 % of the screen's height, so the
-   title and the buttons stay in view on short laptop screens (then the poster is cut a little at top and bottom) */
-.x-popphoto{aspect-ratio:1/1.414;max-height:62dvh;margin:-13px -14px 12px;border-bottom:1.5px solid var(--paper);overflow:hidden}
+/* a square cut from the poster's centre, so the details and the drawer doors stay in view; "Anzeigen" (hold or tap)
+   shows the whole poster. At most 62 % of the screen's height on short laptop screens */
+.x-popphoto{aspect-ratio:1;max-height:62dvh;margin:-13px -14px 12px;border-bottom:1.5px solid var(--paper);overflow:hidden}
 /* hold-to-peek: the popover photo is a button; holding it (finger, mouse or Space) shows the
    whole poster over a flat dark layer until released. No drag, no long-press menu. */
 .x-peekbtn{display:block;position:relative;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

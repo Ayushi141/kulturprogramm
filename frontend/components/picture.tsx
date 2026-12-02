@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Maximize } from 'lucide-react'
+import { Pointer } from 'lucide-react'
 import type { Category } from '@/lib/types'
 import { useT } from './i18n'
 import { Placeholder } from './placeholder'
@@ -113,7 +113,7 @@ export function Picture({ image, category, seed, peek, onPeek, lazy }: { image?:
         onContextMenu={e => e.preventDefault()} onKeyDown={key} onKeyUp={key} onBlur={() => { if (!pinned) end() }}>
         <img src={image} alt={t.posterAlt(peek)} draggable={false} onError={() => setFailed(true)} />
         <span className="x-peeksticker" aria-hidden="true">
-          <Maximize size={12} strokeWidth={2.5} />{t.peek}
+          <Pointer size={13} strokeWidth={2.5} />{t.peek}
         </span>
       </button>
       {/* inside a modal dialog (the event card in the poster view) the peek must join the dialog:
