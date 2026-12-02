@@ -59,7 +59,8 @@ kulturprogramm/
   (`teaser()`, two lines) and opens the event card with the context drawer open.
 - Event card: two drawer doors (`.x-door`: a framed block with a label, a preview and the overview's yellow arrow tab). Dates
   (`CardContext`, `guide.tsx`): a sparkline of the run (`RunLine`); the drawer has the times as one rule (`timeRule()`: the
-  usual time, differing weekdays, at most 3 single dates) and one small calendar per month; a tap on a day switches the card
+  usual time, differing weekdays, at most 3 single dates) and one small calendar per month (an even number); all dates within
+  14 days (`SHORT_DAYS`, most films): a two-week grid and one row per date instead; a tap on a day switches the card
   in place. Kontext (only with a note): the note's first sentences (`teaser()`); the drawer shows the note as a whispered
   speech bubble: its narrator speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Buttons, in this order also in the
   overview: "Tickets" (filled), "Merken" (bookmark; "Entfernen" when picked), "Teilen". Phones (`IN_CARD`, ≤ 700 px): a drawer opens inside the card (`.x-inset`) between
