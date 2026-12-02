@@ -84,6 +84,10 @@ export function EventCard({ it, onToggle, onClose, open }: {
   }
   const inCard = useInCard()
   const note = context?.[lang] ?? null
+  // the dates block: a short run (all dates within SHORT_DAYS) shows its two-week grid in place and has no drawer
+  const short = all.length > 1 && daysBetween(all[0].day, all[all.length - 1].day) < SHORT_DAYS
+  const last = all.length > 1 && shown.id === all[all.length - 1].id && !over(shown)
+  const runLabel = all.length < 2 ? t.onlyDate : last ? `${t.runDates(all.length)} · ${t.runLast}` : t.runDates(all.length)
   const [copied, setCopied] = useState(false)
   /** Phones open their share menu; elsewhere the link is copied. */
   const share = async () => {
@@ -118,7 +122,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
     return () => cancelAnimationFrame(id)
   }, [drawer])
   /** The open drawer's content, the same inside the card (phones) and beside it. */
-  const body = drawer === 'dates' && data && others.length > 0
+  const body = drawer === 'dates' && data && others.length > 0 && !short
     ? { label: t.otherDates, close: t.closeDates, content: <OtherDates shown={shown} all={all} onShow={setShown} /> }
     : drawer === 'context' && context
       ? { label: t.context, close: t.closeContext, content: <ContextNote context={context} category={shown.category} productionId={shown.ev.productionId} /> }
@@ -164,17 +168,19 @@ export function EventCard({ it, onToggle, onClose, open }: {
         <small ref={kicker}>{t.cat[shown.category].tag} / {t.dateline(t.wdl[weekday(shown.day)].toUpperCase(), dayLabel(shown.day))}</small>
         <div className="x-tt">{shown.ev.title}</div>
         <div className="x-tm">{spanLabel(shown, t)}<br />{ownName(shown.venue) && <>{shown.venue.organizer}<br /></>}{shown.venue.name} · {shown.venue.city}{shown.ev.price && <> · {shown.ev.price}</>}</div>
-        {/* the two drawers' doors: each shows a preview of its drawer (the run as a sparkline, the note's first sentences) */}
-        {(others.length > 0 || note) && (
+        {/* the dates block (always: its label says how many dates, the last one, or the only one) and the Kontext door.
+            Long runs: a row of tiny months, a door to the month calendars; short runs: the two-week grid in place */}
+        {data && (
           <div className="x-doors">
-            {others.length > 0 && (
-              <button className="x-door" onClick={() => toggle('dates')} aria-expanded={drawer === 'dates'}>
-                <small>{t.runDates(all.length)}</small>
-                <RunLine all={all} shown={shown} />
-                <span>{t.runSpan(dayLabel(all[0].day), dayLabel(all[all.length - 1].day))}</span>
-                <span className="x-ovgo" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
-              </button>
-            )}
+            {all.length < 2
+              ? <div className="x-door x-doorstill"><small>{runLabel}</small></div>
+              : short
+                ? <div className="x-door x-doorstill"><small>{runLabel}</small><DayGrid shown={shown} all={all} onShow={setShown} /></div>
+                : <button className="x-door x-doormini" onClick={() => toggle('dates')} aria-expanded={drawer === 'dates'}>
+                    <small>{runLabel}</small>
+                    <MiniMonths shown={shown} all={all} />
+                    <span className="x-ovgo" aria-hidden="true"><ArrowRight size={16} strokeWidth={2.5} /></span>
+                  </button>}
             {note && (
               <button className="x-door x-doornote" onClick={() => toggle('context')} aria-expanded={drawer === 'context'}>
                 <small>{t.context}</small>
@@ -216,33 +222,40 @@ export function EventCard({ it, onToggle, onClose, open }: {
 }
 
 /**
- * The card's dates sparkline: one axis from the first date to the last, a tick per performance in the category colour,
- * a taller paper tick for the shown one, small ticks under the axis at each month's start.
+ * The long run's preview: one tiny calendar per month from the first date to the last, side by side, its name below;
+ * a square per day (Monday first), filled in the category colour (lifted for the dark card) where there is a
+ * performance, in paper for the shown one. The calendar is its own time axis: a row is a week.
  */
-function RunLine({ all, shown }: { all: Item[]; shown: Item }) {
-  const first = all[0].day, n = Math.max(1, daysBetween(first, all[all.length - 1].day))
-  const x = (day: string) => (daysBetween(first, day) / n) * (RUN_W - 2) + 1
-  // thick ticks: 90 % of a day's width, between 3 and 5 units; in a daily run the days of a week join into one block
-  const w = Math.min(5, Math.max(3, 0.9 * (RUN_W - 2) / n))
-  let ticks = '', months = ''
-  for (const d of all) if (d.id !== shown.id) ticks += `M${x(d.day).toFixed(1)} 4V${RUN_H - 3}`
-  for (let i = 1; i <= n; i++) { const day = shiftDate(first, i); if (day.endsWith('-01')) months += `M${x(day).toFixed(1)} ${RUN_H - 3}V${RUN_H}` }
+function MiniMonths({ shown, all }: { shown: Item; all: Item[] }) {
+  const t = useT(), on = new Set(all.map(d => d.day))
+  const first = all[0].day, last = all[all.length - 1].day
+  const months: string[] = []
+  for (let m = first.slice(0, 7); m <= last.slice(0, 7); m = shiftDate(`${m}-28`, 7).slice(0, 7)) months.push(m)
   return (
-    <svg viewBox={`0 0 ${RUN_W} ${RUN_H}`} preserveAspectRatio="none" aria-hidden="true">
-      <path d={`M0 ${RUN_H - 3}H${RUN_W}${months}`} stroke="var(--grey)" strokeWidth="1" fill="none" />
-      <path d={ticks} className="x-runticks" style={{ '--cat': `var(--cat-${shown.category})` } as React.CSSProperties} strokeWidth={w} />
-      <path d={`M${x(shown.day).toFixed(1)} 0V${RUN_H - 3}`} stroke="var(--paper)" strokeWidth={w + 2} />
-    </svg>
+    <div className="x-minis" aria-hidden="true" style={{ '--cat': `var(--cat-${shown.category})` } as React.CSSProperties}>
+      {months.map(m => {
+        const [y, mm] = m.split('-').map(Number)
+        const lead = (weekday(`${m}-01`) + 6) % 7, length = new Date(Date.UTC(y, mm, 0)).getUTCDate()
+        return <div key={m} className="x-mini">
+          <div>
+            {Array.from({ length: lead }, (_, i) => <b key={'e' + i} />)}
+            {Array.from({ length }, (_, i) => {
+              const day = `${m}-${String(i + 1).padStart(2, '0')}`
+              return <i key={day} className={day === shown.day ? 'x-minisel' : on.has(day) ? 'x-minion' : undefined} />
+            })}
+          </div>
+          <small>{t.months[mm - 1]}</small>
+        </div>
+      })}
+    </div>
   )
 }
-/** The sparkline's drawing units; it is stretched to the door's width (1 unit: about 0.85 px on a phone). */
-const RUN_W = 300, RUN_H = 28
 
-/** Days in the short drawer's grid. A production whose dates all fit in it gets the short drawer, else the months. */
+/** Days in the short run's grid. A production whose dates all fit in it shows the grid in the card, else tiny months and a drawer. */
 const SHORT_DAYS = 14
 
 /**
- * The dates drawer, long form: the times as a rule ("usually 19:30 · Sundays 16:00") and its exceptions, then one small calendar
+ * The dates drawer (long runs only): the times as a rule ("usually 19:30 · Sundays 16:00") and its exceptions, then one small calendar
  * per month from the first date to the last, an even number (small multiples). A day with a performance is filled in the category
  * colour, the shown one in paper. A tap on a day shows its performance; on a day with two, the one not shown.
  */
@@ -256,7 +269,6 @@ function OtherDates({ shown, all, onShow }: {
   const byDay = new Map<string, Item[]>()
   for (const d of all) byDay.set(d.day, [...(byDay.get(d.day) ?? []), d])
   const first = all[0].day, last = all[all.length - 1].day
-  if (daysBetween(first, last) < SHORT_DAYS) return <ShortDates shown={shown} all={all} onShow={onShow} />
   const months: string[] = []
   for (let m = first.slice(0, 7); m <= last.slice(0, 7); m = shiftDate(`${m}-28`, 7).slice(0, 7)) months.push(m)
   // two months per row: an odd count gets the next month too, so no row is half empty
@@ -293,29 +305,23 @@ function OtherDates({ shown, all, onShow }: {
 }
 
 /**
- * The dates drawer, short form (all dates within `SHORT_DAYS`, as most films): a two-week grid from the first date with
- * one square per performance, then every date as a row with its time. A tap on a cell or a row shows that performance.
+ * The short run's dates, in the card: a two-week grid from the first date, a cell per day (weekday, date) with one square
+ * per performance; the shown day in paper. A tap on a cell shows its performance (on a day with two, the one not shown).
  */
-function ShortDates({ shown, all, onShow }: { shown: Item; all: Item[]; onShow: (d: Item) => void }) {
+function DayGrid({ shown, all, onShow }: { shown: Item; all: Item[]; onShow: (d: Item) => void }) {
   const t = useT(), first = all[0].day
-  const when = (d: Item) => `${t.wd[weekday(d.day)]} ${dayLabel(d.day)}`
-  return <>
-    <small>{t.otherDates}</small>
+  const when = (d: Item) => `${t.wd[weekday(d.day)]} ${dayLabel(d.day)} ${fmt(d.s)}`
+  return (
     <div className="x-cal" role="group" aria-label={t.calendarDaysLabel} style={{ '--cat': `var(--cat-${shown.category})` } as React.CSSProperties}>
       {Array.from({ length: SHORT_DAYS }, (_, i) => shiftDate(first, i)).map(day => {
         const on = all.filter(d => d.day === day), target = on.find(d => d.id !== shown.id)
         const label = <><span>{t.wd[weekday(day)]}<br />{+day.slice(8)}</span><span>{on.map(d => <i key={d.id} />)}</span></>
         return day === shown.day || !target
           ? <div key={day} className={day === shown.day ? 'x-calsel' : undefined}>{label}</div>
-          : <button key={day} onClick={() => onShow(target)} aria-label={t.openDate(`${when(target)} ${fmt(target.s)}`)}>{label}</button>
+          : <button key={day} onClick={() => onShow(target)} aria-label={t.openDate(when(target))}>{label}</button>
       })}
     </div>
-    <div className="x-daterows">
-      {all.map(d => d.id === shown.id
-        ? <div key={d.id} className="x-daterow x-datesel" aria-current="true"><span>{when(d)}</span><span>{fmt(d.s)}</span></div>
-        : <button key={d.id} className="x-daterow" onClick={() => onShow(d)}><span>{when(d)}</span><span>{fmt(d.s)}</span><ArrowRight size={15} /></button>)}
-    </div>
-  </>
+  )
 }
 
 /**
