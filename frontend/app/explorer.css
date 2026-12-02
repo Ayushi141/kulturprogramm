@@ -283,9 +283,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* each month cell hugs its squares: the day cell's padding (3px 4px) and gap (4px), the name right above the squares; the
    free width to the right holds the arrow tab, so the door needs no reserved column */
 .x-door:has(.x-cal2){padding-right:11px}
-/* too narrow for the three cells and the tab side by side (320 px phones): the tab gets its own strip below */
-.x-doors{container-type:inline-size}
-@container (max-width:290px){ .x-door:has(.x-cal2){padding-bottom:36px} }
+/* on 320 px phones the tab overlaps the third month's corner: the same place as on every door */
 .x-cal2>*{min-height:0;justify-content:flex-start}
 .x-cal .x-calon{border-color:var(--paper)}
 /* div>span.x-calm: beats `.x-cal span:last-child` (the day cells' row of squares), which comes later */
