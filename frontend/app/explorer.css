@@ -281,12 +281,14 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
    gets the light frame of a tappable day, the shown day's month is the light cell, the shown day an ink square */
 .x-doors .x-cal2{grid-template-columns:repeat(3,max-content);justify-content:space-between;margin:4px 0 0}
 /* each month cell hugs its squares (the day cell's padding 3px 4px and gap 4px, the name right above the squares); the
-   three cells spread over the full row with equal gaps; the arrow tab keeps its fixed corner and overlaps the third */
-.x-door:has(.x-cal2){padding-right:11px}
+   three cells spread with equal gaps over the door's text width, as wide as the Kontext text: the arrow tab has its
+   own column. On 320 px phones the squares' gap shrinks to 1 px and the cells' side padding to 2 px, so the three fit */
+.x-doors{container-type:inline-size}
 .x-cal2>*{min-height:0;justify-content:flex-start}
 .x-cal .x-calon{border-color:var(--paper)}
 /* div>span.x-calm: beats `.x-cal span:last-child` (the day cells' row of squares), which comes later */
 .x-cal>div>span.x-calm{display:grid;grid-template-columns:repeat(7,8px);gap:2px}
+@container (max-width:290px){ .x-cal>div>span.x-calm{gap:1px} .x-cal.x-cal2>*{padding:3px 2px} }
 .x-cal .x-calm i{background:none}
 .x-cal .x-calm i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
 .x-cal .x-calm i.x-minisel{background:var(--ink)}
