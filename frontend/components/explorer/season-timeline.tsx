@@ -9,6 +9,7 @@ import { EventCard } from './event-card'
 import { track } from '@/lib/track'
 import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
 import { BASE_W, MAX_ZOOM, MIN_W, NARROW } from './timeline'
+import { useKeepInView } from './keep-in-view'
 
 /* Geometry (logical px, scaled by Z like the day timeline) */
 const GUTTER = 200, R = 20, TOP = 52, LANE = 24, MARK_H = 11
@@ -64,6 +65,8 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
     const inside = r.left >= m && r.top >= m && r.right <= vw - m && r.bottom <= vh - m
     setPop(inside ? { ...pop, fitted: true } : { ...pop, fitted: true, x: Math.max(m, (vw - r.width) / 2), y: Math.max(m, (vh - r.height) / 2) })
   }, [pop])
+  // a popover that grows later (a drawer opens in the card) moves up to stay in view
+  useKeepInView(popRef, pop?.id, top => setPop(p => p && { ...p, y: top }))
   // close the popover on outside click, Escape or a real scroll
   useEffect(() => {
     if (!pop) return
