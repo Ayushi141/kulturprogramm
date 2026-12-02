@@ -73,6 +73,8 @@ const en = {
   topLabel: 'Only the standouts',
   readAi: 'Researched and written by AI.',
   readNew: 'NEW',
+  /** Sticker on the event card's kicker: the shown date is the last of several announced ones. */
+  lastDate: 'LAST CHANCE',
   // the context cards under the blue bar (context-cards.tsx)
   cardsLabel: 'Context on your selection',
   cardsMore: 'Read it all',
@@ -273,6 +275,7 @@ const de: Dict = {
   topLabel: 'Nur die Glanzstücke',
   readAi: 'Recherchiert und geschrieben von einer KI.',
   readNew: 'NEU',
+  lastDate: 'ZUM LETZTEN MAL',
   cardsLabel: 'Kontext zu deiner Auswahl',
   cardsMore: 'Ganz lesen',
   cardsPrev: 'Vorige Karte',

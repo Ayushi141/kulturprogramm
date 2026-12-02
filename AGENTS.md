@@ -62,7 +62,7 @@ kulturprogramm/
   usual time, differing weekdays, at most 3 single dates) and one small calendar per month (an even number); all dates within
   14 days (`SHORT_DAYS`, most films): a two-week grid and one row per date instead; a tap on a day switches the card
   in place. Kontext (only with a note): the note's first sentences (`teaser()`); the drawer shows the note as a whispered
-  speech bubble: its narrator speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Buttons, in this order also in the
+  speech bubble: its narrator speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. The last of several dates: „ZUM LETZTEN MAL" on the kicker (`.x-last`). Buttons, in this order also in the
   overview: "Tickets" (filled), "Merken" (bookmark; "Entfernen" when picked), "Teilen". Phones (`IN_CARD`, ≤ 700 px): a drawer opens inside the card (`.x-inset`) between
   details and buttons, the card scrolls to its kicker (poster one scroll up), the buttons stay at its bottom edge (sticky); the drawer's
   dashed top line is a ticket perforation, two notches cut by a mask at `--cut` (`placeCut()`), shadow as `drop-shadow` on `.x-cardwrap`.

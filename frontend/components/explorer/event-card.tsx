@@ -161,7 +161,9 @@ export function EventCard({ it, onToggle, onClose, open }: {
       <div className="x-card" ref={card} onScroll={placeCut}>
         <button className="x-popclose" aria-label={t.close} onClick={() => { track('card-close', shown); onClose() }}><X size={15} /></button>
         <div className="x-popphoto"><Picture image={shown.ev.image} category={shown.category} seed={shown.ev.title} key={it.id} peek={shown.ev.title} onPeek={() => track('card-preview', shown)} /></div>
-        <small ref={kicker}>{t.cat[shown.category].tag} / {t.dateline(t.wdl[weekday(shown.day)].toUpperCase(), dayLabel(shown.day))}</small>
+        {/* the last of several announced dates gets a sticker; a single date may be a one-off, so it gets none */}
+        <small ref={kicker}>{t.cat[shown.category].tag} / {t.dateline(t.wdl[weekday(shown.day)].toUpperCase(), dayLabel(shown.day))}
+          {all.length > 1 && shown.id === all[all.length - 1].id && !over(shown) && <b className="x-last">{t.lastDate}</b>}</small>
         <div className="x-tt">{shown.ev.title}</div>
         <div className="x-tm">{spanLabel(shown, t)}<br />{ownName(shown.venue) && <>{shown.venue.organizer}<br /></>}{shown.venue.name} · {shown.venue.city}{shown.ev.price && <> · {shown.ev.price}</>}</div>
         {/* the two drawers' doors: each shows a preview of its drawer (the run as a sparkline, the note's first sentences) */}
