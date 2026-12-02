@@ -66,8 +66,9 @@ kulturprogramm/
   overview: "Tickets" (filled), "Merken" (bookmark; "Entfernen" when picked), "Teilen". Phones (`IN_CARD`, ≤ 700 px): a drawer opens inside the card (`.x-inset`) between
   details and buttons, the card scrolls to its kicker (poster one scroll up; Kontext: to the card's bottom), the buttons stay at its bottom edge (sticky); the drawer's
   dashed top line is a ticket perforation, two notches cut by a mask at `--cut` (`placeCut()`), shadow as `drop-shadow` on `.x-cardwrap`.
-  The photo is a square cut from the poster's centre (at most 62 % of the screen height); its sticker „Anzeigen" (tap icon) shows the whole poster. More than 60 px of page scrolling closes
-  the card, in the dialog (`SCROLL_CLOSE`, `guide.tsx`) as in the timelines' popover.
+  The photo is a square cut from the poster's centre (at most 62 % of the screen height); its sticker „Anzeigen" (tap icon) shows the whole poster. More than 120 px of page scrolling closes
+  the card, in the dialog as in the timelines' popover (`SCROLL_CLOSE`, `event-card.tsx`); any tap outside only closes it,
+  also on a bar (`TAP_CLOSE_MS`).
   "Teilen" shares `/e/<id>` (`components/share-page.tsx`) and warms its preview `/e/<id>/preview.jpg`
   (`lib/og-image.tsx`: JPEG, photos via sharp, last 300 kept in memory).
 - Context cards (`context-cards.tsx`): small cards above the day strip (both views), one card per

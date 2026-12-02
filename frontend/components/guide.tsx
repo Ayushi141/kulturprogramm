@@ -14,7 +14,7 @@ import { DayStrip } from './explorer/day-strip'
 import { Overview } from './explorer/overview'
 import { PlanPanel } from './explorer/plan-panel'
 import { SeasonTimeline } from './explorer/season-timeline'
-import { CardContext, EventCard, type CardData, type Drawer } from './explorer/event-card'
+import { CardContext, EventCard, SCROLL_CLOSE, type CardData, type Drawer } from './explorer/event-card'
 import { ContextCards, teaser } from './explorer/context-cards'
 import { HalftoneField } from './explorer/halftone-field'
 import { relation, Timeline } from './explorer/timeline'
@@ -37,8 +37,6 @@ const HORIZON_DAYS = 183
 const LATER = 'later'
 /** Where an evening starts: the plan panel suggests events from here on. */
 const EVENING: Window = [17 * 60, 25 * 60]
-/** Pixels of page scrolling that close an open event card (the timeline's popover uses the same). */
-const SCROLL_CLOSE = 60
 /** What the timeline shows after a page load: afternoon to evening, 15:00–21:30. */
 const DEFAULT_WIN: Window = [15 * 60, 21 * 60 + 30]
 /**

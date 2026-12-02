@@ -35,6 +35,14 @@ export type Drawer = 'dates' | 'context'
 
 export const CardContext = createContext<CardData | null>(null)
 
+/** Pixels of page (or timeline) scrolling that close an open event card, in the dialog and in the timelines' popover. */
+export const SCROLL_CLOSE = 120
+/**
+ * A tap outside an open card only closes it. The timelines note when (`performance.now()`), so that the click that
+ * follows the tap on a bar does not open that bar's card at once.
+ */
+export const TAP_CLOSE_MS = 600
+
 /** Screens up to this width (phones) open a drawer inside the card; wider ones beside or over it. Same as explorer.css. */
 const IN_CARD = '(max-width: 700px)'
 
