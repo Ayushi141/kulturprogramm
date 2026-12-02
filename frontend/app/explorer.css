@@ -276,16 +276,16 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* a block that is not a door (a short run's grid, the only date): no arrow tab, no press effect */
 .x-doorstill{cursor:default;padding-right:11px}.x-doorstill:hover{border-color:#fff5}.x-doorstill:active{translate:none}
 .x-doorstill .x-cal{margin:4px 0 0}
-/* a long run's tiny months: side by side, the name on top, a square per day; filled: the category colour lifted to at
-   least 68 % lightness (OKLCH) for the dark card, as the filter icons; the shown day in paper. The names sit on one
-   line under the grids (the tallest month sets it), beside the arrow tab */
-.x-minis{display:flex;gap:8px;width:100%;margin-top:4px}
-.x-mini{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
-.x-mini>div{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
-.x-mini i{aspect-ratio:1;background:#fff2}
-.x-mini i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
-.x-mini i.x-minisel{background:var(--paper);outline:1px solid var(--paper)}
-.x-card .x-mini>small{margin:0}
+/* a long run's preview: two month cells in the two-week grid's style (.x-cal); each day is the grid's square (8 px, a
+   frame), filled where there is a performance; a month with dates
+   gets the light frame of a tappable day, the shown day's month is the light cell, the shown day an ink square */
+.x-doors .x-cal2{grid-template-columns:repeat(2,minmax(0,1fr));margin:4px 0 0}
+.x-cal .x-calon{border-color:var(--paper)}
+/* div>span.x-calm: beats `.x-cal span:last-child` (the day cells' row of squares), which comes later */
+.x-cal>div>span.x-calm{display:grid;grid-template-columns:repeat(7,8px);gap:2px;margin-top:6px}
+.x-cal .x-calm i{background:none}
+.x-cal .x-calm i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
+.x-cal .x-calm i.x-minisel{background:var(--ink)}
 .x-door .x-ovgo{border-color:var(--paper)}
 .x-doornote>span:not(.x-ovgo){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* the note as a whispered speech bubble (dashed), its tail pointing at the narrator's mouth */
