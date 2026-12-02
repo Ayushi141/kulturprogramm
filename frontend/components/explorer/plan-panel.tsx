@@ -1,7 +1,7 @@
 'use client'
 import { useContext, useState } from 'react'
 import { ArrowRight, ArrowUpRight, Bookmark } from 'lucide-react'
-import { endLabel, timeRange, type Item } from '@/lib/plan'
+import { timeRange, type Item } from '@/lib/plan'
 import { dayLabel, fmt, weekday } from '@/lib/time'
 import { useT } from '../i18n'
 import { CAT } from '@/lib/colors'
@@ -13,6 +13,8 @@ import { CardContext } from './event-card'
  * order; `suggestion` (a performance of the selected day) fills the empty panel.
  * A step is a short form of the event card, in the same order: kicker, title, place, "+N" button,
  * buttons. The title opens the full card; "+N" opens it with its dates drawer open.
+ * Each fact shows once: the day header holds only the date, the step its time. The city shows only
+ * when the picks lie in more than one city, and not when the venue's name already holds it.
  */
 type Props = {
   picks: Item[]
@@ -31,6 +33,8 @@ export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props)
   const byDay = new Map<string, Item[]>()
   picks.forEach(it => byDay.set(it.day, [...(byDay.get(it.day) ?? []), it]))
   const dayName = (d: string) => (d === today ? t.today : t.wd[weekday(d)].toUpperCase()) + ' ' + dayLabel(d)
+  const manyCities = new Set(picks.map(s => s.venue.city)).size > 1
+  const place = (s: Item) => manyCities && !s.venue.name.includes(s.venue.city) ? `${s.venue.name} · ${s.venue.city}` : s.venue.name
   const heading = <h2>{t.pickList}<span className="period">.</span></h2>
 
   if (!picks.length) return (
@@ -52,10 +56,9 @@ export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props)
       {heading}
       <p className="x-sum">{t.laterSum(picks.length, byDay.size)}</p>
       {[...byDay].map(([d, plan]) => {
-        const cities = [...new Set(plan.map(s => s.venue.city))].join(' + ').toUpperCase()
         return (
           <div className="x-planday" key={d}>
-            <p><b>{dayName(d)}</b> · {fmt(plan[0].s)} → {endLabel(plan[plan.length - 1], t)} · {cities}</p>
+            <p><b>{dayName(d)}</b></p>
             <div className="x-steps">
               {plan.map((s, i) => {
                 // minutes between this end (estimated when not announced) and the next start
@@ -65,7 +68,7 @@ export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props)
                   <div className="x-step" key={s.id}>
                     <small>{t.cat[s.category].tag} / {timeRange(s, t)}</small>
                     <h3><button onClick={() => onOpen(s)} aria-label={t.detailsFor(s.ev.title)}>{s.ev.title}</button></h3>
-                    <p><i style={{ background: CAT[s.category].color }} /><span>{s.venue.name} · {s.venue.city}{s.ev.price ? ' · ' + s.ev.price : ''}</span></p>
+                    <p><i style={{ background: CAT[s.category].color }} /><span>{place(s)}{s.ev.price ? ' · ' + s.ev.price : ''}</span></p>
                     {others(s) > 0 && (
                       <div className="x-tags">
                         <button className="x-more" onClick={() => onOpen(s, 'dates')}>{t.moreDates(others(s))} <ArrowRight size={13} /></button>

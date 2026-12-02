@@ -62,7 +62,8 @@ const en = {
   productionsShort: (n: number) => `${n} ${n === 1 ? 'production' : 'productions'}`,
   saveNext: (title: string) => `Save the next show: ${title}`,
   removeNext: (title: string) => `Remove the next show: ${title}`,
-  laterSum: (n: number, evenings: number) => `${n} SAVED · ${evenings} ${evenings === 1 ? 'EVENING' : 'EVENINGS'}`,
+  /** The evenings only when they differ from the picks (two on one evening). */
+  laterSum: (n: number, evenings: number) => `${n} SAVED` + (evenings === n ? '' : ` · ${evenings} ${evenings === 1 ? 'EVENING' : 'EVENINGS'}`),
 
   // control bar and hints
   categoriesGroup: 'Categories (choose one or more)',
@@ -114,10 +115,8 @@ const en = {
   removeShort: 'Remove',
   from: 'from',
   endNotAnnounced: 'end not announced',
-  /** End of the evening when the last pick has no announced end. */
-  open: 'open',
   // other dates of the production
-  moreDates: (n: number) => `+${n} more ${n === 1 ? 'date' : 'dates'}`,
+  moreDates: (n: number) => `+${n} ${n === 1 ? 'date' : 'dates'}`,
   otherDates: 'MORE DATES',
   calendarLabel: 'All dates, by month',
   calendarDaysLabel: 'Performances in two weeks',
@@ -264,7 +263,7 @@ const de: Dict = {
   productionsShort: n => `${n} ${n === 1 ? 'Produktion' : 'Produktionen'}`,
   saveNext: title => `Nächste Vorstellung merken: ${title}`,
   removeNext: title => `Nächste Vorstellung entfernen: ${title}`,
-  laterSum: (n, evenings) => `${n} GEMERKT · ${evenings} ${evenings === 1 ? 'ABEND' : 'ABENDE'}`,
+  laterSum: (n, evenings) => `${n} GEMERKT` + (evenings === n ? '' : ` · ${evenings} ${evenings === 1 ? 'ABEND' : 'ABENDE'}`),
 
   categoriesGroup: 'Kategorien (Mehrfachauswahl)',
   viewGroup: 'Ansicht',
@@ -310,8 +309,7 @@ const de: Dict = {
   removeShort: 'Entfernen',
   from: 'ab',
   endNotAnnounced: 'Ende nicht angegeben',
-  open: 'offen',
-  moreDates: n => `+${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`,
+  moreDates: n => `+${n} ${n === 1 ? 'Termin' : 'Termine'}`,
   otherDates: 'WEITERE TERMINE',
   calendarLabel: 'Alle Termine, nach Monaten',
   calendarDaysLabel: 'Vorstellungen in zwei Wochen',
