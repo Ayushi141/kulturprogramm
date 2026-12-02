@@ -279,10 +279,14 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* a long run's preview: two month cells in the two-week grid's style (.x-cal); each day is the grid's square (8 px, a
    frame), filled where there is a performance; a month with dates
    gets the light frame of a tappable day, the shown day's month is the light cell, the shown day an ink square */
-.x-doors .x-cal2{grid-template-columns:repeat(2,minmax(0,1fr));margin:4px 0 0}
+.x-doors .x-cal2{grid-template-columns:repeat(2,max-content);margin:4px 0 0}
+/* each month cell hugs its squares: the day cell's padding (3px 4px) and gap (4px), the name right above the squares; the
+   free width to the right holds the arrow tab, so the door needs no reserved column */
+.x-door:has(.x-cal2){padding-right:11px}
+.x-cal2>*{min-height:0;justify-content:flex-start}
 .x-cal .x-calon{border-color:var(--paper)}
 /* div>span.x-calm: beats `.x-cal span:last-child` (the day cells' row of squares), which comes later */
-.x-cal>div>span.x-calm{display:grid;grid-template-columns:repeat(7,8px);gap:2px;margin-top:6px}
+.x-cal>div>span.x-calm{display:grid;grid-template-columns:repeat(7,8px);gap:2px}
 .x-cal .x-calm i{background:none}
 .x-cal .x-calm i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
 .x-cal .x-calm i.x-minisel{background:var(--ink)}
