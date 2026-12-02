@@ -13,6 +13,8 @@ import { useKeepInView } from './keep-in-view'
 
 /* Geometry (logical px, scaled by Z like the day timeline) */
 const GUTTER = 200, R = 20, TOP = 52, LANE = 24, MARK_H = 11
+/** Screen pixels around a square that still hit it (a fingertip); the nearest square in reach wins. */
+const REACH = 16
 /** Phones: the title sits on its own row above the marks, and each day gets at least DAY_PX. */
 const TITLE_ROW = 17, DAY_PX = 5
 const { ink: INK, grey: GREY, card: CARD, rule: RULE, ruleFaint: RULE_FAINT } = PALETTE
@@ -201,7 +203,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
             if (planned) picked += box(x, y); else if (it.id === selId) strong += box(x, y); else plain += box(x, y)
           }
           return <Fragment key={pr.key}>
-            <rect data-lane={pr.key} x={L + first * k} y={y - LANE / 2} width={(last - first + 1) * k} height={LANE} fill="transparent" />
+            <rect data-lane={pr.key} x={L + first * k - REACH} y={y - LANE / 2} width={(last - first + 1) * k + 2 * REACH} height={LANE} fill="transparent" />
             <line x1={xd(pr.dates[0].day)} x2={xd(pr.dates[pr.dates.length - 1].day)} y1={y} y2={y} stroke={INK} strokeWidth={1} opacity={0.45} pointerEvents="none" />
             {plain && <path d={plain} fill={cat.color} stroke={INK} strokeWidth={1} pointerEvents="none" />}
             {strong && <path d={strong} fill={cat.color} stroke={INK} strokeWidth={2} pointerEvents="none" />}
@@ -221,7 +223,11 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
     const key = (e.target as Element).getAttribute?.('data-lane'), m = svg.current?.getScreenCTM()
     if (!key || !m) return
     const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x
-    return layout.at.get(key)?.get(Math.floor((x - L) / k))
+    // the nearest performance within REACH screen pixels (m.a: screen pixels per chart unit)
+    const day = (x - L) / k - 0.5, reach = REACH / m.a / k
+    let best: Item | undefined, gap = Infinity
+    for (const [d, it] of layout.at.get(key) ?? []) { const g = Math.abs(d - day); if (g <= Math.max(reach, 0.5) && g < gap) { best = it; gap = g } }
+    return best
   }
 
   const near = (cx: number, cy: number, w = 340, h = 200): Float => ({
