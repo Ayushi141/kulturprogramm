@@ -120,6 +120,7 @@ const en = {
   moreDates: (n: number) => `+${n} more ${n === 1 ? 'date' : 'dates'}`,
   otherDates: 'MORE DATES',
   calendarLabel: 'All dates, by month',
+  calendarDaysLabel: 'Performances in two weeks',
   closeDates: 'Close dates',
   openDate: (when: string) => `Open ${when}`,
   /** The card's dates block: its label, then the first and the last date. */
@@ -312,6 +313,7 @@ const de: Dict = {
   moreDates: n => `+${n} ${n === 1 ? 'weiterer Termin' : 'weitere Termine'}`,
   otherDates: 'WEITERE TERMINE',
   calendarLabel: 'Alle Termine, nach Monaten',
+  calendarDaysLabel: 'Vorstellungen in zwei Wochen',
   closeDates: 'Termine schließen',
   openDate: when => `${when} öffnen`,
   runDates: n => `${n} Termine`,
