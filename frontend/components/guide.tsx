@@ -360,7 +360,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
               plan={plan} planIds={planIds} onToggle={onToggle} onWindow={setWin} />
           </>}
 
-          {now && <PlanPanel picks={picks} today={now.day} suggestion={isLater ? undefined : suggestion} onToggle={onToggle} onOpen={setDetail} />}
+          {now && <PlanPanel picks={picks} today={now.day} horizon={HORIZON_DAYS} suggestion={isLater ? undefined : suggestion} onToggle={onToggle} onOpen={setDetail} />}
         </section>
       </>}
       <SiteFooter lang={lang} />

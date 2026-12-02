@@ -10,13 +10,12 @@ import { track } from '@/lib/track'
 import { useLang, useT } from '../i18n'
 import { CardContext, type Drawer } from './event-card'
 import { Souffleur } from './mascots'
+import { Dates, monthTicks, type Strip } from './date-strip'
 
 /** Productions in "Ganz oben" (the best by score) and in "Lohnt sich" (the next ones). The rest follows by time. */
 const TOP = 3, WORTH = 3
 /** Phones (the CSS breakpoint for phones): no "Lohnt sich", its productions join the list. */
 const PHONE = '(max-width: 700px)'
-/** Width and height of the date strip, in SVG units (it scales with the type, see `.x-ovspark`). */
-const SPARK_W = 132, SPARK_H = 12
 
 type Props = {
   /** The performances to show: one day's upcoming ones, or the "later" range (plus picks), already filtered. */
@@ -185,7 +184,7 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
           <button className="x-ovopen x-ovopen-quiet" aria-label={t.detailsFor(pr.title)}
             onClick={() => { track('overview-open', it, { place: size }); onOpen(it) }} />
         </h3>
-        <Dates pr={pr} strip={strip} />
+        <Dates it={pr.dates[0]} all={pr.dates} strip={strip} />
         {note && <p className="x-ovnote">{note}</p>}
         {size === 'lead' && (
           <div className="x-ovactions">
@@ -218,7 +217,7 @@ function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 
         <small>{t.cat[it.category].tag} · {when}</small>
         <h3>{pr.title}</h3>
         <p className="x-ovplace">{place}</p>
-        <Dates pr={pr} strip={strip} />
+        <Dates it={pr.dates[0]} all={pr.dates} strip={strip} />
         {note && <p className="x-ovnote">{note}</p>}
         <button className={note ? 'x-ovopen' : 'x-ovopen x-ovopen-quiet'} aria-label={t.detailsFor(pr.title)}
           onClick={() => { track('overview-open', it, { place: 'row' }); onOpen(it, note ? 'context' : undefined) }}>
@@ -230,66 +229,6 @@ function Row({ pr, mode, strip, note, onOpen }: { pr: Production; mode: 'day' | 
     </article>
   )
 }
-
-/** The date strips' common axis: its first day, its length in days, and the month ticks under it (drawn once). */
-type Strip = { from: string; days: number; months: string; range: readonly [string, string] }
-
-/** The x position of a day on the date strip, from `from` (left edge) to the last day of the horizon (right edge). */
-const sparkX = (from: string, days: number) => (day: string) =>
-  (Math.max(0, Math.min(days - 1, daysBetween(from, day))) / (days - 1)) * (SPARK_W - 2) + 1
-
-/** The month ticks under the axis: the same for every entry, so the overview computes them once. */
-function monthTicks(from: string, days: number) {
-  const x = sparkX(from, days)
-  let d = ''
-  for (let i = 1; i < days; i++) { const day = shiftDate(from, i); if (day.endsWith('-01')) d += `M${x(day).toFixed(1)} ${SPARK_H - 2}V${SPARK_H}` }
-  return d
-}
-
-/**
- * The date strip, after Edward Tufte's small multiples: every upcoming performance of the production (also
- * outside the selection, from `CardContext`) as one tick on the same axis for all entries, today to the
- * horizon. So the strips compare at a glance: a film for the next two weeks is a short cluster on the left,
- * a repertoire piece ticks across the season, a last date is one tick. The shown performance is ink and
- * taller; months are faint ticks under the axis; a faint red band marks the selection (`Band`), and dates
- * before it are grey. The label says how many dates and until when.
- * One `<path>` per mark style, never an element per performance.
- */
-function Dates({ pr, strip }: { pr: Production; strip: Strip }) {
-  const t = useT(), data = useContext(CardContext)
-  const shown = pr.dates[0], category: Category = shown.category
-  const all = data?.dates(shown) ?? pr.dates
-  const x = sparkX(strip.from, strip.days)
-  // dates before the selection grey (behind what you browse: in "later" the first week, on a day the days
-  // up to it); from the selection on in the category colour
-  let inside = '', outside = ''
-  for (const d of all) {
-    if (d.id === shown.id) continue
-    const tick = `M${x(d.day).toFixed(1)} 3V${SPARK_H - 2}`
-    if (d.day >= strip.range[0]) inside += tick; else outside += tick
-  }
-  const sx = x(shown.day).toFixed(1), last = all[all.length - 1]
-  return (
-    <p className="x-ovdates">
-      <svg className="x-ovspark" viewBox={`0 0 ${SPARK_W} ${SPARK_H}`} aria-hidden="true">
-        <Band strip={strip} />
-        <path d={`M0 ${SPARK_H - 2.5}H${SPARK_W}`} stroke="var(--grey)" strokeWidth="1" />
-        <path d={strip.months} stroke="var(--grey)" strokeWidth="1" />
-        <path d={outside} stroke="var(--grey)" strokeWidth="1.6" opacity=".45" />
-        <path d={inside} stroke={CAT[category].color} strokeWidth="1.6" />
-        <path d={`M${sx} 0V${SPARK_H - 2}`} stroke="var(--ink)" strokeWidth="2.4" />
-      </svg>
-      <span>{all.length > 1 ? t.ovDates(all.length, dayLabel(last.day)) : t.ovLast}</span>
-    </p>
-  )
-}
-
-/** The selection on the date strip's axis: a faint red band, as the day buttons mark what the timeline shows. At least 2 units wide (one day is less). */
-function Band({ strip }: { strip: Strip }) {
-  const x = sparkX(strip.from, strip.days), x0 = x(strip.range[0]) - 1, x1 = x(strip.range[1]) + 1
-  return <rect x={x0} y={0} width={Math.max(2, x1 - x0)} height={SPARK_H - 2.5} fill="var(--red)" opacity=".16" />
-}
-
 
 /** True on a phone-wide screen (`PHONE`); follows the window when it changes (a turned phone, a resized window). */
 function usePhone() {

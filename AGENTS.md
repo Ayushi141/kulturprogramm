@@ -42,7 +42,8 @@ kulturprogramm/
   click slow); `hitAt()` finds the performance from the pointer's x; a production's title (`data-title`) opens its first one. The lists it gets are cached (`useMemo` in
   `guide.tsx`): a new array on each render makes it lay out again. Picks are saved under the day of
   each performance; "Merkzettel" (`plan-panel.tsx`) lists all of them from today on, by day, each as a
-  short event card (title: the full card, "+N": the card with its dates drawer open). Each fact shows once: the day
+  short event card without a frame (a category line at the left edge; title: the full card; the overview's date strip,
+  `date-strip.tsx`: the card with its dates drawer open; the filled bookmark in the corner removes it). Each fact shows once: the day
   header holds only the date; the city only when the picks lie in more than one city and the venue name lacks it. One mark says "picked": in the
   day timeline an ink line under the bar (start dot, hollow end dot), in the season timeline an ink square; the
   thicker outline marks the open card. The print-shop grid (`main#top`) shows only where an element has no
@@ -86,7 +87,7 @@ kulturprogramm/
   "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab (yellow, black
   arrow) in each card's corner, a grey arrow at each row's right edge, cards sink into their shadow while pressed. Images: one format for all,
   portrait DIN A 1 : √2 (`.x-ovposter`; most productions have film posters), others cut from the centre. NEU:
-  `imported_at` under 7 days old. Umami event `overview-open`. Date strip on every entry (`Dates`): each upcoming
+  `imported_at` under 7 days old. Umami event `overview-open`. Date strip on every entry (`Dates`, `date-strip.tsx`): each upcoming
   performance as a tick on one axis for all entries (today to the horizon), one `<path>` per mark style; a faint red
   band marks the selection, dates before it are grey.
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.

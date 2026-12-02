@@ -1,31 +1,35 @@
 'use client'
-import { useContext, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Bookmark } from 'lucide-react'
+import { useContext, useState, type CSSProperties } from 'react'
+import { ArrowUpRight, Bookmark } from 'lucide-react'
 import { timeRange, type Item } from '@/lib/plan'
 import { dayLabel, fmt, weekday } from '@/lib/time'
 import { useT } from '../i18n'
-import { CAT } from '@/lib/colors'
 import { CardContext } from './event-card'
+import { Dates, monthTicks, type Strip } from './date-strip'
 
 /**
  * "Merkzettel": every saved performance from today on, whatever day is selected, grouped by day.
  * Within a day the steps show the breaks and overlaps between them. `picks` is in date and time
  * order; `suggestion` (a performance of the selected day) fills the empty panel.
- * A step is a short form of the event card, in the same order: kicker, title, place, "+N" button,
- * buttons. The title opens the full card; "+N" opens it with its dates drawer open.
+ * A step is a short form of the event card, without a frame: a category-coloured line at its left edge,
+ * kicker, title, place, the date strip (`Dates`, the overview's), "Tickets", and the filled bookmark in the
+ * corner, which removes the pick. The title opens the full card; the date strip opens it with its dates
+ * drawer open.
  * Each fact shows once: the day header holds only the date, the step its time. The city shows only
  * when the picks lie in more than one city, and not when the venue's name already holds it.
  */
 type Props = {
   picks: Item[]
   today: string
+  /** Length of the date strips' axis in days, from today (as in the overview). */
+  horizon: number
   suggestion?: Item
   onToggle: (id: string) => void
   /** Opens the event card of a performance; `'dates'`: with its dates drawer open. */
   onOpen: (it: Item, open?: 'dates') => void
 }
 
-export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props) {
+export function PlanPanel({ picks, today, horizon, suggestion, onToggle, onOpen }: Props) {
   const t = useT(), data = useContext(CardContext)
   /** The other upcoming dates of the production, as the event card counts them. */
   const others = (it: Item) => (data?.dates(it).length ?? 1) - 1
@@ -35,6 +39,8 @@ export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props)
   const dayName = (d: string) => (d === today ? t.today : t.wd[weekday(d)].toUpperCase()) + ' ' + dayLabel(d)
   const manyCities = new Set(picks.map(s => s.venue.city)).size > 1
   const place = (s: Item) => manyCities && !s.venue.name.includes(s.venue.city) ? `${s.venue.name} · ${s.venue.city}` : s.venue.name
+  // one axis for all date strips: today to the horizon, no selection band
+  const strip: Strip = { from: today, days: horizon, months: monthTicks(today, horizon) }
   const heading = <h2>{t.pickList}<span className="period">.</span></h2>
 
   if (!picks.length) return (
@@ -65,19 +71,17 @@ export function PlanPanel({ picks, today, suggestion, onToggle, onOpen }: Props)
                 const nx = plan[i + 1], gap = nx ? nx.s - s.e : 0
                 const leg = gap < 0 && s.endKnown ? ' x-bad' : '' // red only for a certain overlap
                 return [
-                  <div className="x-step" key={s.id}>
-                    <small>{t.cat[s.category].tag} / {timeRange(s, t)}</small>
-                    <h3><button onClick={() => onOpen(s)} aria-label={t.detailsFor(s.ev.title)}>{s.ev.title}</button></h3>
-                    <p><i style={{ background: CAT[s.category].color }} /><span>{place(s)}{s.ev.price ? ' · ' + s.ev.price : ''}</span></p>
-                    {others(s) > 0 && (
-                      <div className="x-tags">
-                        <button className="x-more" onClick={() => onOpen(s, 'dates')}>{t.moreDates(others(s))} <ArrowRight size={13} /></button>
-                      </div>
-                    )}
-                    <div className="x-popbtns">
-                      <button onClick={() => onToggle(s.id)}><Bookmark size={15} fill="currentColor" />{t.removeShort}</button>
-                      {s.ev.url && <a href={s.ev.url} target="_blank" rel="noopener noreferrer">{t.tickets}<ArrowUpRight size={15} /></a>}
+                  <div className="x-step" key={s.id} style={{ '--cat': `var(--cat-${s.category})` } as CSSProperties}>
+                    <div>
+                      <small>{t.cat[s.category].tag} / {s.endKnown ? timeRange(s, t) : `${t.from} ${fmt(s.s)}`}</small>
+                      <h3><button onClick={() => onOpen(s)} aria-label={t.detailsFor(s.ev.title)}>{s.ev.title}</button></h3>
+                      <p>{place(s)}{s.ev.price ? ' · ' + s.ev.price : ''}</p>
+                      {others(s) > 0
+                        ? <button className="x-stepdates" onClick={() => onOpen(s, 'dates')}><Dates it={s} strip={strip} /></button>
+                        : <Dates it={s} strip={strip} />}
+                      {s.ev.url && <a className="x-steptix" href={s.ev.url} target="_blank" rel="noopener noreferrer">{t.tickets}<ArrowUpRight size={15} /></a>}
                     </div>
+                    <button className="x-unpick" onClick={() => onToggle(s.id)} aria-label={t.removeShort} title={t.removeShort}><Bookmark size={18} fill="currentColor" /></button>
                   </div>,
                   nx && <div className={'x-leg' + leg} key={s.id + '-leg'}>
                     <b>→</b>{!s.endKnown
