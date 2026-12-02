@@ -222,14 +222,16 @@ export function EventCard({ it, onToggle, onClose, open }: {
 function RunLine({ all, shown }: { all: Item[]; shown: Item }) {
   const first = all[0].day, n = Math.max(1, daysBetween(first, all[all.length - 1].day))
   const x = (day: string) => (daysBetween(first, day) / n) * (RUN_W - 2) + 1
+  // ticks as thick as the space allows: most of a day's width, between 1.5 and 3 units (daily runs stay apart)
+  const w = Math.min(3, Math.max(1.5, 0.7 * (RUN_W - 2) / n))
   let ticks = '', months = ''
   for (const d of all) if (d.id !== shown.id) ticks += `M${x(d.day).toFixed(1)} 4V${RUN_H - 3}`
   for (let i = 1; i <= n; i++) { const day = shiftDate(first, i); if (day.endsWith('-01')) months += `M${x(day).toFixed(1)} ${RUN_H - 3}V${RUN_H}` }
   return (
     <svg viewBox={`0 0 ${RUN_W} ${RUN_H}`} preserveAspectRatio="none" aria-hidden="true">
       <path d={`M0 ${RUN_H - 3}H${RUN_W}${months}`} stroke="var(--grey)" strokeWidth="1" fill="none" />
-      <path d={ticks} stroke={CAT[shown.category].color} strokeWidth="1" />
-      <path d={`M${x(shown.day).toFixed(1)} 0V${RUN_H - 3}`} stroke="var(--paper)" strokeWidth="2.6" />
+      <path d={ticks} stroke={CAT[shown.category].color} strokeWidth={w} />
+      <path d={`M${x(shown.day).toFixed(1)} 0V${RUN_H - 3}`} stroke="var(--paper)" strokeWidth={w + 1.5} />
     </svg>
   )
 }
@@ -238,7 +240,7 @@ const RUN_W = 300, RUN_H = 18
 
 /**
  * The dates drawer: the times as a rule ("usually 19:30 · Sundays 16:00") and its exceptions, then one small calendar
- * per month from the first date to the last (small multiples). A day with a performance is filled in the category
+ * per month from the first date to the last, an even number (small multiples). A day with a performance is filled in the category
  * colour, the shown one in paper. A tap on a day shows its performance; on a day with two, the one not shown.
  */
 function OtherDates({ shown, all, onShow }: {
@@ -253,6 +255,8 @@ function OtherDates({ shown, all, onShow }: {
   const first = all[0].day, last = all[all.length - 1].day
   const months: string[] = []
   for (let m = first.slice(0, 7); m <= last.slice(0, 7); m = shiftDate(`${m}-28`, 7).slice(0, 7)) months.push(m)
+  // two months per row: an odd count gets the next month too, so no row is half empty
+  if (months.length % 2) months.push(shiftDate(`${months[months.length - 1]}-28`, 7).slice(0, 7))
   const when = (d: Item) => `${t.wd[weekday(d.day)]} ${dayLabel(d.day)} ${fmt(d.s)}`
 
   return <>
