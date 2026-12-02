@@ -128,11 +128,6 @@ const en = {
   /** The dates block's label on the last of several dates, after the count; and when there is only one date. */
   runLast: 'last chance',
   onlyDate: 'Only this date',
-  /** The drawer's times: the usual one, then the weekdays that differ, then single dates. */
-  timesUsual: (time: string) => `Usually ${time}`,
-  onWeekdays: ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'],
-  and: 'and',
-  timesMore: (n: number) => `+${n} more`,
   // the context drawer: a note by a narrator (NARRATOR in mascots.tsx)
   context: 'Context',
   contextHead: 'CONTEXT',
@@ -321,10 +316,6 @@ const de: Dict = {
   runDates: n => `${n} Termine`,
   runLast: 'zum letzten Mal',
   onlyDate: 'Nur dieser Termin',
-  timesUsual: time => `Meist ${time}`,
-  onWeekdays: ['sonntags', 'montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags'],
-  and: 'und',
-  timesMore: n => `+${n} andere`,
   context: 'Kontext',
   contextHead: 'KONTEXT',
   aiGenerated: 'KI-GENERIERT',
