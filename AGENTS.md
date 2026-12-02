@@ -57,9 +57,12 @@ kulturprogramm/
   "In focus" (both views, so the header does not change with the view): the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
   earlier one; nothing scored left: no card. It ignores the categories but not the cities. With a note, it shows the note's start under the title
   (`teaser()`, two lines) and opens the event card with the context drawer open.
-- Event card: "+N" opens a drawer of the production's dates (`CardContext`, `guide.tsx`), a 14-day or 7-month grid, then rows; a tap switches the card in place.
-  "Kontext" (looked-up productions only) opens the note as a whispered speech bubble: its narrator
-  speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Phones (`IN_CARD`, ≤ 700 px): a drawer opens inside the card (`.x-inset`) between
+- Event card: two drawer doors (`.x-door`: a framed block with a label, a preview and the overview's yellow arrow tab). Dates
+  (`CardContext`, `guide.tsx`): a sparkline of the run (`RunLine`); the drawer has the times as one rule (`timeRule()`: the
+  usual time, differing weekdays, at most 3 single dates) and one small calendar per month; a tap on a day switches the card
+  in place. Kontext (only with a note): the note's first sentences (`teaser()`); the drawer shows the note as a whispered
+  speech bubble: its narrator speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Buttons, in this order also in the
+  overview: "Tickets" (filled), "Merken" (bookmark; "Entfernen" when picked), "Teilen". Phones (`IN_CARD`, ≤ 700 px): a drawer opens inside the card (`.x-inset`) between
   details and buttons, the card scrolls to its kicker (poster one scroll up), the buttons stay at its bottom edge (sticky); the drawer's
   dashed top line is a ticket perforation, two notches cut by a mask at `--cut` (`placeCut()`), shadow as `drop-shadow` on `.x-cardwrap`.
   The photo shows the whole poster (portrait 1 : √2, at most 62 % of the screen height). More than 60 px of page scrolling closes
@@ -73,7 +76,7 @@ kulturprogramm/
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).
 - "Übersicht" view (`overview.tsx`, `#overview`; old links `#poster`, `#context` open it): follows the day strip; one
   entry per production (`productions()`) at its first performance (time: that one only); in three sections by `score` (not shown): "Ganz oben" (the best 3: "Der
-  Abend" large left with "Tickets" and "Merkzettel", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row; not on phones, there they join the list),
+  Abend" large left with "Tickets" and "Merken", 2 and 3 right), "Lohnt sich" (the next 3, cards in a row; not on phones, there they join the list),
   "Auch heute" (or "morgen", the weekday; "later": one section per month, "Dezember 2026"): the rest and the unscored,
   by time, a two-column list). The first two show the whole note; the list cuts it to three lines plus "Weiterlesen", and opens the card on
   "Kontext". A tap anywhere opens the event card (a cover button's `::after`); tap cues: an arrow tab (yellow, black

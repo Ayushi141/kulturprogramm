@@ -251,8 +251,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-rel{background:var(--yellow);border:1px solid var(--ink);padding:5px 8px;display:inline-block}
 .x-rel-muted{background:none;border-style:dashed}
 
-/* the production's other dates, on the event card: a yellow hint under the times, then after
-   the buttons a two-week calendar (one square per performance) and the dates as rows */
+/* "+N weitere Termine" in the Merkzettel (plan-panel.tsx) and the guide's steps: a yellow sticker */
 .x-more{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 9px;background:var(--yellow);color:var(--ink);border:1px solid var(--ink);transform:rotate(-1deg)}
 /* both drawers (dates, context): as tall as the card, beside it on the right, or over it if the
    window has no room for both (z-index: above the card's close button); each scrolls by itself, so
@@ -265,8 +264,18 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 @media (min-width:701px){ .x-drawer-note{width:clamp(100%, var(--room), 200%)} .x-drawer.x-drawer-over{width:100%} }
 /* the drawer's heading only (a direct child), not the AI label inside the bubble */
 .x-drawer>small{display:block;margin:0 30px 10px 0}
-/* "+N weitere Termine" and "Kontext": the open one turns light */
-.x-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.x-tags .x-more{margin-top:0}.x-more[aria-expanded=true]{background:var(--paper)}
+.x-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}.x-tags .x-more{margin-top:0}
+/* the event card's two drawer doors (dates, Kontext): a framed block with a label, a preview of the drawer and the
+   overview's yellow arrow tab (.x-ovgo) as the tap cue; it sinks while pressed, the open one gets a light frame */
+.x-doors{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.x-door{position:relative;display:flex;flex-direction:column;gap:5px;width:100%;padding:9px 44px 11px 11px;background:none;border:1px solid #fff5;color:var(--paper);text-align:left;cursor:pointer}
+.x-door:hover{filter:none;border-color:var(--paper)}.x-door:hover .x-ovgo svg{translate:3px 0}
+.x-door:active{translate:2px 2px;transition:translate .05s}
+.x-door[aria-expanded=true]{border-color:var(--paper)}
+.x-card .x-door>small{margin:0;text-transform:uppercase}
+.x-door>svg{width:100%;height:calc(18 * var(--zs));overflow:visible}
+.x-door .x-ovgo{border-color:var(--paper)}
+.x-doornote>span:not(.x-ovgo){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* the note as a whispered speech bubble (dashed), its tail pointing at the narrator's mouth */
 /* the drawer is as tall as the card: a long note scrolls inside the bubble, the narrator stays */
 .x-bubble{position:relative;z-index:1;display:flex;flex-direction:column;min-height:0;padding:11px 13px 10px;background:var(--yellow);color:var(--ink);border:1.5px dashed var(--ink);border-radius:10px}
@@ -276,26 +285,27 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* the drawing tucks under the bubble, so the tail is short; its text starts below the bubble */
 .x-narrator{position:relative;z-index:0;display:flex;align-items:flex-start;gap:12px;margin-top:14px;padding-left:1.5px}.x-narrator>svg{position:relative;top:-20px;flex:none}
 .x-narrator>div{display:flex;flex-direction:column;gap:4px}
-/* the heading and the grid stay, the rows scroll */
-.x-daterows{position:relative;flex:1;min-height:0;overflow:auto;margin:0 -14px -14px;padding:0 14px 14px}
-.x-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}
-.x-cal>*{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:44px;padding:3px 4px;border:1px solid #fff5;background:none;color:var(--paper);text-align:left;white-space:nowrap}
-.x-cal button{border-color:var(--paper);cursor:pointer}
-.x-cal .x-calsel{background:var(--paper);color:var(--ink)}
-.x-cal span:last-child{display:flex;flex-wrap:wrap;gap:2px}
-.x-cal i{width:8px;height:8px;border:1px solid currentColor}
-.x-daterow{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--paper);background:none;color:var(--paper);text-align:left;cursor:pointer}
-.x-daterow svg{margin-left:auto}
-.x-datesel{background:var(--paper);color:var(--ink);cursor:default}
-.x-dateover span{text-decoration:line-through}
+/* the dates drawer: the times as a rule, then one small calendar per month, two side by side (small multiples); a day
+   with a performance filled in the category colour (inline style), the shown one in paper; the months scroll beside
+   the card, the rule stays */
+.x-times{margin:0 0 12px}
+.x-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-content:start}
+.x-drawer .x-months{flex:1;min-height:0;overflow:auto;margin:0 -14px -14px;padding:0 14px 14px}
+.x-card .x-month>small{margin-bottom:4px}
+.x-month>div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.x-month>div>*{display:grid;place-items:center;height:calc(20 * var(--zs));padding:0;border:0;background:none;color:var(--paper)}
+.x-month button{cursor:pointer}
+.x-month .x-off{opacity:.45}
+.x-month .x-calsel{background:var(--paper);color:var(--ink)}
+.x-month .x-wd{height:auto;padding-bottom:2px;opacity:.45}
 /* slim square scrollbars on the dark card and drawer instead of the system ones */
-.x-card,.x-daterows{scrollbar-width:thin;scrollbar-color:var(--paper) transparent}
+.x-card,.x-months{scrollbar-width:thin;scrollbar-color:var(--paper) transparent}
 @supports selector(::-webkit-scrollbar){
-  .x-card,.x-daterows{scrollbar-width:auto;scrollbar-color:auto}
-  .x-card::-webkit-scrollbar,.x-daterows::-webkit-scrollbar{width:4px}
-  .x-card::-webkit-scrollbar-track,.x-daterows::-webkit-scrollbar-track{background:transparent}
-  .x-card::-webkit-scrollbar-thumb,.x-daterows::-webkit-scrollbar-thumb{background:var(--paper)}
-  .x-card::-webkit-scrollbar-button,.x-daterows::-webkit-scrollbar-button{display:none}
+  .x-card,.x-months{scrollbar-width:auto;scrollbar-color:auto}
+  .x-card::-webkit-scrollbar,.x-months::-webkit-scrollbar{width:4px}
+  .x-card::-webkit-scrollbar-track,.x-months::-webkit-scrollbar-track{background:transparent}
+  .x-card::-webkit-scrollbar-thumb,.x-months::-webkit-scrollbar-thumb{background:var(--paper)}
+  .x-card::-webkit-scrollbar-button,.x-months::-webkit-scrollbar-button{display:none}
 }
 
 @media(max-width:700px){
@@ -519,13 +529,13 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   --fs-title-m:round(up,22 * var(--zs),1px);--fs-title-l:round(up,32 * var(--zs),1px)}}
 button,input{font:inherit;letter-spacing:inherit}
 
-small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-ovkicker,.x-ovsticker,.x-ovtag,.x-ovopen,.x-ovbtn,.x-contact label,.x-taphint b
+small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-ovkicker,.x-ovsticker,.x-ovtag,.x-ovopen,.x-ovbtn,.x-contact label,.x-taphint b,.x-month .x-wd
   {font:700 var(--fs-label)/1.3 var(--mono);letter-spacing:.08em}
 
-.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-ovplace,.x-ovdates span,.x-cal>*,.x-daterow,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a,.x-taphint p
+.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-ovplace,.x-ovdates span,.x-door>span,.x-times,.x-month>div>*,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a,.x-taphint p
   {font:400 var(--fs-text)/1.6 var(--mono);letter-spacing:0}
 
-.x-bubble p,.x-ovnote,.x-legal section p,.x-contact input,.x-contact textarea
+.x-bubble p,.x-ovnote,.x-doornote>span:not(.x-ovgo),.x-legal section p,.x-contact input,.x-contact textarea
   {font:400 var(--fs-text)/1.6 'IBM Plex Mono',var(--mono);letter-spacing:0}
 
 .filters button,.x-ovrt h3,.x-citylist button,.visit,.x-send,.x-planbtns button,.x-popbtns button,.x-popbtns a,.x-ticket,.x-taphint button
@@ -549,7 +559,6 @@ small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday
 @media(max-width:700px){
   .x-inset{margin:14px -14px 0;padding:12px 14px 0;border-top:1.5px dashed var(--paper)}
   .x-inset>small{display:block;margin-bottom:10px}
-  .x-inset .x-daterows{margin:0;padding:0;overflow:visible}
   .x-card .x-popbtns{position:sticky;bottom:-14px;z-index:2;background:var(--ink);margin:12px -14px -14px;padding:10px 14px 14px;border-top:1.5px solid var(--paper)}
   .x-card{box-shadow:none}
   .x-cardwrap{filter:drop-shadow(5px 5px 0 var(--red))}

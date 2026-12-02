@@ -1,6 +1,6 @@
 'use client'
 import { useContext, useEffect, useState } from 'react'
-import { ArrowRight, ArrowUpRight, Check, Plus } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Bookmark } from 'lucide-react'
 import { Picture } from '@/components/picture'
 import { productions, type Item, type Production } from '@/lib/plan'
 import type { Category, Context } from '@/lib/types'
@@ -190,9 +190,9 @@ function Entry({ pr, size, mode, strip, context, planIds, onToggle, onOpen }: {
         {size === 'lead' && (
           <div className="x-ovactions">
             {it.ev.url && <a className="x-ovbtn x-ovbtn-ink" href={it.ev.url} target="_blank" rel="noopener noreferrer"
-              onClick={() => track('card-tickets', it)}>{t.ovTickets} <ArrowUpRight size={13} strokeWidth={2.5} /></a>}
+              onClick={() => track('card-tickets', it)}>{t.tickets} <ArrowUpRight size={13} strokeWidth={2.5} /></a>}
             <button className="x-ovbtn" aria-pressed={!!picked} onClick={() => onToggle((picked ?? it).id)}>
-              {picked ? <Check size={13} strokeWidth={2.5} /> : <Plus size={13} strokeWidth={2.5} />}{t.pickList}
+              <Bookmark size={13} strokeWidth={2.5} fill={picked ? 'currentColor' : 'none'} />{picked ? t.removeShort : t.pick}
             </button>
           </div>
         )}
