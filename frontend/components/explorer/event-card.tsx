@@ -222,7 +222,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
 }
 
 /**
- * The long run's preview: one tiny calendar per month from the first date to the last, side by side, its name on top;
+ * The long run's preview: one tiny calendar per month from the first date to the last, side by side, its name below;
  * a square per day (Monday first), filled in the category colour (lifted for the dark card) where there is a
  * performance, in paper for the shown one. The calendar is its own time axis: a row is a week.
  */
@@ -237,7 +237,6 @@ function MiniMonths({ shown, all }: { shown: Item; all: Item[] }) {
         const [y, mm] = m.split('-').map(Number)
         const lead = (weekday(`${m}-01`) + 6) % 7, length = new Date(Date.UTC(y, mm, 0)).getUTCDate()
         return <div key={m} className="x-mini">
-          <small>{t.months[mm - 1]}</small>
           <div>
             {Array.from({ length: lead }, (_, i) => <b key={'e' + i} />)}
             {Array.from({ length }, (_, i) => {
@@ -245,6 +244,7 @@ function MiniMonths({ shown, all }: { shown: Item; all: Item[] }) {
               return <i key={day} className={day === shown.day ? 'x-minisel' : on.has(day) ? 'x-minion' : undefined} />
             })}
           </div>
+          <small>{t.months[mm - 1]}</small>
         </div>
       })}
     </div>

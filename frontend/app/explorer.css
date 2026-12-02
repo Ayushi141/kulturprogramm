@@ -277,10 +277,10 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-doorstill{cursor:default;padding-right:11px}.x-doorstill:hover{border-color:#fff5}.x-doorstill:active{translate:none}
 .x-doorstill .x-cal{margin:4px 0 0}
 /* a long run's tiny months: side by side, the name on top, a square per day; filled: the category colour lifted to at
-   least 68 % lightness (OKLCH) for the dark card, as the filter icons; the shown day in paper. Room below for the tab */
-.x-doormini{padding-right:11px;padding-bottom:34px}
+   least 68 % lightness (OKLCH) for the dark card, as the filter icons; the shown day in paper. The names sit on one
+   line under the grids (the tallest month sets it), beside the arrow tab */
 .x-minis{display:flex;gap:8px;width:100%;margin-top:4px}
-.x-mini{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.x-mini{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:4px}
 .x-mini>div{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
 .x-mini i{aspect-ratio:1;background:#fff2}
 .x-mini i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
