@@ -6,6 +6,7 @@ import { dayLabel, daysBetween, fmt, shiftDate, weekday } from '@/lib/time'
 import { shareLine, sharePath } from '@/lib/share'
 import { useLang, useT } from '../i18n'
 import type { Category, Context } from '@/lib/types'
+import type { Dict } from '@/lib/i18n'
 import { Picture } from '../picture'
 import { CAT } from '@/lib/colors'
 import { MOUTH, NARRATOR, Narrator } from './mascots'
@@ -261,7 +262,8 @@ function ThreeMonths({ shown, all }: { shown: Item; all: Item[] }) {
 const SHORT_DAYS = 14
 
 /**
- * The dates drawer (long runs only): one small calendar per month from the first date to the last, an even number (small multiples). A day with a performance is filled in the category
+ * The dates drawer (long runs only): the times as a rule ("usually 19:30 · Sundays 16:00") and its exceptions, then one small calendar
+ * per month from the first date to the last, an even number (small multiples). A day with a performance is filled in the category
  * colour, the shown one in paper. A tap on a day shows its performance; on a day with two, the one not shown.
  */
 function OtherDates({ shown, all, onShow }: {
@@ -282,6 +284,7 @@ function OtherDates({ shown, all, onShow }: {
 
   return <>
     <small>{t.otherDates}</small>
+    <p className="x-times">{timeRule(t, byDay)}</p>
     <div className="x-months" role="group" aria-label={t.calendarLabel}>
       {months.map(m => {
         const [y, mm] = m.split('-').map(Number)
@@ -326,6 +329,32 @@ function DayGrid({ shown, all, onShow }: { shown: Item; all: Item[]; onShow: (d:
       })}
     </div>
   )
+}
+
+/**
+ * The times of a production as one rule: the most common day's times ("usually 19:30"), then each weekday whose days
+ * (at least 80 %) share other times ("Sundays 16:00"); no single dates (a date that fits neither shows its time when
+ * tapped).
+ * A day with two performances has both times ("15:00 and 19:30").
+ */
+function timeRule(t: Dict, byDay: Map<string, Item[]>): React.ReactNode {
+  const times = (on: Item[]) => on.map(d => fmt(d.s)).join(` ${t.and} `)
+  const days = [...byDay].map(([day, on]) => ({ day, w: weekday(day), times: times(on) }))
+  const most = (xs: string[]) => {
+    const n = new Map<string, number>()
+    for (const x of xs) n.set(x, (n.get(x) ?? 0) + 1)
+    return [...n].sort((a, b) => b[1] - a[1])[0]
+  }
+  const usual = most(days.map(d => d.times))[0]
+  const parts: string[] = []
+  for (const w of [1, 2, 3, 4, 5, 6, 0]) {
+    const on = days.filter(d => d.w === w)
+    if (on.length < 2) continue
+    const [times, n] = most(on.map(d => d.times))
+    if (times === usual || n < on.length * 0.8) continue
+    parts.push(`${t.onWeekdays[w]} ${times}`)
+  }
+  return <><b>{t.timesUsual(usual)}</b>{parts.map(p => <span key={p}> · {p}</span>)}</>
 }
 
 /**
