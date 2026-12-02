@@ -12,6 +12,7 @@ import { TapHint, useTapHint } from './tap-hint'
 import { track } from '@/lib/track'
 import { edgeDots, halftone, openOutline, splitPoint, wedge } from './open-end'
 import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
+import { useKeepInView } from './keep-in-view'
 
 /* Geometry (px) */
 const GUTTER = 200, R = 20, OV_Y = 38, OV_H = 44, TOP = 134, LANE = 28, BAR = 24, AIR = 3  // AIR: space above the first and below the last bar in a venue row
@@ -120,6 +121,8 @@ export function Timeline(p: TimelineProps) {
     const inside = r.left >= m && r.top >= m && r.right <= vw - m && r.bottom <= vh - m
     setPop(inside ? { ...pop, fitted: true } : { ...pop, fitted: true, x: Math.max(m, (vw - r.width) / 2), y: Math.max(m, (vh - r.height) / 2) })
   }, [pop])
+  // a popover that grows later (a drawer opens in the card) moves up to stay in view
+  useKeepInView(popRef, pop?.id, top => setPop(p => p && { ...p, y: top }))
   // close the detail popover on outside click, Escape or scroll
   useEffect(() => {
     if (!pop) return
