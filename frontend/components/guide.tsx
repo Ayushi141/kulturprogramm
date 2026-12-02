@@ -33,6 +33,11 @@ const CITY_STORE = 'kulturprogramm.cities.v1'
 const STRIP_DAYS = 7
 /** Days ahead that the frontend shows (getProgramme() loads as many). */
 const HORIZON_DAYS = 183
+/**
+ * Days right after the strip that count as a tail: a production that plays in the strip and has no date after the
+ * strip beyond these days is not in "later" (a cinema's published week runs up to 3 days past the strip).
+ */
+const TAIL_DAYS = 3
 /** Value of `day` when the "later" button is selected. */
 const LATER = 'later'
 /** Where an evening starts: the plan panel suggests events from here on. */
@@ -186,8 +191,16 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     && (!top || starred.has(it.ev.productionId))
   /** Picked items of one day, in time order. */
   const planFor = (d: string) => (plans[d] ?? []).map(id => itemById.get(id)).filter((i): i is Item => !!i && i.day === d).sort(byStart)
-  /* the "later" range: everything after the strip, up to the horizon */
-  const laterItems = useMemo(() => [...byDay].filter(([d]) => d >= laterFrom && d <= laterTo).flatMap(([, its]) => its), [byDay, laterFrom, laterTo])
+  /* the "later" range: everything after the strip, up to the horizon; without tails: a production that plays in the
+     strip and whose dates after it all fall in the first TAIL_DAYS days (the rest of a cinema week) */
+  const laterItems = useMemo(() => {
+    const tailEnd = laterFrom && shiftDate(laterFrom, TAIL_DAYS - 1)
+    const tail = (it: Item) => {
+      const all = datesById.get(it.id) ?? [it]
+      return all.some(d => d.day >= days[0] && d.day < laterFrom) && all.every(d => d.day <= tailEnd)
+    }
+    return [...byDay].filter(([d]) => d >= laterFrom && d <= laterTo).flatMap(([, its]) => its).filter(it => !tail(it))
+  }, [byDay, datesById, days, laterFrom, laterTo])
   // Cached (useMemo): these lists hold months of performances, and the season views cache their layout by
   // the list's identity. A new array on each render (the clock ticks every minute) made them lay out again.
   // Each list names everything it reads in its dependency array; a missing one shows stale data.
