@@ -19,7 +19,7 @@ const { ink: INK, grey: GREY, card: CARD, rule: RULE, ruleFaint: RULE_FAINT } = 
 
 type Float = { x: number; y: number }
 /** `text`: the label shortened to its room; `back`: the width of a heading's backing. */
-type Row = { kind: 'city' | 'organizer' | 'venue' | 'lane'; label: string; text: string; y: number; h: number; alt?: boolean; x?: number; back?: number }
+type Row = { kind: 'city' | 'organizer' | 'venue' | 'lane'; label: string; text: string; y: number; h: number; alt?: boolean; x?: number; back?: number; key?: string }
 /** Two decimals: the path strings stay short. */
 const r2 = (n: number) => Math.round(n * 100) / 100
 
@@ -120,7 +120,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
             const h = head + LANE
             // phones: the title starts at the first performance, so it scrolls along with its marks
             const x = narrow ? Math.max(L, xd(pr.dates[0].day) - mw / 2) : 20
-            rows.push({ kind: 'lane', label: pr.title, text: fitText(pr.title, narrow ? W - R - x : L - 40, F.title), y, h, alt: i % 2 === 1, x })
+            rows.push({ kind: 'lane', label: pr.title, text: fitText(pr.title, narrow ? W - R - x : L - 40, F.title), y, h, alt: i % 2 === 1, x, key: pr.key })
             laneY.set(pr.key, y + head); y += h
           })
           y += 4
@@ -183,6 +183,8 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
             : <Fragment key={i}>
                 {r.alt && <rect x={0} y={r.y} width={W} height={r.h} fill={INK} opacity={0.035} />}
                 <text x={r.x} y={r.y + (narrow ? 13 : 17)} {...T.title}>{r.text}</text>
+                {/* the title opens the card of the production's first performance here (`hitAt`): a bigger target than a square */}
+                <rect data-title={r.key} x={r.x! - 4} y={r.y} width={width(r.text, F.title) + 8} height={narrow ? head : r.h} fill="transparent" />
               </Fragment>)}
         {!layout.rows.length && (
           <text x={W / 2} y={TOP + 60} textAnchor="middle" {...T.text} fill={GREY}>
@@ -215,9 +217,12 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
 
   /**
    * The performance under the pointer, or none. The hit area names the production; the pointer's x,
-   * in chart units (`getScreenCTM()`: the zoom and the scroll position), names the day.
+   * in chart units (`getScreenCTM()`: the zoom and the scroll position), names the day. A production's title
+   * names its first performance in the range.
    */
   const hitAt = (e: { target: EventTarget; clientX: number; clientY: number }): Item | undefined => {
+    const title = (e.target as Element).getAttribute?.('data-title')
+    if (title) return layout.prods.find(pr => pr.key === title)?.dates[0]
     const key = (e.target as Element).getAttribute?.('data-lane'), m = svg.current?.getScreenCTM()
     if (!key || !m) return
     const x = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()).x
