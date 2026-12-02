@@ -123,9 +123,11 @@ const en = {
   calendarDaysLabel: 'Performances in two weeks',
   closeDates: 'Close dates',
   openDate: (when: string) => `Open ${when}`,
-  /** The card's dates block: its label, then the first and the last date. */
+  /** The card's dates block: its label. */
   runDates: (n: number) => `${n} dates`,
-  runSpan: (from: string, to: string) => `${from} to ${to}`,
+  /** The dates block's label on the last of several dates, after the count; and when there is only one date. */
+  runLast: 'last chance',
+  onlyDate: 'Only this date',
   /** The drawer's times: the usual one, then the weekdays that differ, then single dates. */
   timesUsual: (time: string) => `Usually ${time}`,
   onWeekdays: ['Sundays', 'Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays'],
@@ -317,7 +319,8 @@ const de: Dict = {
   closeDates: 'Termine schließen',
   openDate: when => `${when} öffnen`,
   runDates: n => `${n} Termine`,
-  runSpan: (from, to) => `${from} bis ${to}`,
+  runLast: 'zum letzten Mal',
+  onlyDate: 'Nur dieser Termin',
   timesUsual: time => `Meist ${time}`,
   onWeekdays: ['sonntags', 'montags', 'dienstags', 'mittwochs', 'donnerstags', 'freitags', 'samstags'],
   and: 'und',

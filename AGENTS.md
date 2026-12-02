@@ -57,11 +57,11 @@ kulturprogramm/
   "In focus" (both views, so the header does not change with the view): the upcoming performance with the highest `score` on the selected day (or in "later"); ties: the
   earlier one; nothing scored left: no card. It ignores the categories but not the cities. With a note, it shows the note's start under the title
   (`teaser()`, two lines) and opens the event card with the context drawer open.
-- Event card: two drawer doors (`.x-door`: a framed block with a label, a preview and the overview's yellow arrow tab). Dates
-  (`CardContext`, `guide.tsx`): a sparkline of the run (`RunLine`); the drawer has the times as one rule (`timeRule()`: the
-  usual time, differing weekdays, at most 3 single dates) and one small calendar per month (an even number); all dates within
-  14 days (`SHORT_DAYS`, most films): a two-week grid and one row per date instead; a tap on a day switches the card
-  in place. Kontext (only with a note): the note's first sentences (`teaser()`); the drawer shows the note as a whispered
+- Event card: framed blocks (`.x-door`: a label, a preview; a door to a drawer has the overview's yellow arrow tab). Dates
+  (`CardContext`, `guide.tsx`), always shown; the label: „N Termine", „· zum letzten Mal" on the last, „Nur dieser Termin".
+  All dates within 14 days (`SHORT_DAYS`, most films): the two-week grid in the card (`DayGrid`), no drawer. Longer: tiny
+  months (`MiniMonths`), a door to the drawer with the times as one rule (`timeRule()`: the usual time, differing weekdays,
+  at most 3 single dates) and one small calendar per month (an even number). A tap on a day switches the card in place. Kontext (only with a note): the note's first sentences (`teaser()`); the drawer shows the note as a whispered
   speech bubble: its narrator speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Buttons, in this order also in the
   overview: "Tickets" (filled), "Merken" (bookmark; "Entfernen" when picked), "Teilen". Phones (`IN_CARD`, ≤ 700 px): a drawer opens inside the card (`.x-inset`) between
   details and buttons, the card scrolls to its kicker (poster one scroll up), the buttons stay at its bottom edge (sticky); the drawer's

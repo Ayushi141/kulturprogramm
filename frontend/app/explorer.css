@@ -273,9 +273,19 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-door:active{translate:2px 2px;transition:translate .05s}
 .x-door[aria-expanded=true]{border-color:var(--paper)}
 .x-card .x-door>small{margin:0;text-transform:uppercase}
-.x-door>svg{width:100%;height:calc(28 * var(--zs));overflow:visible}
-/* the ticks in the category colour, lifted to at least 68 % lightness (OKLCH) for the dark card, as the filter icons */
-.x-runticks{stroke:oklch(from var(--cat) max(l, .68) c h)}
+/* a block that is not a door (a short run's grid, the only date): no arrow tab, no press effect */
+.x-doorstill{cursor:default;padding-right:11px}.x-doorstill:hover{border-color:#fff5}.x-doorstill:active{translate:none}
+.x-doorstill .x-cal{margin:4px 0 0}
+/* a long run's tiny months: side by side, the name on top, a square per day; filled: the category colour lifted to at
+   least 68 % lightness (OKLCH) for the dark card, as the filter icons; the shown day in paper. Room below for the tab */
+.x-doormini{padding-right:11px;padding-bottom:34px}
+.x-minis{display:flex;gap:8px;width:100%;margin-top:4px}
+.x-mini{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.x-mini>div{display:grid;grid-template-columns:repeat(7,1fr);gap:1px}
+.x-mini i{aspect-ratio:1;background:#fff2}
+.x-mini i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
+.x-mini i.x-minisel{background:var(--paper);outline:1px solid var(--paper)}
+.x-card .x-mini>small{margin:0}
 .x-door .x-ovgo{border-color:var(--paper)}
 .x-doornote>span:not(.x-ovgo){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* the note as a whispered speech bubble (dashed), its tail pointing at the narrator's mouth */
@@ -290,18 +300,13 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 /* the dates drawer: the times as a rule, then one small calendar per month, two side by side (small multiples); a day
    with a performance filled in the category colour (inline style), the shown one in paper; the months scroll beside
    the card, the rule stays */
-/* the short form (few dates, as most films): a two-week grid, one square per performance, then each date as a row;
-   on desktop the rows scroll beside the card, the grid stays */
+/* a short run's grid (few dates, as most films), in the card: two weeks, a cell per day, one square per performance */
 .x-cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}
 .x-cal>*{display:flex;flex-direction:column;justify-content:space-between;gap:4px;min-height:44px;padding:3px 4px;border:1px solid #fff5;background:none;color:var(--paper);text-align:left;white-space:nowrap}
 .x-cal button{border-color:var(--paper);cursor:pointer}
 .x-cal .x-calsel{background:var(--paper);color:var(--ink)}
 .x-cal span:last-child{display:flex;flex-wrap:wrap;gap:2px}
 .x-cal i{width:8px;height:8px;border:1px solid currentColor;background:oklch(from var(--cat) max(l, .68) c h)}
-.x-daterows{position:relative;flex:1;min-height:0;overflow:auto;margin:0 -14px -14px;padding:0 14px 14px}
-.x-daterow{display:flex;align-items:center;gap:12px;width:100%;margin-top:6px;padding:8px 10px;border:1px solid var(--paper);background:none;color:var(--paper);text-align:left;cursor:pointer}
-.x-daterow svg{margin-left:auto}
-.x-datesel{background:var(--paper);color:var(--ink);cursor:default}
 .x-times{margin:0 0 12px}
 .x-months{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;align-content:start}
 .x-drawer .x-months{flex:1;min-height:0;overflow:auto;margin:0 -14px -14px;padding:0 14px 14px}
@@ -313,13 +318,13 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-month .x-calsel{background:var(--paper);color:var(--ink)}
 .x-month .x-wd{height:auto;padding-bottom:2px;opacity:.45}
 /* slim square scrollbars on the dark card and drawer instead of the system ones */
-.x-card,.x-months,.x-daterows{scrollbar-width:thin;scrollbar-color:var(--paper) transparent}
+.x-card,.x-months{scrollbar-width:thin;scrollbar-color:var(--paper) transparent}
 @supports selector(::-webkit-scrollbar){
-  .x-card,.x-months,.x-daterows{scrollbar-width:auto;scrollbar-color:auto}
-  .x-card::-webkit-scrollbar,.x-months::-webkit-scrollbar,.x-daterows::-webkit-scrollbar{width:4px}
-  .x-card::-webkit-scrollbar-track,.x-months::-webkit-scrollbar-track,.x-daterows::-webkit-scrollbar-track{background:transparent}
-  .x-card::-webkit-scrollbar-thumb,.x-months::-webkit-scrollbar-thumb,.x-daterows::-webkit-scrollbar-thumb{background:var(--paper)}
-  .x-card::-webkit-scrollbar-button,.x-months::-webkit-scrollbar-button,.x-daterows::-webkit-scrollbar-button{display:none}
+  .x-card,.x-months{scrollbar-width:auto;scrollbar-color:auto}
+  .x-card::-webkit-scrollbar,.x-months::-webkit-scrollbar{width:4px}
+  .x-card::-webkit-scrollbar-track,.x-months::-webkit-scrollbar-track-track{background:transparent}
+  .x-card::-webkit-scrollbar-thumb,.x-months::-webkit-scrollbar-thumb-thumb{background:var(--paper)}
+  .x-card::-webkit-scrollbar-button,.x-months::-webkit-scrollbar-button-button{display:none}
 }
 
 @media(max-width:700px){
@@ -546,7 +551,7 @@ button,input{font:inherit;letter-spacing:inherit}
 small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday>p,.saves b,.x-gc,.x-sum,.x-demo,.x-step small,.x-peeksticker,.x-readnew,.x-ovkicker,.x-ovsticker,.x-ovtag,.x-ovopen,.x-ovbtn,.x-contact label,.x-taphint b,.x-month .x-wd
   {font:700 var(--fs-label)/1.3 var(--mono);letter-spacing:.08em}
 
-.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-ovplace,.x-ovdates span,.x-door>span,.x-times,.x-cal>*,.x-daterow,.x-month>div>*,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a,.x-taphint p
+.x-note,.x-empty,.x-emptyplan,.x-citylist p,.x-tm,.x-more,.x-narrator span,.x-readai p,.x-ovplace,.x-ovdates span,.x-door>span,.x-times,.x-cal>*,.x-month>div>*,.x-step p,.x-leg,.x-rel,.cardtext p,.dialogbody p,footer>span:not(.brand),.x-legalnote,.x-footlinks a,.x-taphint p
   {font:400 var(--fs-text)/1.6 var(--mono);letter-spacing:0}
 
 .x-bubble p,.x-ovnote,.x-doornote>span:not(.x-ovgo),.x-legal section p,.x-contact input,.x-contact textarea
@@ -573,7 +578,6 @@ small,.tag,.featuretop,.saves,.x-lang,.x-city>button,.x-city>button b,.x-planday
 @media(max-width:700px){
   .x-inset{margin:14px -14px 0;padding:12px 14px 0;border-top:1.5px dashed var(--paper)}
   .x-inset>small{display:block;margin-bottom:10px}
-  .x-inset .x-daterows{margin:0;padding:0;overflow:visible}
   .x-card .x-popbtns{position:sticky;bottom:-14px;z-index:2;background:var(--ink);margin:12px -14px -14px;padding:10px 14px 14px;border-top:1.5px solid var(--paper)}
   .x-card{box-shadow:none}
   .x-cardwrap{filter:drop-shadow(5px 5px 0 var(--red))}
