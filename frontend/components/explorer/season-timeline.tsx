@@ -217,8 +217,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
 
   /**
    * The performance under the pointer, or none. The hit area names the production; the pointer's x,
-   * in chart units (`getScreenCTM()`: the zoom and the scroll position), names the day: the nearest performance
-   * within `REACH` screen pixels.
+   * in chart units (`getScreenCTM()`: the zoom and the scroll position), names the day.
    */
   const hitAt = (e: { target: EventTarget; clientX: number; clientY: number }): Item | undefined => {
     const key = (e.target as Element).getAttribute?.('data-lane'), m = svg.current?.getScreenCTM()
