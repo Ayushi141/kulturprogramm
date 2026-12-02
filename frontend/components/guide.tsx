@@ -268,10 +268,9 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     dates: it => (datesById.get(it.id) ?? [it]).filter(d => d.id === it.id || !now || d.day > now.day || (d.day === now.day && d.s >= now.min)),
     relation: relationOf,
     picked: it => planFor(it.day).some(i => i.id === it.id),
-    later: it => !!laterFrom && it.day >= laterFrom,
     over: it => !!now && it.day < now.day,
     context: it => programme.contexts?.[it.ev.productionId],
-  }), [datesById, now, plans, itemById, laterFrom, programme.contexts, t])
+  }), [datesById, now, plans, itemById, programme.contexts, t])
 
   return (
     <CardContext value={cardData}>
