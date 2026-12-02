@@ -5,7 +5,7 @@ import { groupVenues, ownName, productions, timeRange, type Item } from '@/lib/p
 import { dayLabel, daysBetween, shiftDate, weekday } from '@/lib/time'
 import { useT } from '../i18n'
 import { CAT, PALETTE } from '@/lib/colors'
-import { EventCard } from './event-card'
+import { EventCard, SCROLL_CLOSE, TAP_CLOSE_MS } from './event-card'
 import { track } from '@/lib/track'
 import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
 import { BASE_W, MAX_ZOOM, MIN_W, NARROW } from './timeline'
@@ -39,6 +39,8 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
   const t = useT()
   const box = useRef<HTMLDivElement>(null)
   const popRef = useRef<HTMLDivElement>(null)
+  /** When a tap outside closed the card (`performance.now()`); see `TAP_CLOSE_MS`. */
+  const closedAt = useRef(-Infinity)
   const [cw, setCw] = useState(1100) // CSS px available for the chart
   const [narrow, setNarrow] = useState(false)
   const svg = useRef<SVGSVGElement>(null)
@@ -70,10 +72,11 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
   // close the popover on outside click, Escape or a real scroll
   useEffect(() => {
     if (!pop) return
-    const down = (e: PointerEvent) => { if (!popRef.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[data-lane]')) setPop(null) }
+    // any tap outside the card closes it, also one on a performance: that tap opens no card (`closedAt`)
+    const down = (e: PointerEvent) => { if (!popRef.current?.contains(e.target as Node)) { closedAt.current = performance.now(); setPop(null) } }
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPop(null) }
     const b = box.current, y0 = window.scrollY, x0 = b?.scrollLeft ?? 0
-    const close = () => { if (Math.abs(window.scrollY - y0) > 60 || Math.abs((b?.scrollLeft ?? 0) - x0) > 60) setPop(null) }
+    const close = () => { if (Math.abs(window.scrollY - y0) > SCROLL_CLOSE || Math.abs((b?.scrollLeft ?? 0) - x0) > SCROLL_CLOSE) setPop(null) }
     document.addEventListener('pointerdown', down)
     document.addEventListener('keydown', key)
     window.addEventListener('scroll', close, { passive: true })
@@ -247,6 +250,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
       onPointerLeave={() => setTip(null)}
       onContextMenu={e => { if (hitAt(e)) e.preventDefault() }}
       onClick={e => {
+        if (performance.now() - closedAt.current < TAP_CLOSE_MS) return
         const it = hitAt(e)
         // a click in a lane between two performances only closes the popover
         if (!it) { if ((e.target as Element).closest?.('[data-lane]')) setPop(null); return }

@@ -7,7 +7,7 @@ import { DAY0, DAY1, fmt } from '@/lib/time'
 import type { Dict } from '@/lib/i18n'
 import { useLang, useT } from '../i18n'
 import { CAT, PALETTE } from '@/lib/colors'
-import { CardContext, EventCard } from './event-card'
+import { CardContext, EventCard, SCROLL_CLOSE, TAP_CLOSE_MS } from './event-card'
 import { TapHint, useTapHint } from './tap-hint'
 import { track } from '@/lib/track'
 import { edgeDots, halftone, openOutline, splitPoint, wedge } from './open-end'
@@ -89,6 +89,8 @@ export function Timeline(p: TimelineProps) {
   const scroller = useRef<HTMLDivElement>(null)
   const reported = useRef<Window | null>(null)
   const popRef = useRef<HTMLDivElement>(null)
+  /** When a tap outside closed the card (`performance.now()`); see `TAP_CLOSE_MS`. */
+  const closedAt = useRef(-Infinity)
   const [cw, setCw] = useState(1100) // CSS px available for the chart
   const [narrow, setNarrow] = useState(false)
   // the chart is wider than its box (MIN_W) and scrolls natively; touch then keeps that scroll
@@ -126,11 +128,12 @@ export function Timeline(p: TimelineProps) {
   // close the detail popover on outside click, Escape or scroll
   useEffect(() => {
     if (!pop) return
-    const down = (e: PointerEvent) => { if (!popRef.current?.contains(e.target as Node) && !(e.target as Element).closest?.('[data-bar]')) setPop(null) }
+    // any tap outside the card closes it, also one on a bar: that tap opens no card (`closedAt`)
+    const down = (e: PointerEvent) => { if (!popRef.current?.contains(e.target as Node)) { closedAt.current = performance.now(); setPop(null) } }
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPop(null) }
     // close only on a real scroll; small or late scroll events (e.g. after a click) keep it open
     const b = scroller.current ?? box.current, y0 = window.scrollY, x0 = b?.scrollLeft ?? 0
-    const close = () => { if (Math.abs(window.scrollY - y0) > 60 || Math.abs((b?.scrollLeft ?? 0) - x0) > 60) setPop(null) }
+    const close = () => { if (Math.abs(window.scrollY - y0) > SCROLL_CLOSE || Math.abs((b?.scrollLeft ?? 0) - x0) > SCROLL_CLOSE) setPop(null) }
     document.addEventListener('pointerdown', down)
     document.addEventListener('keydown', key)
     window.addEventListener('scroll', close, { passive: true })
@@ -477,7 +480,7 @@ export function Timeline(p: TimelineProps) {
             onPointerMove={e => { if (e.pointerType === 'mouse' && !pop) setTip({ ...near(e.clientX, e.clientY)!, body: itemSummary(it) }) }}
             onPointerLeave={() => setTip(null)}
             onContextMenu={e => e.preventDefault()}
-            onClick={e => { setTip(null); dismissHint('bar', it); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
+            onClick={e => { if (performance.now() - closedAt.current < TAP_CLOSE_MS) return; setTip(null); dismissHint('bar', it); if (pop?.id !== it.id) track('bar-open', it, { from: 'timeline' }); setPop(pop?.id === it.id ? null : { id: it.id, ...near(e.clientX, e.clientY, 340, 380)! }) }}>
             {open ? (
               <g clipPath={`url(#${uid}plot)`}>
                 {/* hit area: the gaps between dots still belong to the bar */}
