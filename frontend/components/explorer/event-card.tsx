@@ -333,7 +333,8 @@ function DayGrid({ shown, all, onShow }: { shown: Item; all: Item[]; onShow: (d:
 
 /**
  * The times of a production as one rule: the most common day's times ("usually 19:30"), then each weekday whose days
- * (at least 80 %) share other times ("Sundays 16:00"), then up to 3 single dates that fit neither, then "+N more".
+ * (at least 80 %) share other times ("Sundays 16:00"); no single dates (a date that fits neither shows its time when
+ * tapped).
  * A day with two performances has both times ("15:00 and 19:30").
  */
 function timeRule(t: Dict, byDay: Map<string, Item[]>): React.ReactNode {
@@ -345,18 +346,14 @@ function timeRule(t: Dict, byDay: Map<string, Item[]>): React.ReactNode {
     return [...n].sort((a, b) => b[1] - a[1])[0]
   }
   const usual = most(days.map(d => d.times))[0]
-  const parts: string[] = [], covered = new Set<string>()
+  const parts: string[] = []
   for (const w of [1, 2, 3, 4, 5, 6, 0]) {
     const on = days.filter(d => d.w === w)
     if (on.length < 2) continue
     const [times, n] = most(on.map(d => d.times))
     if (times === usual || n < on.length * 0.8) continue
     parts.push(`${t.onWeekdays[w]} ${times}`)
-    on.filter(d => d.times === times).forEach(d => covered.add(d.day))
   }
-  const odd = days.filter(d => d.times !== usual && !covered.has(d.day))
-  for (const d of odd.slice(0, 3)) parts.push(`${dayLabel(d.day)} ${d.times}`)
-  if (odd.length > 3) parts.push(t.timesMore(odd.length - 3))
   return <><b>{t.timesUsual(usual)}</b>{parts.map(p => <span key={p}> · {p}</span>)}</>
 }
 
