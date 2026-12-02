@@ -67,9 +67,6 @@ export const timeRange = (it: Item, t: Dict) => (it.endKnown ? `${fmt(it.s)}–$
 /** "19:30–22:15 · 2h45", or "from 19:30 · end not announced". */
 export const spanLabel = (it: Item, t: Dict) => (it.endKnown ? `${timeRange(it, t)} · ${dur(it.e - it.s)}` : openSpan(it, t))
 
-/** End of an item as shown to people: "22:15", or "open" when not announced. */
-export const endLabel = (it: Item, t: Dict) => (it.endKnown ? fmt(it.e) : t.open)
-
 /** Adds or removes an ID. */
 export const toggle = (ids: string[], id: string) => (ids.includes(id) ? ids.filter(x => x !== id) : [...ids, id])
 

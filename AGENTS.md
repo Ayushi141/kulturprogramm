@@ -42,7 +42,8 @@ kulturprogramm/
   click slow); `hitAt()` finds the performance from the pointer's x; a production's title (`data-title`) opens its first one. The lists it gets are cached (`useMemo` in
   `guide.tsx`): a new array on each render makes it lay out again. Picks are saved under the day of
   each performance; "Merkzettel" (`plan-panel.tsx`) lists all of them from today on, by day, each as a
-  short event card (title: the full card, "+N": the card with its dates drawer open). One mark says "picked": in the
+  short event card (title: the full card, "+N": the card with its dates drawer open). Each fact shows once: the day
+  header holds only the date; the city only when the picks lie in more than one city and the venue name lacks it. One mark says "picked": in the
   day timeline an ink line under the bar (start dot, hollow end dot), in the season timeline an ink square; the
   thicker outline marks the open card. The print-shop grid (`main#top`) shows only where an element has no
   background: the Merkzettel and the overview's list rows have one.
