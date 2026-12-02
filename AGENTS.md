@@ -39,7 +39,7 @@ kulturprogramm/
   the rest of a cinema week); one line per production with one square per performance
   (`season-timeline.tsx`) or the overview by month. The season timeline draws each production
   as one hit area (`data-lane`) and one `<path>` per mark style, never elements per performance (thousands made each
-  click slow); `hitAt()` finds the performance from the pointer's x. The lists it gets are cached (`useMemo` in
+  click slow); `hitAt()` finds the performance from the pointer's x; a production's title (`data-title`) opens its first one. The lists it gets are cached (`useMemo` in
   `guide.tsx`): a new array on each render makes it lay out again. Picks are saved under the day of
   each performance; "Merkzettel" (`plan-panel.tsx`) lists all of them from today on, by day, each as a
   short event card (title: the full card, "+N": the card with its dates drawer open). One mark says "picked": in the
