@@ -116,7 +116,6 @@ const en = {
   from: 'from',
   endNotAnnounced: 'end not announced',
   // other dates of the production
-  moreDates: (n: number) => `+${n} ${n === 1 ? 'date' : 'dates'}`,
   otherDates: 'MORE DATES',
   calendarLabel: 'All dates, by month',
   calendarDaysLabel: 'Performances in two weeks',
@@ -309,7 +308,6 @@ const de: Dict = {
   removeShort: 'Entfernen',
   from: 'ab',
   endNotAnnounced: 'Ende nicht angegeben',
-  moreDates: n => `+${n} ${n === 1 ? 'Termin' : 'Termine'}`,
   otherDates: 'WEITERE TERMINE',
   calendarLabel: 'Alle Termine, nach Monaten',
   calendarDaysLabel: 'Vorstellungen in zwei Wochen',
