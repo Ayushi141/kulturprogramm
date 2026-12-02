@@ -293,27 +293,39 @@ function OtherDates({ shown, all, onShow }: {
 }
 
 /**
- * The dates drawer, short form (all dates within `SHORT_DAYS`, as most films): a two-week grid from the first date with
- * one square per performance, then every date as a row with its time. A tap on a cell or a row shows that performance.
+ * The dates drawer, short form (all dates within `SHORT_DAYS`, as most films): the month drawer's calendar, made larger,
+ * for the weeks from the first date to the last (Monday first). Each day with a performance is filled in the category
+ * colour, the shown one in paper, and carries its times under the day, so no rows are needed. A tap on a day shows its
+ * performance; a day with two performances has a button per time.
  */
 function ShortDates({ shown, all, onShow }: { shown: Item; all: Item[]; onShow: (d: Item) => void }) {
-  const t = useT(), first = all[0].day
-  const when = (d: Item) => `${t.wd[weekday(d.day)]} ${dayLabel(d.day)}`
+  const t = useT(), cat = CAT[shown.category]
+  const first = all[0].day, last = all[all.length - 1].day
+  const start = shiftDate(first, -((weekday(first) + 6) % 7)), end = shiftDate(last, (7 - weekday(last)) % 7)
+  const days = Array.from({ length: daysBetween(start, end) + 1 }, (_, i) => shiftDate(start, i))
+  const months = [...new Set(days.filter(d => d >= first && d <= last).map(d => +d.slice(5, 7)))].map(m => t.months[m - 1])
+  const when = (d: Item) => `${t.wd[weekday(d.day)]} ${dayLabel(d.day)} ${fmt(d.s)}`
   return <>
     <small>{t.otherDates}</small>
-    <div className="x-cal" role="group" aria-label={t.calendarDaysLabel} style={{ '--cat': `var(--cat-${shown.category})` } as React.CSSProperties}>
-      {Array.from({ length: SHORT_DAYS }, (_, i) => shiftDate(first, i)).map(day => {
-        const on = all.filter(d => d.day === day), target = on.find(d => d.id !== shown.id)
-        const label = <><span>{t.wd[weekday(day)]}<br />{+day.slice(8)}</span><span>{on.map(d => <i key={d.id} />)}</span></>
-        return day === shown.day || !target
-          ? <div key={day} className={day === shown.day ? 'x-calsel' : undefined}>{label}</div>
-          : <button key={day} onClick={() => onShow(target)} aria-label={t.openDate(`${when(target)} ${fmt(target.s)}`)}>{label}</button>
-      })}
-    </div>
-    <div className="x-daterows">
-      {all.map(d => d.id === shown.id
-        ? <div key={d.id} className="x-daterow x-datesel" aria-current="true"><span>{when(d)}</span><span>{fmt(d.s)}</span></div>
-        : <button key={d.id} className="x-daterow" onClick={() => onShow(d)}><span>{when(d)}</span><span>{fmt(d.s)}</span><ArrowRight size={15} /></button>)}
+    <div className="x-month x-weeks" role="group" aria-label={t.calendarDaysLabel}>
+      <small>{months.join(' · ')}</small>
+      <div>
+        {[1, 2, 3, 4, 5, 6, 0].map(w => <span key={'w' + w} className="x-wd" aria-hidden="true">{t.wd[w].slice(0, 1)}</span>)}
+        {days.map(day => {
+          const on = all.filter(d => d.day === day), n = +day.slice(8)
+          if (!on.length) return <span key={day} className="x-off">{n}</span>
+          const sel = day === shown.day, style = sel ? undefined : { background: cat.color, color: cat.ink }
+          if (on.length === 1 && !sel) return (
+            <button key={day} style={style} onClick={() => onShow(on[0])} aria-label={t.openDate(when(on[0]))}><span>{n}</span><span>{fmt(on[0].s)}</span></button>)
+          return (
+            <div key={day} className={sel ? 'x-calsel' : undefined} style={style}>
+              <span>{n}</span>
+              {on.map(d => d.id === shown.id
+                ? <b key={d.id} aria-current="true">{fmt(d.s)}</b>
+                : <button key={d.id} onClick={() => onShow(d)} aria-label={t.openDate(when(d))}>{fmt(d.s)}</button>)}
+            </div>)
+        })}
+      </div>
     </div>
   </>
 }
