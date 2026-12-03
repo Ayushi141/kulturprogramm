@@ -4,7 +4,7 @@ import type { Venue } from '@/lib/types'
 import { groupVenues, ownName, productions, timeRange, type Item } from '@/lib/plan'
 import { dayLabel, daysBetween, shiftDate, weekday } from '@/lib/time'
 import { useT } from '../i18n'
-import { CAT, PALETTE } from '@/lib/colors'
+import { CAT, CAT_DARK, PALETTE } from '@/lib/colors'
 import { EventCard, SCROLL_CLOSE, TAP_CLOSE_MS } from './event-card'
 import { track } from '@/lib/track'
 import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
@@ -198,7 +198,9 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
         {layout.prods.map(pr => {
           const y = layout.laneY.get(pr.key)! + LANE / 2, cat = CAT[pr.category]
           const first = daysBetween(p.from, pr.dates[0].day), last = daysBetween(p.from, pr.dates[pr.dates.length - 1].day)
-          // picked: solid ink (the lane already names the category); open card: a 2 px outline; else plain
+          // picked: solid ink (the lane already names the category); open card: a 2 px ink outline; else plain, outlined
+          // in the category's dark colour: an ink outline on every square made daily runs read as black bricks, and
+          // the light colours (opera, dance: 2.1 : 1 on the card) still get a clear edge (CAT_DARK: 5.5 : 1 or more)
           let plain = '', strong = '', picked = ''
           for (const it of pr.dates) {
             const x = xd(it.day), planned = p.planIds.has(it.id)
@@ -207,7 +209,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
           return <Fragment key={pr.key}>
             <rect data-lane={pr.key} x={L + first * k - REACH} y={y - LANE / 2} width={(last - first + 1) * k + 2 * REACH} height={LANE} fill="transparent" />
             <line x1={xd(pr.dates[0].day)} x2={xd(pr.dates[pr.dates.length - 1].day)} y1={y} y2={y} stroke={INK} strokeWidth={1} opacity={0.45} pointerEvents="none" />
-            {plain && <path d={plain} fill={cat.color} stroke={INK} strokeWidth={1} pointerEvents="none" />}
+            {plain && <path d={plain} fill={cat.color} stroke={CAT_DARK[pr.category]} strokeWidth={1} pointerEvents="none" />}
             {strong && <path d={strong} fill={cat.color} stroke={INK} strokeWidth={2} pointerEvents="none" />}
             {picked && <path d={picked} fill={INK} stroke={INK} strokeWidth={2} pointerEvents="none" />}
           </Fragment>
