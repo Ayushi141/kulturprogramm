@@ -36,7 +36,7 @@ kulturprogramm/
   pointer events). There the whole-day strip only shows and moves the view: a tap or drag jumps to that time; it
   never sets the view's length. The view goes to the page (`onWindow`) when the scrolling stops. The page opens on today; with nothing left today in the saved cities, on
   tomorrow (a shared link opens on its own day). "Later": without tails (a production that plays in the strip and has no later date beyond its first 3 days, `TAIL_DAYS`:
-  the rest of a cinema week); one line per production with one square per performance
+  the rest of a cinema week); one line per production with one square per performance, outlined in its `CAT_DARK` colour
   (`season-timeline.tsx`) or the overview by month. The season timeline draws each production
   as one hit area (`data-lane`) and one `<path>` per mark style, never elements per performance (thousands made each
   click slow); `hitAt()` finds the performance from the pointer's x; a production's title (`data-title`) opens its first one. The lists it gets are cached (`useMemo` in
