@@ -274,14 +274,14 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-doorstill .x-cal{margin:4px 0 0}
 /* a long run's preview: three month cells in the two-week grid's style (.x-cal), the grid's 4 px gap between them; they
    share the door's text width (as wide as the Kontext text; the arrow tab has its own column), so their squares grow with
-   it (about 7 px on 320 px phones, 9 px from 375 px). A square only where there is a performance, without a frame (a frame
-   on every day was most of the ink); a month with dates gets the light frame of a tappable day; the shown day paper */
+   it (about 7 px on 320 px phones, 9 px from 375 px). Each day a framed square, filled where there is a performance; a
+   month with dates gets the light frame of a tappable day; no month is lit (it was always the first); the shown day paper */
 .x-doors .x-cal2{grid-template-columns:repeat(3,minmax(0,1fr));margin:4px 0 0}
 .x-cal2>*{min-height:0;justify-content:flex-start}
 .x-cal .x-calon{border-color:var(--paper)}
 /* div>span.x-calm: beats `.x-cal span:last-child` (the day cells' row of squares), which comes later */
 .x-cal>div>span.x-calm{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
-.x-cal .x-calm i{width:auto;height:auto;aspect-ratio:1;border:0;background:none}
+.x-cal .x-calm i{width:auto;height:auto;aspect-ratio:1;background:none}
 .x-cal .x-calm i.x-minion{background:oklch(from var(--cat) max(l, .68) c h)}
 .x-cal .x-calm i.x-minisel{background:var(--paper)}
 .x-door .x-ovgo{border-color:var(--paper)}
@@ -312,8 +312,9 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-month>div{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
 .x-month>div>*{display:grid;place-items:center;height:calc(20 * var(--zs));padding:0;border:0;background:none;color:var(--paper)}
 .x-month button{cursor:pointer}
+.x-month .x-off{opacity:.45}
 .x-month .x-calsel{background:var(--paper);color:var(--ink)}
-.x-month .x-wd{height:auto;padding-bottom:2px}
+.x-month .x-wd{height:auto;padding-bottom:2px;opacity:.45}
 /* slim square scrollbars on the dark card and drawer instead of the system ones */
 .x-card,.x-months{scrollbar-width:thin;scrollbar-color:var(--paper) transparent}
 @supports selector(::-webkit-scrollbar){

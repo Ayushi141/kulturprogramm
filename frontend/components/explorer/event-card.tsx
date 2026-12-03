@@ -232,9 +232,8 @@ export function EventCard({ it, onToggle, onClose, open }: {
 
 /**
  * The long run's preview, in the style of the two-week grid: the next three months from the first date, a framed cell
- * each (name on top), a square per performance day (Monday first, a day without one stays empty: the 7-column grid
- * carries the week); the shown day a paper square. No month is lit: the first one would always be. The door opens the
- * drawer with all months.
+ * each (name on top), a framed square per day (Monday first), filled where there is a performance; the shown day a
+ * paper square. No month is lit: the first one would always be. The door opens the drawer with all months.
  */
 function ThreeMonths({ shown, all }: { shown: Item; all: Item[] }) {
   const t = useT(), on = new Set(all.map(d => d.day))
@@ -298,7 +297,7 @@ function OtherDates({ shown, all, onShow }: {
             {Array.from({ length }, (_, i) => {
               const day = `${m}-${String(i + 1).padStart(2, '0')}`, on = byDay.get(day) ?? []
               const target = on.find(d => d.id !== shown.id)
-              if (!on.length) return <span key={day}>{i + 1}</span>
+              if (!on.length) return <span key={day} className="x-off">{i + 1}</span>
               const style = day === shown.day ? undefined : { background: cat.color, color: cat.ink }
               const cls = day === shown.day ? 'x-calsel' : undefined
               return target
