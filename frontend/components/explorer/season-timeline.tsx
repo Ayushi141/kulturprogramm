@@ -7,7 +7,7 @@ import { useT } from '../i18n'
 import { CAT, CAT_DARK, PALETTE } from '@/lib/colors'
 import { EventCard, SCROLL_CLOSE, TAP_CLOSE_MS } from './event-card'
 import { track } from '@/lib/track'
-import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
+import { fitText, TRACK, typeAt, useMeasure, width, wrapText } from './svg-text'
 import { BASE_W, MAX_ZOOM, MIN_W, NARROW } from './timeline'
 import { useKeepInView } from './keep-in-view'
 
@@ -44,6 +44,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
   /** When a tap outside closed the card (`performance.now()`); see `TAP_CLOSE_MS`. */
   const closedAt = useRef(-Infinity)
   const [cw, setCw] = useState(1100) // CSS px available for the chart
+  const measured = useMeasure()
   const [narrow, setNarrow] = useState(false)
   const svg = useRef<SVGSVGElement>(null)
   const [tip, setTip] = useState<(Float & { it: Item }) | null>(null)
@@ -132,7 +133,7 @@ export function SeasonTimeline(p: SeasonTimelineProps) {
     }
     return { rows, prods, laneY, at, H: Math.max(y + 20, TOP + 120) }
     // xd and mw follow from W, L and the range
-  }, [p.items, p.venues, head, narrow, W, L, Z, p.from, p.to])
+  }, [p.items, p.venues, head, narrow, W, L, Z, p.from, p.to, measured])
   const H = layout.H
 
   const selId = pop?.id

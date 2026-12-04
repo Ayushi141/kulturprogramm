@@ -34,7 +34,6 @@ const en = {
   wdl: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
 
   // hero and day strip
-  loading: 'Loading the programme…',
   /** Day name or "TODAY" before a date. */
   dateline: (day: string, date: string) => `${day} ${date}`,
   today: 'TODAY',
@@ -235,7 +234,6 @@ const de: Dict = {
   wd: ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'],
   wdl: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
 
-  loading: 'Programm lädt …',
   // German date style: "Mittwoch, 18.11."
   dateline: (day, date) => `${day}, ${date}`,
   today: 'HEUTE',

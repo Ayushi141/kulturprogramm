@@ -91,6 +91,10 @@ kulturprogramm/
   performance as a tick on one axis for all entries (today to the horizon), one `<path>` per mark style; a faint red
   band marks the selection, dates before it are grey.
 - Interface texts: `frontend/lib/i18n.ts`, German at `/` (default), English at `/en`; data untranslated.
+- Search engines: the server renders the full programme of the opening day (`start` prop of `Guide`, the server's
+  `cultureDay()`); the browser then applies its clock and saved cities. Chart text is estimated until hydration
+  (`useMeasure()`, `svg-text.ts`), so server and client HTML match. `app/robots.ts`, `app/sitemap.ts`; JSON-LD in
+  `lib/json-ld.tsx` (site on `/`, `/en`; one event on `/e/<id>`). An unknown `/e/<id>` answers 404.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site
   loads the Umami tracker from its own domain: `/k/s.js` and events `/k/e` (`root-layout.tsx`); the recorder

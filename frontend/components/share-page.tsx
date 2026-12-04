@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 import Guide from '@/components/guide'
 import { getEvent, getProgramme } from '@/lib/get-programme'
 import { DICTS, type Lang } from '@/lib/i18n'
+import { EventJsonLd } from '@/lib/json-ld'
 import { OG_SIZE } from '@/lib/og-image'
 import { shareLine, sharePath } from '@/lib/share'
 import { cultureDay } from '@/lib/time'
@@ -12,11 +14,16 @@ import type { Programme } from '@/lib/types'
  * opened on the day of that performance with its card open. A performance that
  * has already ended is not in the programme, so it is added: it then joins its
  * production's dates like any other, and the card shows the next ones.
- * An unknown ID shows the normal site.
+ * An unknown ID answers 404 (not the normal site with 200: search engines count that as a "soft 404").
  */
 export async function SharePage({ lang, id }: { lang: Lang; id: string }) {
   const [programme, found] = await Promise.all([getProgramme(), getEvent(id)])
-  return <Guide programme={withEvent(programme, found)} lang={lang} sharedId={found?.event.id} />
+  if (!found) notFound()
+  const { day, min } = cultureDay(new Date(found.event.start))
+  return <>
+    <EventJsonLd event={found.event} venue={found.venue} url={sharePath(lang, id)} description={shareLine(DICTS[lang], day, min, found.venue)} />
+    <Guide programme={withEvent(programme, found)} lang={lang} start={cultureDay(new Date())} sharedId={found.event.id} />
+  </>
 }
 
 function withEvent(p: Programme, found: Awaited<ReturnType<typeof getEvent>>): Programme {

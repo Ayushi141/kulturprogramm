@@ -11,7 +11,7 @@ import { CardContext, EventCard, SCROLL_CLOSE, TAP_CLOSE_MS } from './event-card
 import { TapHint, useTapHint } from './tap-hint'
 import { track } from '@/lib/track'
 import { edgeDots, halftone, openOutline, splitPoint, wedge } from './open-end'
-import { fitText, TRACK, typeAt, width, wrapText } from './svg-text'
+import { fitText, TRACK, typeAt, useMeasure, width, wrapText } from './svg-text'
 import { useKeepInView } from './keep-in-view'
 
 /* Geometry (px) */
@@ -95,7 +95,7 @@ export function Timeline(p: TimelineProps) {
   const [narrow, setNarrow] = useState(false)
   // the chart is wider than its box (MIN_W) and scrolls natively; touch then keeps that scroll
   const [overflow, setOverflow] = useState(false)
-  const [, setFontsReady] = useState(0)
+  const measured = useMeasure()
   const [tip, setTip] = useState<(Float & { body: ReactNode }) | null>(null)
   // `fitted` is set once the popover has been measured and, if needed, moved on screen
   const [pop, setPop] = useState<(Float & { id: string; fitted?: boolean }) | null>(null)
@@ -114,7 +114,6 @@ export function Timeline(p: TimelineProps) {
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
-  useEffect(() => { document.fonts?.ready.then(() => setFontsReady(n => n + 1)) }, [])
   // a popover that would stick out of the window is centred instead
   useLayoutEffect(() => {
     const el = popRef.current
@@ -219,7 +218,7 @@ export function Timeline(p: TimelineProps) {
       })
     }
     return geo
-  }, [layout, A, k, PW, L, p.planIds, popId])
+  }, [layout, A, k, PW, L, p.planIds, popId, measured])
 
   /* Whole-day overview: stacked counts per 15 minutes */
   const overview = useMemo(() => {
