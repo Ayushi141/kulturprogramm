@@ -1,25 +1,34 @@
 import type { MetadataRoute } from 'next'
 import { HOME, LANGS, type Lang } from '@/lib/i18n'
 import { LEGAL_PATH } from '@/lib/legal-path'
+import { getCities, getProductions } from '@/lib/productions'
 import { SITE } from '@/lib/site'
+import { cityPath, productionPath } from '@/lib/slug'
 
-// Built on each request: the start pages change every day, so "last modified" is today.
+// Built on each request: the programme changes every day, so "last modified" of the programme pages is today.
 export const dynamic = 'force-dynamic'
 
+type Entry = MetadataRoute.Sitemap[number]
+
 /**
- * `/sitemap.xml`: the pages that search engines should index, each with its other language (hreflang).
- * Shared performances (`/e/<id>`) are not listed: they expire after one evening.
+ * `/sitemap.xml`: the pages that search engines should index, each with its other language (hreflang): the start
+ * pages, one page per city and per production with upcoming dates, the legal pages. Shared performances
+ * (`/e/<id>`) are not listed: they expire after one evening.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
-  const entries = (paths: Record<Lang, string>, extra: Partial<MetadataRoute.Sitemap[number]>) =>
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [productions, cities] = await Promise.all([getProductions(), getCities()])
+  const now = new Date()
+  const entries = (path: (lang: Lang) => string, extra: Partial<Entry>): Entry[] =>
     LANGS.map(lang => ({
-      url: SITE + paths[lang],
-      alternates: { languages: Object.fromEntries(LANGS.map(l => [l, SITE + paths[l]])) },
+      url: SITE + path(lang),
+      alternates: { languages: Object.fromEntries(LANGS.map(l => [l, SITE + path(l)])) },
       ...extra,
     }))
   return [
-    ...entries(HOME, { lastModified: new Date(), changeFrequency: 'daily', priority: 1 }),
-    ...entries(LEGAL_PATH.imprint, { changeFrequency: 'yearly', priority: 0.1 }),
-    ...entries(LEGAL_PATH.privacy, { changeFrequency: 'yearly', priority: 0.1 }),
+    ...entries(l => HOME[l], { lastModified: now, changeFrequency: 'daily', priority: 1 }),
+    ...cities.flatMap(c => entries(l => cityPath(l, c), { lastModified: now, changeFrequency: 'daily', priority: 0.8 })),
+    ...productions.flatMap(p => entries(l => productionPath(l, p.source, p.title), { changeFrequency: 'weekly', priority: 0.6 })),
+    ...entries(l => LEGAL_PATH.imprint[l], { changeFrequency: 'yearly', priority: 0.1 }),
+    ...entries(l => LEGAL_PATH.privacy[l], { changeFrequency: 'yearly', priority: 0.1 }),
   ]
 }

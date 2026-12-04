@@ -95,6 +95,9 @@ kulturprogramm/
   `cultureDay()`); the browser then applies its clock and saved cities. Chart text is estimated until hydration
   (`useMeasure()`, `svg-text.ts`), so server and client HTML match. `app/robots.ts`, `app/sitemap.ts`; JSON-LD in
   `lib/json-ld.tsx` (site on `/`, `/en`; one event on `/e/<id>`). An unknown `/e/<id>` answers 404.
+  Plain server pages from the same programme (`lib/productions.ts`; addresses in `lib/slug.ts`): one per production
+  with upcoming dates, `/veranstaltung/<source>/<title>` (EN `/en/event/…`; key `UNIQUE (source, title)`, survives a
+  refill), and one per city, `/koeln` (EN `/en/koeln`). Both are in the sitemap; the footer links the cities.
 - Caddy runs on the host (`backend/deploy/Caddyfile`, copied to `/etc/caddy/Caddyfile`): HTTPS (no HTTP/3), the site
   on `localhost:3000`, Umami (visitor statistics) on `localhost:3001` at `stats.kulturprogramm.eu`. The site
   loads the Umami tracker from its own domain: `/k/s.js` and events `/k/e` (`root-layout.tsx`); the recorder
