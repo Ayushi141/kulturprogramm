@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import { ContactForm } from '@/components/contact-form'
+import { PageHeader } from '@/components/page-header'
 import { SiteFooter } from '@/components/site-footer'
-import { DICTS, HOME, LANGS, type Lang } from '@/lib/i18n'
+import { DICTS, HOME, type Lang } from '@/lib/i18n'
 import { imprint, LEGAL_PATH, privacy, type LegalPage as Page } from '@/lib/legal'
 
 /**
@@ -14,18 +15,7 @@ export function LegalPage({ page, lang }: { page: Page; lang: Lang }) {
   const content = page === 'imprint' ? imprint(lang) : privacy(lang)
   return (
     <>
-      <header>
-        <div className="navwrap">
-          <a className="x-brand" href={HOME[lang]} aria-label={t.backHome}>
-            <span className="brand"><span className="burst" aria-hidden="true" />KULTURPROGRAMM</span>
-          </a>
-          <nav className="x-lang" aria-label={t.language}>
-            {LANGS.map(l => (
-              <a key={l} href={LEGAL_PATH[page][l]} lang={l} aria-current={l === lang ? 'true' : undefined}>{l.toUpperCase()}</a>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <PageHeader lang={lang} paths={LEGAL_PATH[page]} />
       <main className="x-legal">
         <h1>{content.title}</h1>
         {content.updated && <p className="x-legalnote">{content.updated}</p>}

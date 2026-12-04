@@ -6,7 +6,7 @@ import type { Category, Event, Venue } from './types'
  * Structured data (JSON-LD, schema.org vocabulary): a machine-readable description of the page for search engines.
  * Test a page with https://search.google.com/test/rich-results.
  */
-function JsonLd({ data }: { data: object }) {
+export function JsonLd({ data }: { data: object }) {
   // `<` escaped: a title with "</script>" cannot end the tag early
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />
 }
@@ -31,9 +31,13 @@ const EVENT_TYPE: Record<Category, string> = {
 const absolute = (url: string) => (url.startsWith('/') ? SITE + url : url)
 
 /** A shared performance (`/e/<id>`): one dated event at one venue, with the venue's page for tickets. */
-export function EventJsonLd({ event, venue, url, description }: { event: Event; venue: Venue; url: string; description: string }) {
-  return <JsonLd data={{
-    '@context': 'https://schema.org',
+export function EventJsonLd(props: { event: Event; venue: Venue; url: string; description: string }) {
+  return <JsonLd data={{ '@context': 'https://schema.org', ...eventData(props) }} />
+}
+
+/** One performance as a schema.org event (without `@context`); `url`: its own page (`/e/<id>`). */
+export function eventData({ event, venue, url, description }: { event: Event; venue: Venue; url: string; description: string }) {
+  return {
     '@type': EVENT_TYPE[event.category],
     name: event.title,
     description,
@@ -50,5 +54,5 @@ export function EventJsonLd({ event, venue, url, description }: { event: Event; 
     organizer: { '@type': 'Organization', name: venue.organizer },
     ...(event.image ? { image: [absolute(event.image)] } : {}),
     ...(event.url ? { offers: { '@type': 'Offer', url: event.url } } : {}),
-  }} />
+  }
 }

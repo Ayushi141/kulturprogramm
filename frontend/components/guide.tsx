@@ -376,7 +376,7 @@ function GuideBody({ programme, lang, start, sharedId }: GuideProps) {
           {now && <PlanPanel picks={picks} today={now.day} horizon={HORIZON_DAYS} suggestion={isLater ? undefined : suggestion} onToggle={onToggle} onOpen={setDetail} />}
         </section>
       </>
-      <SiteFooter lang={lang} />
+      <SiteFooter lang={lang} cities={allCities} />
 
       {/* the event card of the overview, "In focus", the context cards and "Merkzettel"; the timelines show the same card in a popover */}
       <dialog ref={dialog} className="x-carddialog" aria-label={detail?.it.ev.title || t.details} onCancel={() => setDetail(null)} onClick={e => { if (e.target === dialog.current) setDetail(null) }}>
