@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 /**
  * Text in the SVG charts (day timeline and season timeline): the type styles
  * and canvas-based measurement, since SVG has no text-overflow.
@@ -35,9 +36,29 @@ export function typeAt(Z: number) {
 export const TRACK = 0.88
 
 let ctx: CanvasRenderingContext2D | null = null
+/**
+ * False until a chart has hydrated. The server cannot measure text, so it estimates (7 px per character); the
+ * browser's first render must give the same text, or React's hydration fails. `useMeasure()` turns real measuring on.
+ */
+let measuring = false
+
+/**
+ * Turns real text measuring on after the first render and renders again; once more when the web fonts are in.
+ * The returned number changes each time: put it into the dependencies of a `useMemo` that measures text.
+ */
+export function useMeasure() {
+  const [n, setN] = useState(0)
+  useEffect(() => {
+    measuring = true
+    setN(1)
+    document.fonts?.ready.then(() => setN(2))
+  }, [])
+  return n
+}
+
 /** Width of `s` in px when drawn in `font`. */
 export function width(s: string, font: string) {
-  if (typeof document === 'undefined') return s.length * 7
+  if (!measuring || typeof document === 'undefined') return s.length * 7
   ctx ??= document.createElement('canvas').getContext('2d')
   if (!ctx) return s.length * 7
   ctx.font = font

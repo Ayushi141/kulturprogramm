@@ -36,7 +36,9 @@ kulturprogramm.eu {
 	}
 }
 
-# The Umami dashboard (login: Umami's own accounts).
+# The Umami dashboard (login: Umami's own accounts). Not for search engines: its login page must not
+# show up in search results.
 stats.kulturprogramm.eu {
+	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy localhost:3001
 }

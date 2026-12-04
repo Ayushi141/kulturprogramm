@@ -23,7 +23,7 @@ import { relation, Timeline } from './explorer/timeline'
 type View = 'timeline' | 'overview'
 /** Hashes of the two views that the overview replaced: old links and bookmarks open it. */
 const OLD_VIEWS = ['poster', 'context']
-type Now = { day: string; min: number }
+export type Now = { day: string; min: number }
 
 const ICONS: Record<Category, typeof Drama> = { theatre: Drama, opera: MicVocal, dance: Footprints, concerts: Music, movies: Clapperboard }
 const STORE = 'kulturprogramm.plans.v1'
@@ -52,12 +52,19 @@ const DEFAULT_WIN: Window = [15 * 60, 21 * 60 + 30]
 const STAR_SHARE = 0.15
 const STAR_MIN = 65
 
-/** `sharedId`: a shared link's performance (`/e/<id>`); the page opens on its day with its card open. */
-export default function Guide({ programme, lang, sharedId }: { programme: Programme; lang: Lang; sharedId?: string }) {
-  return <LangProvider lang={lang}><GuideBody programme={programme} lang={lang} sharedId={sharedId} /></LangProvider>
+/**
+ * `sharedId`: a shared link's performance (`/e/<id>`); the page opens on its day with its card open.
+ * `start`: the server's clock (`cultureDay()` at the request). The server renders the programme of that day, so
+ * search engines and readers without JavaScript get the full page, not a "loading" line. The browser then takes its
+ * own clock and the saved cities (the same day, except in the minutes around a change of day).
+ */
+type GuideProps = { programme: Programme; lang: Lang; start: Now; sharedId?: string }
+
+export default function Guide(props: GuideProps) {
+  return <LangProvider lang={props.lang}><GuideBody {...props} /></LangProvider>
 }
 
-function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: Lang; sharedId?: string }) {
+function GuideBody({ programme, lang, start, sharedId }: GuideProps) {
   const t = DICTS[lang]
   const byDay = useMemo(() => indexProgramme(programme), [programme])
   /**
@@ -85,8 +92,19 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
   /** All performances of each production (same title at the same venue), keyed by performance ID. */
   const datesById = useMemo(() => new Map(productions([...byDay.values()].flat()).flatMap(pr => pr.dates.map(d => [d.id, pr.dates]))), [byDay])
 
-  const [now, setNow] = useState<Now | null>(null) // client only: avoids a server/client clock mismatch
-  const [day, setDay] = useState('')
+  /**
+   * The day the page opens on: today; with nothing left today in `cities` (late evening), tomorrow. A shared link:
+   * its day (a past one shows today; its card offers the next dates).
+   */
+  const openingDay = (n: Now, cities: Set<string>) => {
+    const shared = sharedId ? itemById.get(sharedId) : undefined
+    if (shared) return shared.day <= n.day ? n.day : shared.day < shiftDate(n.day, STRIP_DAYS) ? shared.day : LATER
+    const left = (byDay.get(n.day) ?? []).some(i => cities.has(i.venue.city) && upcoming(i, n.min))
+    return left ? n.day : shiftDate(n.day, 1)
+  }
+  // first render from the server's clock (same on server and client, so hydration matches); the effect below corrects it
+  const [now, setNow] = useState<Now>(start)
+  const [day, setDay] = useState(() => openingDay(start, new Set(programme.venues.map(v => v.city))))
   /**
    * The pressed category buttons, as filters in a shop: none pressed shows every category; pressing one shows only
    * it, a second adds it, pressing a pressed one takes it away. Releasing the last one shows everything again.
@@ -116,15 +134,10 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
       const saved = (JSON.parse(localStorage.getItem(CITY_STORE) ?? 'null') as string[] | null)?.filter(c => allCities.includes(c))
       if (saved?.length) { startCities = new Set(saved); setCities(startCities) }
     } catch { /* storage unavailable or broken: all cities */ }
-    // the page opens on today; with nothing left today in those cities (late evening), on tomorrow
-    const left = (byDay.get(n.day) ?? []).some(i => startCities.has(i.venue.city) && upcoming(i, n.min))
-    setNow(n); setDay(left ? n.day : shiftDate(n.day, 1))
-    // a shared link: its day (a past one shows today; its card offers the next dates), then its card
+    setNow(n); setDay(openingDay(n, startCities))
+    // a shared link: its card
     const shared = sharedId ? itemById.get(sharedId) : undefined
-    if (shared) {
-      setDay(shared.day <= n.day ? n.day : shared.day < shiftDate(n.day, STRIP_DAYS) ? shared.day : LATER)
-      setDetail(shared)
-    }
+    if (shared) setDetail(shared)
     try {
       const saved = JSON.parse(localStorage.getItem(STORE) ?? '{}') as Record<string, string[]>
       setPlans(Object.fromEntries(Object.entries(saved).filter(([d]) => d >= n.day)))
@@ -288,7 +301,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
     <main id="top">
       <Masthead count={picks.length} showPicks={showPicks}
         cities={{ cities: allCities, selected: cities, onFlip: flipCity, onAll: () => setCities(new Set(allCities)) }} />
-      {!now || !day ? <p className="x-wrap x-empty">{t.loading}</p> : <>
+      <>
         {/* the headline is the answer: which day, how much is on */}
         <section className="x-hero">
           <div className="x-wrap">
@@ -362,7 +375,7 @@ function GuideBody({ programme, lang, sharedId }: { programme: Programme; lang: 
 
           {now && <PlanPanel picks={picks} today={now.day} horizon={HORIZON_DAYS} suggestion={isLater ? undefined : suggestion} onToggle={onToggle} onOpen={setDetail} />}
         </section>
-      </>}
+      </>
       <SiteFooter lang={lang} />
 
       {/* the event card of the overview, "In focus", the context cards and "Merkzettel"; the timelines show the same card in a popover */}

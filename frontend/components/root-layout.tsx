@@ -3,6 +3,7 @@ import Script from 'next/script'
 import { DICTS, HOME, type Lang } from '@/lib/i18n'
 import { UmamiRecorder } from '@/components/umami-recorder'
 import { colorVariables, PALETTE } from '@/lib/colors'
+import { SITE } from '@/lib/site'
 import '@/app/globals.css'
 import '@/app/explorer.css'
 
@@ -11,15 +12,15 @@ import '@/app/explorer.css'
  * (`app/(de)/layout.tsx` for `/`, `app/(en)/en/layout.tsx` for `/en`)
  * so that `<html lang>` is right in the server-rendered page.
  */
-/** The public address: link previews need absolute URLs (og:image, og:url). */
-const SITE = 'https://kulturprogramm.eu'
 
 export function metadataFor(lang: Lang): Metadata {
   return {
     metadataBase: new URL(SITE),
     title: DICTS[lang].title,
     description: DICTS[lang].description,
-    alternates: { canonical: HOME[lang], languages: { de: HOME.de, en: HOME.en } },
+    alternates: { canonical: HOME[lang], languages: { de: HOME.de, en: HOME.en, 'x-default': HOME.de } },
+    // link previews of the start pages (a shared performance sets its own, `share-page.tsx`)
+    openGraph: { type: 'website', siteName: 'Kulturprogramm', locale: lang === 'de' ? 'de_DE' : 'en_GB', url: HOME[lang], title: DICTS[lang].title, description: DICTS[lang].description },
     icons: {
       icon: [
         // the orange star from the masthead
