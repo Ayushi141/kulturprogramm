@@ -28,9 +28,13 @@ class OperAmRhein(Source):
         for performance in performances:
             if "performance--is-cancelled" in performance["class"]:
                 continue
+            # Guest events the company only takes part in (ARD "Deutschland
+            # singt", Dec 2026) have no location line: not at the main house.
             location_tag = performance.select_one(".performance__location")
-            location = location_tag.get_text(strip=True)
+            location = location_tag.get_text(strip=True) if location_tag else None
             if location != house.name:
+                if not location:
+                    log.debug(f"{self.ctx}   skipped, no location: {performance.get_text(' ', strip=True)[:80]!r}")
                 continue
 
             # e.g. "Oper", "Ballett", "Junge Oper, Konzert"; tours have none
@@ -72,8 +76,12 @@ class OperAmRhein(Source):
             time_tag = performance.select_one(
                 ".performance__col--date .performance__time"
             )
-            time_text = time_tag.get_text(" ", strip=True)
-            ends_at = end_time_from_text(starts_at, time_text)
+            # optional, as the end itself: a missing line is no parse error
+            ends_at = (
+                end_time_from_text(starts_at, time_tag.get_text(" ", strip=True))
+                if time_tag
+                else None
+            )
 
             log.debug(f"{self.ctx}   {title!r} at {house.name}: {starts_at} - {ends_at}")
             events.append(
