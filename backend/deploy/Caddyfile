@@ -36,6 +36,13 @@ kulturprogramm.eu {
 	}
 }
 
+# www and plain http: one permanent redirect to https://kulturprogramm.eu, so search engines see one site
+# (Google listed http://www.kulturprogramm.eu/ as a duplicate). Needs a DNS record for www that points to this
+# server; Caddy then gets its certificate by itself.
+www.kulturprogramm.eu {
+	redir https://kulturprogramm.eu{uri} permanent
+}
+
 # The Umami dashboard (login: Umami's own accounts). Not for search engines: its login page must not
 # show up in search results.
 stats.kulturprogramm.eu {
