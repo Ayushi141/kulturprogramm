@@ -75,7 +75,7 @@ kulturprogramm/
   "Teilen" shares `/e/<id>` (`components/share-page.tsx`) and warms its preview `/e/<id>/preview.jpg`
   (`lib/og-image.tsx`: JPEG, photos via sharp, last 300 kept in memory).
 - Context cards (`context-cards.tsx`): small cards above the day strip (both views), one card per
-  production of the selected day, also those that already started (`readItems`; title + the note's first sentences, `teaser()`), by score (`byScore()`: the best,
+  production of the selected day, also those that already started (`readItems`; kicker: venue · time, the category only as colour bar, narrator and screen-reader text; title + the note's first sentences, `teaser()`), by score (`byScore()`: the best,
   then the best of another category, then the rest; no score: last; at most 20, `MAX_CARDS`; never the production "In focus", which is already on the page); when that day has no note, the next day with notes (`cardItems` in
   `guide.tsx`; dates in the kicker, a head line says so). A tap opens the event card with the context drawer open. A scroll-snap row: swipe, mouse drag or arrows; after 6 s without input it moves on by one card.
   It stops on hover, focus, its pause button and with "reduced motion". Umami event `kontext-card` (`track()`).

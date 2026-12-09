@@ -36,7 +36,7 @@ type Props = {
 /**
  * The context cards: a row of small cards above the day strip, one per production with a note (title
  * with its narrator, and the note's first sentences). A tap opens the event card with the full note.
- * The kicker shows the date only for a card on another day than the selected one ("later", or the
+ * The kicker names the venue and the start time. It adds the date only for a card on another day than the selected one ("later", or the
  * next day with notes): the day strip below already says which day it is.
  * The order is by score (`byScore`): the best production first, then the best one of another category, then the rest.
  * Only the first `MAX_CARDS` show.
@@ -167,7 +167,10 @@ export function ContextCards({ items, day, next, contexts, onOpen }: Props) {
         {entries.map(({ id, it, text }) => (
           <button key={id} className="x-ctxcard" style={{ '--cat': CAT[it.category].color } as React.CSSProperties}
             onClick={() => { track('kontext-card', it); onOpen(it) }}>
-            <small>{t.cat[it.category].tag} · {it.day !== day && `${t.wd[weekday(it.day)]} ${dayLabel(it.day)} `}{fmt(it.s)}</small>
+            {/* the venue, not the category: the venue says more and mostly implies the category, which the left bar's colour
+                and the narrator show; screen readers still hear the category. A long venue name is cut, the time stays. */}
+            <small><span className="x-sr">{t.cat[it.category].label}, </span><span className="x-ctxplace">{it.venue.name}</span>
+              <span>&nbsp;· {it.day !== day && `${t.wd[weekday(it.day)]} ${dayLabel(it.day)} `}{fmt(it.s)}</span></small>
             {/* the narrator right after the title: no column of its own, so the note gets the full width */}
             <span className="x-ctxtitle"><span>{it.ev.title}</span><Narrator category={it.category} width={30} tight /></span>
             <span className="x-ctxnote">{text}</span>

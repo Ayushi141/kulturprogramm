@@ -528,7 +528,11 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-ctxcard{flex:0 0 clamp(230px,calc((100% - 4 * 12px) / 5),320px);min-width:0;  /* min-width: else a long title (nowrap) makes the card wider than its basis */
   scroll-snap-align:start;display:flex;flex-direction:column;gap:2px;
   padding:8px 10px 9px 8px;text-align:left;color:var(--ink);background:var(--card);border:1.5px solid var(--ink);border-left:5px solid var(--cat);box-shadow:3px 3px var(--ink)}
-.x-ctxcard small{font:700 11px/1.3 var(--mono);letter-spacing:.08em}
+.x-ctxcard small{display:flex;min-width:0;white-space:nowrap;text-transform:uppercase;font:700 11px/1.3 var(--mono);letter-spacing:.08em}
+.x-ctxplace{overflow:hidden;text-overflow:ellipsis}  /* a long venue name is cut; the time after it stays */
+.x-ctxcard small>span:last-child{flex:none}
+/* text for screen readers only */
+.x-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .x-ctxtitle{display:flex;align-items:center;gap:7px;min-width:0;font:400 17px/1.15 var(--display)}
 .x-ctxtitle>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}  /* a long title is cut; the narrator stays */
 .x-ctxtitle>svg{flex:none;width:auto;height:18px}  /* cut to its drawing (`tight`), sized by height: all three look the same size */
