@@ -62,7 +62,7 @@ kulturprogramm/
   (`teaser()`, two lines) and opens the event card with the context drawer open.
 - Event card: framed blocks (`.x-door`: a label, a preview; a door to a drawer has the overview's yellow arrow tab). Dates
   (`CardContext`, `guide.tsx`), always shown; the label: „N Termine", „· zum letzten Mal" on the last, „Nur dieser Termin".
-  All dates within 14 days (`SHORT_DAYS`, most films) or one date: the two-week grid in the card (`DayGrid`), no drawer.
+  All dates within 14 days (`SHORT_DAYS`, most films) or one date: the week grid in the card (`DayGrid`: whole weeks, Monday first, from the first date's week to the last's, two or three weeks), no drawer.
   Longer: the next three months in the grid's style (`ThreeMonths`, a square per day), a door to the drawer with the times as one rule (`timeRule()`: the usual time, then the weekdays
   that differ) and one small calendar per month (an even number). A tap on a day switches the card in place. Kontext (only with a note): the note's first sentences (`teaser()`); the drawer shows the note as a whispered
   speech bubble: its narrator speaks (`NARRATOR` in `mascots.tsx`: Opernglas for opera, Ticket for films, else Souffleur); without a note a fixed line from `i18n.ts`. Buttons, in this order also in the

@@ -92,7 +92,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
   }
   const inCard = useInCard()
   const note = context?.[lang] ?? null
-  // the dates block: a short run (all dates within SHORT_DAYS) shows its two-week grid in place and has no drawer
+  // the dates block: a short run (all dates within SHORT_DAYS) shows its week grid (Monday first) in place and has no drawer
   const short = all.length > 1 && daysBetween(all[0].day, all[all.length - 1].day) < SHORT_DAYS
   const last = all.length > 1 && shown.id === all[all.length - 1].id && !over(shown)
   const runLabel = all.length < 2 ? t.onlyDate : last ? `${t.runDates(all.length)} · ${t.runLast}` : t.runDates(all.length)
@@ -178,7 +178,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
         <div className="x-tt">{shown.ev.title}</div>
         <div className="x-tm">{spanLabel(shown, t)}<br />{ownName(shown.venue) && <>{shown.venue.organizer}<br /></>}{shown.venue.name} · {shown.venue.city}{shown.ev.price && <> · {shown.ev.price}</>}</div>
         {/* the dates block (always: its label says how many dates, the last one, or the only one) and the Kontext door.
-            Long runs: the next three months, a door to the month calendars; short runs and a single date: the two-week grid */}
+            Long runs: the next three months, a door to the month calendars; short runs and a single date: the week grid */}
         {data && (
           <div className="x-doors">
             {all.length < 2
@@ -231,7 +231,7 @@ export function EventCard({ it, onToggle, onClose, open }: {
 }
 
 /**
- * The long run's preview, in the style of the two-week grid: the next three months from the first date, a framed cell
+ * The long run's preview, in the style of the week grid: the next three months from the first date, a framed cell
  * each (name on top), a framed square per day (Monday first), filled where there is a performance; the shown day a
  * paper square. No month is lit: the first one would always be. The door opens the drawer with all months.
  */
@@ -312,15 +312,17 @@ function OtherDates({ shown, all, onShow }: {
 }
 
 /**
- * The short run's dates, in the card: a two-week grid from the first date, a cell per day (weekday, date) with one square
- * per performance; the shown day in paper. A tap on a cell shows its performance (on a day with two, the one not shown).
+ * The short run's dates, in the card: whole weeks, Monday first, from the week of the first date to that of the last
+ * (at least two weeks, at most three), a cell per day (weekday, date) with one square per performance; the shown day in
+ * paper. A tap on a cell shows its performance (on a day with two, the one not shown).
  */
 function DayGrid({ shown, all, onShow }: { shown: Item; all: Item[]; onShow: (d: Item) => void }) {
-  const t = useT(), first = all[0].day
+  const t = useT(), first = shiftDate(all[0].day, -((weekday(all[0].day) + 6) % 7))
+  const length = Math.max(SHORT_DAYS, Math.ceil((daysBetween(first, all[all.length - 1].day) + 1) / 7) * 7)
   const when = (d: Item) => `${t.wd[weekday(d.day)]} ${dayLabel(d.day)} ${fmt(d.s)}`
   return (
     <div className="x-cal" role="group" aria-label={t.calendarDaysLabel} style={{ '--cat': `var(--cat-${shown.category})` } as React.CSSProperties}>
-      {Array.from({ length: SHORT_DAYS }, (_, i) => shiftDate(first, i)).map(day => {
+      {Array.from({ length }, (_, i) => shiftDate(first, i)).map(day => {
         const on = all.filter(d => d.day === day), target = on.find(d => d.id !== shown.id)
         const label = <><span>{t.wd[weekday(day)]}<br />{+day.slice(8)}</span><span>{on.map(d => <i key={d.id} />)}</span></>
         return day === shown.day || !target
