@@ -49,3 +49,7 @@ stats.kulturprogramm.eu {
 	header X-Robots-Tag "noindex, nofollow"
 	reverse_proxy localhost:3001
 }
+
+# Other websites on this server bring their own files, for example willkuer.studio (repository
+# Ayushi141/willkuer, installed by its deploy/setup.sh). Without this line they go offline.
+import /etc/caddy/sites/*.caddy
