@@ -120,7 +120,9 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-demo code{font:inherit;background:var(--paper);padding:0 4px}
 
 /* day strip */
-.x-days{display:grid;grid-template-columns:repeat(8,minmax(118px,1fr));gap:8px;overflow-x:auto;padding:0 6px 8px 0}
+/* the padding is room for the pressed card's shadow, which the scroll container would clip; the same negative
+   margin puts that room outside the column, so the last card ends on the page's right edge */
+.x-days{display:grid;grid-template-columns:repeat(8,minmax(118px,1fr));gap:8px;overflow-x:auto;padding:0 6px 8px 0;margin-right:-6px}
 .x-day{border:1.5px solid var(--ink);background:var(--paper);padding:8px 10px;text-align:left;display:flex;flex-direction:column;gap:1px}
 .x-day:hover{background:color-mix(in oklab,var(--paper),var(--ink) 6%)}
 .x-day[aria-pressed=true]{background:var(--ink);color:var(--paper);box-shadow:4px 4px var(--red)}
@@ -333,7 +335,7 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
   .x-views button,.x-band .filters button{font-size:15px}
   .x-views button{padding:7px 10px}
   /* phones: all eight buttons in a 4 × 2 grid, no scrolling; dates and counts only */
-  .x-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:0 4px 4px 0}
+  .x-days{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;overflow:visible;padding:0 0 4px;margin-right:0}
   .x-day{padding:6px 7px}
   .x-day strong{font-size:clamp(15px,4.6vw,22px);white-space:nowrap}
   .x-day svg{display:none}
@@ -520,7 +522,8 @@ main#top::after{left:50%;width:min(92%,1500px);transform:translateX(-50%);border
 .x-ctxnav{display:flex;gap:6px;margin-left:auto}
 .x-ctxnav button{display:grid;place-items:center;width:28px;height:28px;padding:0;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink)}
 .x-ctxnav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.x-ctxrail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 6px 6px 2px}
+/* padding and negative side margins: room for the shadows outside the column, as in .x-days; scroll-padding: cards snap to the column's edge */
+.x-ctxrail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px 6px 6px 2px;margin:0 -6px 0 -2px;scroll-padding-left:2px}
 .x-ctxrail::-webkit-scrollbar{display:none}
 /* a mouse drag (context-cards.tsx): no snap while the row follows the mouse, no hover effects on the cards */
 .x-ctxrail[data-drag]{scroll-snap-type:none;cursor:grabbing;user-select:none}
