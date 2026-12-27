@@ -11,7 +11,9 @@ export { LEGAL_PATH, type LegalPage } from './legal-path'
 
 /** The operator of the site, as the imprint and the privacy policy name them. */
 const OPERATOR = {
-  name: 'Polina Pavlova',
+  name: 'Ayushi Tsydendorzhiev',
+  studio: 'willkuer',
+  studioUrl: 'https://willkuer.studio',
   street: 'Münsterstraße 40',
   city: '40476 Düsseldorf',
   email: 'kontakt@kulturprogramm.eu',
@@ -19,7 +21,7 @@ const OPERATOR = {
 
 const Address = () => (
   <p>
-    {OPERATOR.name}<br />{OPERATOR.street}<br />{OPERATOR.city}
+    {OPERATOR.name}<br /><a href={OPERATOR.studioUrl}>{OPERATOR.studio}</a><br />{OPERATOR.street}<br />{OPERATOR.city}
   </p>
 )
 const Mail = () => <a href={`mailto:${OPERATOR.email}`}>{OPERATOR.email}</a>
@@ -67,7 +69,7 @@ export function privacy(lang: Lang): Content {
   if (lang === 'en')
     return {
       title: 'Privacy policy',
-      updated: 'As of November 2026',
+      updated: 'As of December 2026',
       sections: [
         { title: 'Who is responsible', body: <><Address /><p>Email: <Mail /></p></> },
         {
@@ -109,7 +111,7 @@ export function privacy(lang: Lang): Content {
     }
   return {
     title: 'Datenschutzerklärung',
-    updated: 'Stand: November 2026',
+    updated: 'Stand: Dezember 2026',
     sections: [
       { title: 'Verantwortlich', body: <><Address /><p>E-Mail: <Mail /></p></> },
       {
